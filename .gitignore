@@ -9,3 +9,4 @@ build/
 # a written config.js holds a feed key
 config.js
 _site/
+uv.lock
