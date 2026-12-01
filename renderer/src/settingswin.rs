@@ -14,7 +14,7 @@ use webview2_com::CreateCoreWebView2EnvironmentCompletedHandler;
 use webview2_com::CreateCoreWebView2ControllerCompletedHandler;
 use windows::core::{HSTRING, Interface, PCWSTR, w};
 use windows::Win32::Foundation::*;
-use windows::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryW};
+use windows::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryExW, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR, LOAD_LIBRARY_SEARCH_SYSTEM32};
 use windows::Win32::UI::WindowsAndMessaging::*;
 
 type CreateEnv = unsafe extern "system" fn(PCWSTR, PCWSTR, *mut core::ffi::c_void, *mut core::ffi::c_void) -> windows::core::HRESULT;
@@ -39,10 +39,63 @@ fn watch_feed(hwnd: isize, port: u16) {
         loop {
             std::thread::sleep(std::time::Duration::from_millis(300));
             let up = crate::cli::port_open(port);
-            if up && was_down { unsafe { let _ = PostMessageW(HWND(hwnd as *mut _), WM_RELOAD, WPARAM(0), LPARAM(0)); } }
+            // only glitchwall's own feed gets the page (and the key in its address) again
+            if up && was_down && feed_is_ours(port) { unsafe { let _ = PostMessageW(HWND(hwnd as *mut _), WM_RELOAD, WPARAM(0), LPARAM(0)); } }
             was_down = !up;
         }
     });
+}
+
+/// every listener on `port` is one of the `ours` processes (rows: local port, owning pid), and there is one
+pub fn only_listener(rows: &[(u16, u32)], port: u16, ours: &[u32]) -> bool {
+    let mut any = false;
+    for &(_, owner) in rows.iter().filter(|r| r.0 == port) {
+        if !ours.contains(&owner) { return false; }
+        any = true;
+    }
+    any
+}
+
+/// `pid` and the processes it started (the Rust feed's `run` keeps its `host`, which holds the port, as a child)
+fn family(pid: u32) -> Vec<u32> {
+    use windows::Win32::System::Diagnostics::ToolHelp::*;
+    let mut out = vec![pid];
+    unsafe {
+        let Ok(snap) = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) else { return out };
+        let mut e = PROCESSENTRY32W { dwSize: std::mem::size_of::<PROCESSENTRY32W>() as u32, ..Default::default() };
+        let mut more = Process32FirstW(snap, &mut e).is_ok();
+        while more {
+            if e.th32ParentProcessID == pid { out.push(e.th32ProcessID); }
+            more = Process32NextW(snap, &mut e).is_ok();
+        }
+        let _ = CloseHandle(snap);
+    }
+    out
+}
+
+/// the machine's TCP listeners as (port, pid), from Windows' own table
+fn listeners() -> Vec<(u16, u32)> {
+    use windows::Win32::NetworkManagement::IpHelper::{GetExtendedTcpTable, MIB_TCPTABLE_OWNER_PID, TCP_TABLE_OWNER_PID_LISTENER};
+    let mut size = 0u32;
+    let mut buf: Vec<u8> = Vec::new();
+    for _ in 0..4 {   // the table can grow between the two calls
+        let r = unsafe { GetExtendedTcpTable(if buf.is_empty() { None } else { Some(buf.as_mut_ptr().cast()) }, &mut size, false, 2, TCP_TABLE_OWNER_PID_LISTENER, 0) };
+        if r == 0 {
+            let t = buf.as_ptr().cast::<MIB_TCPTABLE_OWNER_PID>();
+            let rows = unsafe { std::slice::from_raw_parts((*t).table.as_ptr(), (*t).dwNumEntries as usize) };
+            return rows.iter().map(|r| (u16::from_be(r.dwLocalPort as u16), r.dwOwningPid)).collect();
+        }
+        if r != 122 { break; }   // ERROR_INSUFFICIENT_BUFFER: size now says how much
+        buf = vec![0u8; size as usize];
+    }
+    Vec::new()
+}
+
+/// Whether the feed on this port is glitchwall's own: the process in feed.pid (or one it started) is what listens,
+/// and nothing else listens there. Without this, any program that grabbed the port would be handed the page's address
+/// with the feed key in it. (Nothing is sent to find out: the key never goes to a peer that hasn't been identified.)
+fn feed_is_ours(port: u16) -> bool {
+    crate::cli::running_pid().is_some_and(|pid| only_listener(&listeners(), port, &family(pid)))
 }
 
 thread_local! {
@@ -283,7 +336,8 @@ fn feedback() {
 
 /// wire the page's calls, and keep the window on the feed's own pages
 unsafe fn guard(view: &ICoreWebView2, hwnd: HWND, origin: &str) -> Result<(), String> {
-    use webview2_com::{NavigationStartingEventHandler, NewWindowRequestedEventHandler, WebMessageReceivedEventHandler};
+    use webview2_com::{DownloadStartingEventHandler, NavigationStartingEventHandler,
+                       NewWindowRequestedEventHandler, PermissionRequestedEventHandler, WebMessageReceivedEventHandler};
     let mut token = Default::default();
     unsafe {
         let o = origin.to_string();
@@ -315,6 +369,30 @@ unsafe fn guard(view: &ICoreWebView2, hwnd: HWND, origin: &str) -> Result<(), St
             if let Some(args) = args { args.SetHandled(true)?; }
             Ok(())
         })), &mut token).map_err(|e| e.to_string())?;
+        // frames inside the page stay on the feed's own origin too
+        let o = origin.to_string();
+        view.add_FrameNavigationStarting(&NavigationStartingEventHandler::create(Box::new(move |_, args| {
+            let Some(args) = args else { return Ok(()) };
+            let mut uri = windows::core::PWSTR::null();
+            args.Uri(&mut uri)?;
+            if !allowed(&webview2_com::take_pwstr(uri), &o) { args.SetCancel(true)?; }
+            Ok(())
+        })), &mut token).map_err(|e| e.to_string())?;
+        // no downloads, and every permission asked for (camera, location, clipboard...) is denied
+        if let Ok(v4) = view.cast::<ICoreWebView2_4>() {
+            v4.add_DownloadStarting(&DownloadStartingEventHandler::create(Box::new(|_, args| {
+                if let Some(args) = args { args.SetCancel(true)?; }
+                Ok(())
+            })), &mut token).map_err(|e| e.to_string())?;
+        }
+        view.add_PermissionRequested(&PermissionRequestedEventHandler::create(Box::new(|_, args| {
+            if let Some(args) = args { args.SetState(COREWEBVIEW2_PERMISSION_STATE_DENY)?; }
+            Ok(())
+        })), &mut token).map_err(|e| e.to_string())?;
+        // no developer tools (F12 would show the key in the address) and no right-click menu, as pywebview without debug
+        let settings = view.Settings().map_err(|e| e.to_string())?;
+        settings.SetAreDevToolsEnabled(false).map_err(|e| e.to_string())?;
+        settings.SetAreDefaultContextMenusEnabled(false).map_err(|e| e.to_string())?;
         view.AddScriptToExecuteOnDocumentCreated(&HSTRING::from(bridge(origin)), None).map_err(|e| e.to_string())?;
     }
     Ok(())
@@ -364,8 +442,8 @@ unsafe extern "system" fn wndproc(h: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LR
         WM_RELOAD => {   // the feed came back after a restart: load the page again (it would stay black)
             fade(h, 1.0, 0);
             // Reload, not Navigate: the same address with the same #key is only a fragment jump, not a new load
-            CONTROLLER.with(|c| if let Some(c) = c.borrow().as_ref() {
-                if let Ok(v) = unsafe { c.CoreWebView2() } { unsafe { let _ = v.Reload(); } }
+            CONTROLLER.with(|c| {
+                if let Some(Ok(v)) = c.borrow().as_ref().map(|c| unsafe { c.CoreWebView2() }) { unsafe { let _ = v.Reload(); } }
             });
             LRESULT(0)
         }
@@ -383,7 +461,9 @@ unsafe extern "system" fn wndproc(h: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LR
 fn loader() -> Result<CreateEnv, String> {
     let dir = std::env::current_exe().map_err(|e| e.to_string())?.parent().map(|d| d.join("WebView2Loader.dll")).unwrap_or_default();
     unsafe {
-        let m = LoadLibraryW(&HSTRING::from(dir.as_os_str())).map_err(|_| format!("{} is missing", dir.display()))?;
+        // by full path, and what that DLL loads in turn comes from its own folder or System32 only
+        let m = LoadLibraryExW(&HSTRING::from(dir.as_os_str()), None, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32)
+            .map_err(|_| format!("{} is missing", dir.display()))?;
         let f = GetProcAddress(m, windows::core::s!("CreateCoreWebView2EnvironmentWithOptions")).ok_or("WebView2Loader.dll has no CreateCoreWebView2EnvironmentWithOptions")?;
         Ok(std::mem::transmute::<unsafe extern "system" fn() -> isize, CreateEnv>(f))
     }
@@ -391,12 +471,15 @@ fn loader() -> Result<CreateEnv, String> {
 
 /// cli.cmd_settings: the feed must answer first; start it (the way it was last started) when it doesn't
 fn feed_up(schema: &crate::settings::Schema, port: u16) -> Result<(), String> {
-    if crate::cli::port_open(port) { return Ok(()); }
+    if crate::cli::port_open(port) {
+        if feed_is_ours(port) { return Ok(()); }
+        return Err(format!("port {port} answers, but not from glitchwall's own feed (see feed.pid): not opening the settings window, it would hand over the feed key"));
+    }
     if crate::cli::running_pid().is_some() {   // a feed that doesn't answer: start it again
         crate::cli::stop();
         std::thread::sleep(std::time::Duration::from_millis(500));
     }
-    if crate::cli::start(schema) != 0 || !crate::cli::port_open(port) {
+    if crate::cli::start(schema) != 0 || !crate::cli::port_open(port) || !feed_is_ours(port) {
         return Err(format!("the feed on port {port} does not answer the settings window; run `glitchwall status`"));
     }
     Ok(())
@@ -594,6 +677,30 @@ mod tests {
                    "javascript:alert(1)", "data:text/html,x", ""] {
             assert!(!allowed(no, o), "{no}");
         }
+    }
+
+    #[test]
+    fn only_our_own_process_may_listen_on_the_feeds_port() {
+        let ours = [4242, 4243];   // the feed process and its host
+        assert!(only_listener(&[(47833, 4243)], 47833, &ours));
+        assert!(only_listener(&[(80, 7), (47833, 4242), (47833, 4243), (9, 1)], 47833, &ours));   // both stacks, ours
+        assert!(!only_listener(&[(47833, 999)], 47833, &ours));                                  // someone else holds it
+        assert!(!only_listener(&[(47833, 4242), (47833, 999)], 47833, &ours));                   // a squatter beside us
+        assert!(!only_listener(&[(80, 4242)], 47833, &ours));                                    // nobody listens there
+        assert!(!only_listener(&[], 47833, &ours));
+    }
+
+    #[test]
+    fn the_listener_table_and_family_see_real_processes() {
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = l.local_addr().unwrap().port();
+        let me = std::process::id();
+        assert!(only_listener(&listeners(), port, &family(me)));
+        assert!(!only_listener(&listeners(), port, &[me + 1]));
+        // a child is part of its parent's family
+        let mut child = std::process::Command::new("cmd").args(["/c", "ping -n 3 127.0.0.1 >nul"]).spawn().unwrap();
+        assert!(family(me).contains(&child.id()));
+        let _ = child.kill();
     }
 
     #[test]

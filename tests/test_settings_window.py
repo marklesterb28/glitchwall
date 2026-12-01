@@ -111,6 +111,8 @@ class TestSettingsWindow(unittest.TestCase):
         flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
         feed = subprocess.Popen([EXE, "feed", "--port", str(port), "--wallpaper", str(WALLPAPER)], env=env,
                                 creationflags=flags, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        # a real feed (`run`) notes its pid here; the window trusts only the process listed in it
+        (home / "feed.pid").write_text(str(feed.pid), encoding="utf-8")
         win = None
         try:
             for _ in range(50):

@@ -30,13 +30,13 @@ Two programs: a Python **feed** that follows the logs, masks them and serves the
 | `src/glitchwall/server.py` | the local feed and its access checks |
 | `src/glitchwall/settings.py` | settings, their defaults and limits |
 | `src/glitchwall/winhost.py` | the windows behind the desktop icons, one per screen |
-| `src/glitchwall/settingswin.py` | the settings window (pywebview + WebView2) |
+| `src/glitchwall/settingswin.py` | the settings window, Python version (pywebview + WebView2): the fallback |
 | `src/glitchwall/tray.py` | the notification-area icon (plain Win32) |
 | `src/glitchwall/prereqs.py` | what `install` and `doctor` check for |
 | `src/glitchwall/wallpaper/looks.js` | every theme, background, font and transition, read by the page and the renderer |
 | `src/glitchwall/wallpaper/index.html` | the page (`?still` renders without animation) |
 | `src/glitchwall/wallpaper/settings.html` | the settings window's page |
-| `renderer/src/` | the Rust renderer: `bg.rs` backgrounds, `scene.rs` cards, `server.rs` + `redact.rs` + `logs.rs` a Rust feed (not used yet) |
+| `renderer/src/` | the Rust renderer: `bg.rs` backgrounds, `scene.rs` cards, `server.rs` + `redact.rs` + `logs.rs` the Rust feed, `settingswin.rs` the settings window (WebView2), `corner.rs` the hot corner; the port's plan is [docs/native-plan.md](docs/native-plan.md) |
 
 ## Rules the looks follow
 

@@ -212,8 +212,9 @@ and DotGothic16 from [Google Fonts](https://github.com/google/fonts)
 ([licenses](https://github.com/marklesterb28/glitchwall/tree/main/src/glitchwall/wallpaper/fonts/licenses)). The first eight themes' palettes and the grain, scanline
 and halftone textures are adapted from [SUB/WAVE](https://github.com/perminder-klair/subwave) by Parminder Klair
 (MIT), a lovely self-hosted radio station; see [THIRD_PARTY_NOTICES.md](https://github.com/marklesterb28/glitchwall/blob/main/THIRD_PARTY_NOTICES.md). The settings
-window uses [pywebview](https://github.com/r0x0r/pywebview) (BSD-3-Clause), [pythonnet](https://github.com/pythonnet/pythonnet)
-(MIT) and Microsoft's WebView2.
+window uses Microsoft's WebView2 (through the [webview2-com](https://github.com/wravery/webview2-rs) crate, MIT), and
+falls back to a Python window built on [pywebview](https://github.com/r0x0r/pywebview) (BSD-3-Clause) and
+[pythonnet](https://github.com/pythonnet/pythonnet) (MIT).
 
 How it was made, from the first idea to the Rust renderer: [docs/HISTORY.md](https://github.com/marklesterb28/glitchwall/blob/main/docs/HISTORY.md).
 

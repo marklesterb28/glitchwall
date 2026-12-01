@@ -267,9 +267,18 @@ Pieces, in order; each one is built, tested against the Python version and commi
      "glitchwall settings" at the size Settings.open's rule gives for its screen, the page draws (PrintWindow of the
      window's client area only), the feed refuses nothing, WM_CLOSE ends it with exit 0 (throwaway home and port;
      skipped when a settings window is already open, since only one opens); plus settings_exe's rules.
-     On the desktop `glitchwall settings` (Python entry, scratch home) opened the Rust window. Not tried: the hot
-     corner and tray by real mouse and click, since that needs a second `host` drawing wallpaper windows over the
-     installed one; they share open_settings with the Python entry's logic only by design, not by code.
+     On the desktop `glitchwall settings` (Python entry, scratch home) opened the Rust window. Lester then tried
+     it by hand (2026-11-30): every hot corner opens it and docking works. (The tray click, and the corner and
+     the Python entry sharing open_settings's logic only by design, not by code, stay as noted.)
+     Review pass 2026-11-30 (standards + spec/security), fixed before pushing: the window only trusts a feed that
+     is glitchwall's own (`feed_is_ours`: every listener on the port is the process in feed.pid or one it started,
+     read from Windows' TCP table; nothing is sent to find out, so the key never goes to an unidentified peer; the
+     Rust feed's `host` child holds the port, which a first version missed and the desktop check caught), at
+     open and before each reload; frames, downloads and permission prompts are locked too (frames stay on the
+     feed's origin, downloads cancelled, permissions denied); no DevTools and no right-click menu (F12 would show
+     the key in the address); WebView2Loader.dll loads by full path with its own dependencies from its folder or
+     System32 only. Not changed: Python's `_settings_api_up` still sends the key in a query to whatever answers
+     (pre-existing; the fallback window uses it).
      **.NET stays in doctor's list** (prereqs.py, doctor.rs): pywebview remains the fallback settings window and
      still draws the wallpaper when `renderer` isn't native, and both need .NET Framework. It can leave once the
      Python windows are removed (the end of piece 6, the one exe).
