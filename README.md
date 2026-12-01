@@ -90,6 +90,12 @@ any background can be recolored or slowed to a stop.
 There is no installer, no admin prompt, and nothing else to install: the zip holds `glitchwall.exe`,
 `WebView2Loader.dll` and the `wallpaper` folder (the page, fonts and looks).
 
+**A blue "Windows protected your PC" warning?** glitchwall.exe isn't code-signed (a certificate costs money every
+year), and SmartScreen warns about any new, unsigned program that few people have run yet. It isn't a verdict
+that something is wrong. To be sure you have the genuine file, compare the zip's SHA-256 with the one in the release
+notes: in PowerShell, `Get-FileHash .\glitchwall-<version>-windows-x64.zip` prints it. If they match, choose
+"More info" then "Run anyway". The code is all here to read, and it never sends anything off your PC.
+
 | Needs | Download | Installed |
 | --- | --- | --- |
 | Windows 10 1803 or newer and the WebView2 runtime (Windows 11 has it). For `live` mode, a coding agent: Claude Code, Gemini CLI or Codex CLI | 3.0 MB | 7 MB, in `%USERPROFILE%\.glitchwall\bin` |
