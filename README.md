@@ -74,7 +74,7 @@ background of a second, the font of a third.
 </table>
 
 <sub>…and eleven more: newsprint, nightprint, fieldops, duplicator, bsod, cyanotype, oracle, matrix, amber,
-synthwave and msdos. 27 backgrounds in all, each with four options of its own.
+synthwave and msdos. 26 backgrounds (plus a plain one) in all, each with four options of its own.
 **[Every theme, background, font and transition →](https://github.com/marklesterb28/glitchwall/blob/main/docs/THEMES.md)**</sub>
 
 **No videos, no GIFs.** Every background is a small program drawing each frame live: the rain picks where its
