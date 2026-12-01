@@ -295,6 +295,18 @@ Pieces, in order; each one is built, tested against the Python version and commi
    Tickets, each one fresh session, in order (each built, tested, committed on its own; commits ask Lester first):
    - **6a. Lifecycle commands in Rust.** `start`, `stop`, `status`, `pause`, `resume` in the exe, matching cli.py's
      output and effects (feed.pid, run-args.json, settings.json); parity tests as in 4b. Small to medium.
+     Done 2026-11-30 (cli.rs, main.rs; parity tests in tests/test_cli_parity.py, `TestLifecycleParity`, unit test
+     `status_says_what_python_says`): `stop`, `pause`, `resume` print and write exactly what Python does; `status` prints the
+     same lines apart from the version (Cargo's, equal to `__version__` while both read 0.5.1) and the two window lines;
+     `start` prints Python's three messages (running already, port in use, up / did not come up). Deliberate differences:
+     (1) `status` always says "windows native (glitchwall-render, Direct2D)": there is no WebView2 host to name, so
+     `renderer = web` is not reported; (2) `start` runs `glitchwall-render run` with the options noted in run-args.json,
+     else `--which <screens setting> --wallpaper <the folder given or next to the exe>`; it makes the feed key when
+     there is none yet (Python's feed does that on its own), and hands the feed no console handles, so a pipe waiting on
+     `start`'s output closes when `start` ends; (3) with nothing in run-args.json, Python's own-command fallback
+     (`--glitchwall`) is not passed: a standalone exe has no Python to hand over to. The tests never start a real feed
+     (a port in use, and a feed.pid naming a stand-in python process, cover `start`; `stop` ends that stand-in); a real
+     start and stop was run by hand in a scratch GLITCHWALL_HOME on port 47899.
    - **6b. The exe is `glitchwall.exe`, and the zip.** Rename the binary (install paths, autostart value, Start menu
      and right-click entries, find-by-name code, tests); `tools/build_release.py` makes the zip and prints its SHA-256
      instead of the wheel; `install` run from an unzipped folder copies exe, DLL and `wallpaper\` into place and

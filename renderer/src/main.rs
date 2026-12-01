@@ -12,6 +12,7 @@
 //! `glitchwall-render install|uninstall` (install.rs, piece 4c) adds or removes autostart (pointing at `run`), the
 //! Start menu shortcut and the desktop right-click entry. `glitchwall-render doctor [--yes]` checks what glitchwall
 //! needs (doctor.rs, piece 4d); `demo` takes --open to show the page in the browser.
+//! `start|stop|status|pause|resume` (cli.rs, piece 6a) are the lifecycle commands cli.py has.
 #![windows_subsystem = "windows"]
 
 mod ambient;
@@ -64,15 +65,20 @@ fn run() -> Result<()> {
     if args.get(1).map(String::as_str) == Some("feed") {
         return server::run(&args).map_err(|e| Error::new(HRESULT(-1), e.as_str()));
     }
-    if let Some(cmd @ ("config" | "themes" | "reset" | "export" | "install" | "uninstall" | "doctor")) = args.get(1).map(String::as_str) {   // piece 4b
+    if let Some(cmd @ ("config" | "themes" | "reset" | "export" | "install" | "uninstall" | "doctor" | "start" | "stop" | "status" | "pause" | "resume")) = args.get(1).map(String::as_str) {   // piece 4b, 6a
         cli::attach_console();
         let yes = args.iter().any(|a| a == "--yes" || a == "-y");
         let wp = server::wallpaper_dir(&args);
+        let _ = cli::WALLPAPER.set(wp.clone());
         let schema = settings::Schema::from_file(&wp.join("looks.js")).map_err(|e| Error::new(HRESULT(-1), e.as_str()))?;
         let code = match cmd {
             "config" => cli::config(&schema, &args),
             "themes" => cli::themes(&schema),
             "reset" => cli::reset(&schema),
+            "start" => cli::start(&schema),   // piece 6a: the lifecycle commands
+            "stop" => cli::stop_command(),
+            "status" => cli::status(&schema),
+            "pause" | "resume" => cli::pause(&schema, cmd == "pause"),
             "install" => install::install(&schema, &wp, &args),   // piece 4c
             "uninstall" => install::uninstall(),
             "doctor" => doctor::doctor(&settings::mode(&cli::load(&schema)), yes),   // piece 4d

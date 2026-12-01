@@ -41,6 +41,22 @@ fn reg_set(sub: &str, values: &[(&str, &str)]) -> bool {
     }
 }
 
+/// the autostart command, as platforms.autostart_entry reads it from the Run key
+pub fn autostart_entry() -> Option<String> {
+    unsafe {
+        let mut k = HKEY::default();
+        if RegOpenKeyExW(HKEY_CURRENT_USER, &HSTRING::from(hkcu(RUN_KEY)), 0, KEY_QUERY_VALUE, &mut k).is_err() { return None; }
+        let mut buf = vec![0u8; 8192];
+        let mut n = buf.len() as u32;
+        let mut kind = REG_VALUE_TYPE::default();
+        let ok = RegQueryValueExW(k, &HSTRING::from(RUN_VALUE), None, Some(&mut kind), Some(buf.as_mut_ptr()), Some(&mut n)).is_ok();
+        let _ = RegCloseKey(k);
+        if !ok { return None; }
+        let w: Vec<u16> = buf[..n as usize].chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect();
+        Some(String::from_utf16_lossy(&w).trim_end_matches('\0').to_string())
+    }
+}
+
 fn reg_delete_value(sub: &str, name: &str) -> bool {
     unsafe {
         let mut k = HKEY::default();
@@ -129,7 +145,7 @@ fn copy_tree(from: &Path, to: &Path) -> std::io::Result<()> {
 }
 
 /// how many of our wallpaper windows are showing (winhost.shown_screens)
-fn shown_windows() -> usize {
+pub fn shown_windows() -> usize {
     use windows::Win32::Foundation::{BOOL, HWND, LPARAM};
     use windows::Win32::UI::WindowsAndMessaging::*;
     unsafe extern "system" fn each(h: HWND, l: LPARAM) -> BOOL {

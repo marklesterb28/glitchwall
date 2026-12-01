@@ -26,6 +26,9 @@ pub fn py(v: &Json) -> String {
 
 fn arg<'a>(args: &'a [String], name: &str) -> Option<&'a str> { args.iter().position(|a| a == name).and_then(|i| args.get(i + 1)).map(String::as_str) }
 
+/// the wallpaper folder this command was given (--wallpaper), for a start that has no run-args.json to go by
+pub static WALLPAPER: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+
 fn settings_file() -> PathBuf { state_dir().join("settings.json") }
 
 pub fn load(schema: &Schema) -> Json { schema.load(cfg::read_saved(&settings_file()).as_ref()) }
@@ -91,15 +94,24 @@ pub fn launch(schema: &Schema, opts: Option<Vec<String>>, exe: &Path) -> i32 {
     let port = load(schema).get("port").num().map(|p| p as u16).unwrap_or(cfg::DEFAULT_PORT);
     if let Some(pid) = running_pid() { println!("feed already running (pid {pid}) on 127.0.0.1:{port}"); return 0; }
     if port_open(port) { println!("port {port} is in use by another program. Pick another: glitchwall config --port N"); return 1; }
-    let Some(mut opts) = opts.or_else(|| std::fs::read_to_string(state_dir().join("run-args.json")).ok().and_then(|t| Json::parse(&t).ok())
-        .map(|j| j.items().iter().filter_map(|v| v.str().map(String::from)).collect::<Vec<_>>())) else {
-        println!("start it with: glitchwall start");
-        return 1;
-    };
+    // never started before (no run-args.json): the default way, the screens from the settings and the wallpaper next to the exe
+    let first = || vec!["--which".to_string(), load(schema).get("screens").str().unwrap_or("all").to_string(),
+                        "--wallpaper".into(), WALLPAPER.get().cloned().unwrap_or_else(|| crate::server::wallpaper_dir(&[])).to_string_lossy().into_owned()];
+    let mut opts = opts.or_else(|| std::fs::read_to_string(state_dir().join("run-args.json")).ok().and_then(|t| Json::parse(&t).ok())
+        .map(|j| j.items().iter().filter_map(|v| v.str().map(String::from)).collect::<Vec<_>>())).unwrap_or_else(first);
     if opts.first().is_some_and(|o| o == "run") { opts.remove(0); }
     if let Some(i) = opts.iter().position(|a| a == "--port") { if i + 1 < opts.len() { opts[i + 1] = port.to_string(); } }
+    let _ = std::fs::create_dir_all(state_dir());
+    make_key();   // the first start makes the feed key, as the Python feed does
     use std::os::windows::process::CommandExt;
-    if std::process::Command::new(exe).arg("run").args(&opts).creation_flags(0x0000_0008 | 0x0000_0200 | 0x0800_0000).spawn().is_err() {
+    unsafe {   // whoever is waiting on our output (a pipe) must not be kept waiting by the feed: it may not inherit our handles
+        use windows::Win32::{Foundation::{HANDLE_FLAGS, SetHandleInformation}, System::Console::*};
+        for id in [STD_INPUT_HANDLE, STD_OUTPUT_HANDLE, STD_ERROR_HANDLE] {
+            if let Ok(h) = GetStdHandle(id) { let _ = SetHandleInformation(h, 1, HANDLE_FLAGS(0)); }   // 1: HANDLE_FLAG_INHERIT
+        }
+    }
+    if std::process::Command::new(exe).arg("run").args(&opts).creation_flags(0x0000_0008 | 0x0000_0200 | 0x0800_0000)
+        .stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn().is_err() {
         println!("feed did not come up");
         return 1;
     }
@@ -202,6 +214,54 @@ fn refresh_config(schema: &Schema, s: &Json) {
     }
 }
 
+/// `stop`: end the running feed
+pub fn stop_command() -> i32 {
+    println!("{}", if stop() { "feed stopped" } else { "feed was not running" });
+    0
+}
+
+/// `pause` / `resume`: the paused setting, which the running feed picks up by itself
+pub fn pause(schema: &Schema, paused: bool) -> i32 {
+    let mut s = load(schema);
+    if let Json::Obj(o) = &mut s { cfg::set(o, "paused", Json::Bool(paused)); }
+    if let Err(e) = save(schema, &s) { eprintln!("glitchwall {}: {e}", if paused { "pause" } else { "resume" }); return 1; }
+    println!("{}", if paused { "feed paused: the wallpaper shows only rain" } else { "feed resumed" });
+    0
+}
+
+/// what `status` shows about the outside world (so the lines can be tested without it)
+pub struct Outside { pub pid: Option<u32>, pub autostart: Option<String>, pub shown: usize, pub screens: usize, pub refused: Option<String> }
+
+/// `status`: version, whether it runs, and the settings that matter, one line each (cli.cmd_status)
+pub fn status_lines(s: &Json, o: &Outside, version: &str, dir: &Path) -> Vec<String> {
+    let mode = cfg::mode(s);
+    let about = cfg::MODES.iter().find(|(k, _)| *k == mode).map_or("", |(_, d)| *d);
+    let flag = |k: &str| cfg::truthy(s.get(k));
+    let on: Vec<&str> = cfg::AGENTS.iter().filter(|(k, ..)| *s.get(k) == Json::Bool(true)).map(|(_, n, _)| *n).collect();
+    let mut l = vec![
+        format!("glitchwall {version}"),
+        format!("  feed        {} (127.0.0.1:{})", o.pid.map_or("stopped".into(), |p| format!("running, pid {p}")), py(s.get("port"))),
+        format!("  mode        {mode} ({about})"),
+        format!("  paused      {}", if flag("paused") { "yes (serving nothing)" } else { "no" }),
+        format!("  outputs     {}", if flag("commands_only") { "hidden (commands only)" } else { "shown" }),
+        format!("  reads       {}", if on.is_empty() { "no agent (live mode shows nothing)".into() } else { on.join(", ") }),
+        format!("  state dir   {}", dir.display()),
+        format!("  autostart   {}", o.autostart.as_deref().unwrap_or("off")),
+        "  windows     native (glitchwall-render, Direct2D), behind the desktop icons".into(),
+        format!("  showing     {}", if o.shown > 0 { format!("yes, on {} of {} screen{}", o.shown, o.screens, if o.screens > 1 { "s" } else { "" }) } else { "no".into() }),
+    ];
+    if let Some(r) = &o.refused { l.push(format!("  last refused request: {r}")); }
+    l
+}
+
+pub fn status(schema: &Schema) -> i32 {
+    let o = Outside { pid: running_pid(), autostart: crate::install::autostart_entry(), shown: crate::install::shown_windows(),
+                      screens: crate::desk::monitors().len(),
+                      refused: std::fs::read_to_string(state_dir().join("last-refused.txt")).ok().map(|t| t.trim().to_string()) };
+    for l in status_lines(&load(schema), &o, env!("CARGO_PKG_VERSION"), &state_dir()) { println!("{l}"); }
+    0
+}
+
 /// `themes`: every look and what it is, the current ones starred
 pub fn themes(schema: &Schema) -> i32 {
     let look = schema.look(&load(schema));
@@ -284,6 +344,27 @@ pub fn attach_console() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn status_says_what_python_says() {
+        let schema = cfg::test_schema();
+        let s = schema.load(Some(&Json::parse(r#"{"port": 47900, "mode": "ambient", "paused": true, "commands_only": true, "agent_codex": true}"#).unwrap()));
+        let o = Outside { pid: Some(42), autostart: Some(r#""C:\g.exe" run"#.into()), shown: 1, screens: 2, refused: Some("a request".into()) };
+        let l = status_lines(&s, &o, "1.2.3", Path::new(r"C:\h"));
+        assert_eq!(l[0], "glitchwall 1.2.3");
+        assert_eq!(l[1], "  feed        running, pid 42 (127.0.0.1:47900)");
+        assert_eq!(l[2], "  mode        ambient (made-up but realistic coding sessions; reads nothing, no agent needed)");
+        assert_eq!(l[3], "  paused      yes (serving nothing)");
+        assert_eq!(l[4], "  outputs     hidden (commands only)");
+        assert_eq!(l[5], "  reads       Claude Code, Codex CLI");
+        assert_eq!((l[6].as_str(), l[7].as_str()), (r"  state dir   C:\h", r#"  autostart   "C:\g.exe" run"#));
+        assert_eq!(l[9], "  showing     yes, on 1 of 2 screens");
+        assert_eq!(l[10], "  last refused request: a request");
+        let quiet = Outside { pid: None, autostart: None, shown: 0, screens: 1, refused: None };
+        let q = status_lines(&schema.load(Some(&Json::parse(r#"{"agent_claude": false}"#).unwrap())), &quiet, "x", Path::new("h"));
+        assert_eq!((q[1].as_str(), q[5].as_str(), q[7].as_str(), q[9].as_str(), q.len()),
+                   ("  feed        stopped (127.0.0.1:47833)", "  reads       no agent (live mode shows nothing)", "  autostart   off", "  showing     no", 10));
+    }
 
     #[test]
     fn values_as_python_prints_them() {
