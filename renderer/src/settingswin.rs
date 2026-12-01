@@ -105,6 +105,161 @@ fn fade_step(hwnd: HWND) {
     }
 }
 
+// ---------------------------------------------------------------- docking (5d, settingswin._dock_loop)
+/// px from an edge that docks; px left showing; seconds idle before hiding
+const DOCK_NEAR: i32 = 28;
+const STRIP: i32 = 6;
+const IDLE_HIDE: f64 = 3.0;
+const DOCK_TIMER: usize = 2;
+const SLIDE_TIMER: usize = 3;
+
+/// left, top, right, bottom
+pub type R4 = (i32, i32, i32, i32);
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Edge { Left, Right, Top }
+
+/// what docking asks the window to do
+#[derive(Debug, PartialEq)]
+pub enum Act { Dock(i32, i32), Slide(i32, i32, u32), Undock }
+
+/// one look at the window: r as Windows places it, v as you see it (without the invisible resize borders), wa
+/// the work area of its screen, down a move by the title bar in progress (the window's own WM_ENTERSIZEMOVE /
+/// WM_EXITSIZEMOVE), beyond: another screen past the left, right, top edge
+pub struct Seen { pub r: R4, pub v: R4, pub wa: R4, pub down: bool, pub cursor: (i32, i32), pub fg: bool, pub keep: bool, pub alpha: f64, pub beyond: [bool; 3] }
+
+pub struct Dock { edge: Option<Edge>, hidden: bool, last_in: f64, was_down: bool, moved: bool, prev: Option<R4>, was_fg: bool }
+
+impl Dock {
+    pub fn new(now: f64) -> Self { Dock { edge: None, hidden: false, last_in: now, was_down: false, moved: false, prev: None, was_fg: false } }
+
+    /// settingswin._dock_loop's body, one pass (every 80 ms)
+    pub fn tick(&mut self, s: &Seen, now: f64) -> Vec<Act> {
+        let (r, v, wa) = (s.r, s.v, s.wa);
+        let pad = (v.0 - r.0, v.1 - r.1);
+        let (vw, vh) = (v.2 - v.0, v.3 - v.1);
+        let inside = r.0 <= s.cursor.0 && s.cursor.0 < r.2 && r.1 <= s.cursor.1 && s.cursor.1 < r.3;
+        let came_forward = s.fg && !self.was_fg;   // alt-tab or the taskbar brought it forward just now
+        self.was_fg = s.fg;
+        if s.down && self.prev.is_some_and(|p| p != r) { self.moved = true; }   // being dragged
+        let mut acts = Vec::new();
+        let shown_at = |e: Edge| -> (i32, i32) {
+            match e { Edge::Left => (wa.0 - pad.0, r.1), Edge::Right => (wa.2 - vw - pad.0, r.1), Edge::Top => (r.0, wa.1 - pad.1) }
+        };
+        match self.edge {
+            None => if self.was_down && !s.down && self.moved {   // a drag just ended: near an edge?
+                let e = if (v.0 - wa.0).abs() < DOCK_NEAR && !s.beyond[0] { Some(Edge::Left) }
+                    else if (v.2 - wa.2).abs() < DOCK_NEAR && !s.beyond[1] { Some(Edge::Right) }
+                    else if (v.1 - wa.1).abs() < DOCK_NEAR && !s.beyond[2] { Some(Edge::Top) } else { None };
+                if let Some(e) = e {
+                    self.edge = Some(e);
+                    self.last_in = now;
+                    let x = shown_at(e).0;
+                    let y = if e == Edge::Top { wa.1 - pad.1 } else { r.1.max(wa.1 - pad.1).min(wa.3 - vh - pad.1) };
+                    acts.push(Act::Dock(x, y));
+                }
+            },
+            Some(edge) => {
+                if inside || s.keep || (came_forward && self.hidden && !s.down) {
+                    self.last_in = now;
+                    if self.hidden {   // touched the strip: slide back in
+                        self.hidden = false;
+                        let (x, y) = shown_at(edge);
+                        acts.push(Act::Slide(x, y, 140));
+                    }
+                }
+                if !self.hidden && s.down && self.moved {   // dragged away from the edge: undock
+                    let flush = match edge { Edge::Left => (v.0 - wa.0).abs() < 3, Edge::Right => (v.2 - wa.2).abs() < 3, Edge::Top => (v.1 - wa.1).abs() < 3 };
+                    if !flush { self.edge = None; acts.push(Act::Undock); }
+                } else if !self.hidden && !s.down && s.alpha > 0.99 && now - self.last_in > IDLE_HIDE {
+                    // (not while faded: a control is being held, maybe with the mouse outside the window)
+                    self.hidden = true;   // idle: slide away, a strip stays at the edge
+                    let (x, y) = match edge {
+                        Edge::Left => (wa.0 - vw - pad.0 + STRIP, r.1),
+                        Edge::Right => (wa.2 - STRIP - pad.0, r.1),
+                        Edge::Top => (r.0, wa.1 - vh - pad.1 + STRIP),
+                    };
+                    acts.push(Act::Slide(x, y, 180));
+                }
+            }
+        }
+        if !s.down { self.moved = false; }
+        self.was_down = s.down;
+        self.prev = Some(r);
+        acts
+    }
+}
+
+thread_local! {
+    static DOCK: RefCell<Option<(Dock, std::time::Instant)>> = const { RefCell::new(None) };
+    static DRAGGING: RefCell<bool> = const { RefCell::new(false) };
+    /// a slide in progress: from, to, step, steps (the dock pass waits for it, as the Python loop did)
+    static SLIDE: RefCell<Option<Slide>> = const { RefCell::new(None) };
+}
+
+/// from, to, step, steps
+type Slide = ((i32, i32), (i32, i32), u32, u32);
+
+fn rect(h: HWND) -> R4 {
+    let mut r = RECT::default();
+    unsafe { let _ = GetWindowRect(h, &mut r); }
+    (r.left, r.top, r.right, r.bottom)
+}
+
+fn visible_rect(h: HWND) -> R4 {
+    use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_EXTENDED_FRAME_BOUNDS};
+    let mut r = RECT::default();
+    let ok = unsafe { DwmGetWindowAttribute(h, DWMWA_EXTENDED_FRAME_BOUNDS, &mut r as *mut _ as *mut _, std::mem::size_of::<RECT>() as u32) }.is_ok();
+    if ok { (r.left, r.top, r.right, r.bottom) } else { rect(h) }
+}
+
+fn screen_beyond(x: i32, y: i32) -> bool {
+    use windows::Win32::Graphics::Gdi::{MonitorFromPoint, MONITOR_DEFAULTTONULL};
+    !unsafe { MonitorFromPoint(POINT { x, y }, MONITOR_DEFAULTTONULL) }.is_invalid()
+}
+
+fn dock_pass(h: HWND) {
+    use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MonitorFromWindow, MONITORINFO, MONITOR_DEFAULTTONEAREST};
+    if SLIDE.with(|s| s.borrow().is_some()) { return; }
+    let (r, v) = (rect(h), visible_rect(h));
+    let mut mi = MONITORINFO { cbSize: std::mem::size_of::<MONITORINFO>() as u32, ..Default::default() };
+    unsafe { let _ = GetMonitorInfoW(MonitorFromWindow(h, MONITOR_DEFAULTTONEAREST), &mut mi); }
+    let wa = (mi.rcWork.left, mi.rcWork.top, mi.rcWork.right, mi.rcWork.bottom);
+    let mut pt = POINT::default();
+    unsafe { let _ = GetCursorPos(&mut pt); }
+    let (midy, midx) = ((v.1 + v.3).div_euclid(2), (v.0 + v.2).div_euclid(2));
+    let seen = Seen {
+        r, v, wa, down: DRAGGING.with(|d| *d.borrow()), cursor: (pt.x, pt.y), fg: unsafe { GetForegroundWindow() } == h,
+        keep: KEEP.with(|k| *k.borrow()), alpha: FADE.with(|f| f.borrow().alpha),
+        beyond: [screen_beyond(wa.0 - 2, midy), screen_beyond(wa.2 + 1, midy), screen_beyond(midx, wa.1 - 2)],
+    };
+    let acts = DOCK.with(|d| d.borrow_mut().as_mut().map(|(dock, t0)| dock.tick(&seen, t0.elapsed().as_secs_f64())).unwrap_or_default());
+    for a in acts {
+        unsafe {
+            match a {
+                Act::Dock(x, y) => { let _ = SetWindowPos(h, HWND_TOPMOST, x, y, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE); }
+                Act::Undock => { let _ = SetWindowPos(h, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE); }
+                Act::Slide(x, y, ms) => {
+                    let from = (rect(h).0, rect(h).1);
+                    SLIDE.with(|s| *s.borrow_mut() = Some((from, (x, y), 0, (ms / 16).max(1))));
+                    slide_step(h);
+                }
+            }
+        }
+    }
+}
+
+fn slide_step(h: HWND) {
+    let Some((from, to, step, steps)) = SLIDE.with(|s| *s.borrow()) else { return };
+    let step = step + 1;
+    let at = |a: i32, b: i32| (a as f64 + (b - a) as f64 * step as f64 / steps as f64).round() as i32;
+    unsafe {
+        let _ = SetWindowPos(h, None, at(from.0, to.0), at(from.1, to.1), 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+        if step >= steps { SLIDE.with(|s| *s.borrow_mut() = None); let _ = KillTimer(h, SLIDE_TIMER); }
+        else { SLIDE.with(|s| *s.borrow_mut() = Some((from, to, step, steps))); SetTimer(h, SLIDE_TIMER, 16, None); }
+    }
+}
+
 fn feedback() {
     unsafe { windows::Win32::UI::Shell::ShellExecuteW(None, w!("open"), &HSTRING::from(FEEDBACK_URL), None, None, SW_SHOWNORMAL); }
 }
@@ -190,6 +345,11 @@ unsafe extern "system" fn wndproc(h: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LR
             LRESULT(0)
         }
         WM_TIMER if w.0 == FADE_TIMER => { fade_step(h); LRESULT(0) }
+        WM_TIMER if w.0 == DOCK_TIMER => { dock_pass(h); LRESULT(0) }
+        WM_TIMER if w.0 == SLIDE_TIMER => { slide_step(h); LRESULT(0) }
+        // a move by the title bar, known from the window's own messages: nothing outside it is read
+        WM_ENTERSIZEMOVE => { DRAGGING.with(|d| *d.borrow_mut() = true); LRESULT(0) }
+        WM_EXITSIZEMOVE => { DRAGGING.with(|d| *d.borrow_mut() = false); LRESULT(0) }
         WM_DESTROY => { unsafe { PostQuitMessage(0) }; LRESULT(0) }
         _ => unsafe { DefWindowProcW(h, msg, w, l) },
     }
@@ -257,6 +417,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
         set_icon(hwnd, &wallpaper.join("glitchwall.ico"));
         let _ = ShowWindow(hwnd, SW_SHOW);
         let _ = SetForegroundWindow(hwnd);   // in front, as pywebview's window opens
+        DOCK.with(|d| *d.borrow_mut() = Some((Dock::new(0.0), std::time::Instant::now())));
+        SetTimer(hwnd, DOCK_TIMER, 80, None);
 
         let data = HSTRING::from(state_dir().join("webview-settings").as_os_str());
         let (tx, rx) = mpsc::channel();
@@ -306,6 +468,73 @@ mod tests {
         let x = (x0 as f64 / scale + ((x1 - x0) as f64 / scale - ww as f64) / 2.0) as i32;
         let y = (y0 as f64 / scale + (((y1 - y0) as f64 / scale - wh as f64) / 2.0).max(0.0)) as i32;
         ((x as f64 * scale).round() as i32, (y as f64 * scale).round() as i32, (ww as f64 * scale).round() as i32, (wh as f64 * scale).round() as i32)
+    }
+
+    // a 1920x1040 screen, the window 540x1000 with 7 px invisible borders left, right and bottom (Windows 11)
+    const WA: R4 = (0, 0, 1920, 1040);
+    fn seen(x: i32, y: i32, down: bool, cursor: (i32, i32)) -> Seen {
+        let r = (x, y, x + 554, y + 1007);
+        Seen { r, v: (x + 7, y, x + 547, y + 1000), wa: WA, down, cursor, fg: false, keep: false, alpha: 1.0, beyond: [false; 3] }
+    }
+    /// a title-bar drag from (x0,y0) to (x1,y1), ending at time t
+    fn drag(d: &mut Dock, from: (i32, i32), to: (i32, i32), t: f64) -> Vec<Act> {
+        let far = (5000, 5000);
+        d.tick(&seen(from.0, from.1, true, far), t);
+        d.tick(&seen(to.0, to.1, true, far), t + 0.08);
+        d.tick(&seen(to.0, to.1, false, far), t + 0.16)
+    }
+
+    #[test]
+    fn drag_to_the_left_edge_docks_then_hides_then_comes_back() {
+        let mut d = Dock::new(0.0);
+        assert_eq!(drag(&mut d, (600, 20), (10, 20), 0.0), vec![Act::Dock(-7, 20)]);   // flush, past the invisible border
+        assert!(d.tick(&seen(-7, 20, false, (5000, 5000)), 2.0).is_empty());   // idle, not yet 3 s
+        assert_eq!(d.tick(&seen(-7, 20, false, (5000, 5000)), 3.3), vec![Act::Slide(-7 - 540 + 6, 20, 180)]);   // a 6 px strip
+        assert!(d.tick(&seen(-541, 20, false, (5000, 5000)), 4.0).is_empty());
+        assert_eq!(d.tick(&seen(-541, 20, false, (2, 500)), 4.1), vec![Act::Slide(-7, 20, 140)]);   // touched the strip
+    }
+
+    #[test]
+    fn right_and_top_edges() {
+        let mut d = Dock::new(0.0);
+        assert_eq!(drag(&mut d, (600, 20), (1360, 20), 0.0), vec![Act::Dock(1920 - 540 - 7, 20)]);
+        assert_eq!(d.tick(&seen(1373, 20, false, (5000, 5000)), 3.5), vec![Act::Slide(1920 - 6 - 7, 20, 180)]);
+        let mut d = Dock::new(0.0);
+        assert_eq!(drag(&mut d, (600, 300), (600, 15), 0.0), vec![Act::Dock(600, 0)]);
+        assert_eq!(d.tick(&seen(600, 0, false, (5000, 5000)), 3.5), vec![Act::Slide(600, -1000 + 6, 180)]);
+    }
+
+    #[test]
+    fn stays_while_typing_faded_or_hovered_and_undocks_when_dragged_off() {
+        let mut d = Dock::new(0.0);
+        drag(&mut d, (600, 20), (10, 20), 0.0);
+        let mut s = seen(-7, 20, false, (5000, 5000));
+        s.keep = true;
+        assert!(d.tick(&s, 5.0).is_empty());   // typing in the label
+        let mut s = seen(-7, 20, false, (5000, 5000));
+        s.alpha = 0.12;
+        assert!(d.tick(&s, 9.0).is_empty());   // a control held: faded
+        assert!(d.tick(&seen(-7, 20, false, (100, 100)), 12.0).is_empty());   // mouse over it
+        let far = (5000, 5000);
+        assert!(d.tick(&seen(-7, 20, true, far), 12.1).is_empty());
+        assert_eq!(d.tick(&seen(200, 300, true, far), 12.2), vec![Act::Undock]);
+        assert!(d.tick(&seen(200, 300, false, far), 12.3).is_empty());   // dropped mid-screen: stays undocked
+        assert!(d.tick(&seen(200, 300, false, far), 20.0).is_empty());   // and never hides
+    }
+
+    #[test]
+    fn no_dock_toward_another_screen_or_far_from_an_edge() {
+        let mut d = Dock::new(0.0);
+        assert!(drag(&mut d, (600, 300), (700, 300), 0.0).is_empty());   // mid-screen
+        let mut d = Dock::new(0.0);
+        let far = (5000, 5000);
+        let mut a = seen(600, 300, true, far); a.beyond = [true, false, false];
+        let mut b = seen(10, 300, true, far); b.beyond = [true, false, false];
+        let mut c = seen(10, 300, false, far); c.beyond = [true, false, false];
+        d.tick(&a, 0.0); d.tick(&b, 0.1);
+        assert!(d.tick(&c, 0.2).is_empty());   // a second screen sits past the left edge
+        let mut d = Dock::new(0.0);
+        assert!(d.tick(&seen(10, 20, false, far), 0.0).is_empty());   // near the edge without a drag: nothing
     }
 
     #[test]

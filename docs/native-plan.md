@@ -245,6 +245,11 @@ Pieces, in order; each one is built, tested against the Python version and commi
    - **5d. Docking.** settingswin's _dock_loop (dock at the left, right or top edge, slide away after 3 s
      leaving a 6 px strip, back on touch, drag off to undock). In our own window procedure a drag is known from
      WM_ENTERSIZEMOVE/WM_EXITSIZEMOVE, so nothing outside the window is read.
+     Done 2026-11-30: `Dock::tick` is _dock_loop's body as a pure step (unit tests: left, right, top, hide after
+     3 s, back on touch, held while keep, faded or hovered, undock by dragging off, no dock toward another screen
+     or without a drag), run every 80 ms on a window timer; slides step on a 16 ms timer and the dock pass waits
+     for them, as the Python loop's sleeps did. On the desktop a scripted title-bar drag docked it at x=-2 (the
+     non-resizable frame's 2 px border), hid it to a 6 px strip after 3 s and brought it back on touch.
    - **5e. Switch over.** The hot corner, the tray's "settings" and `glitchwall settings` open the Rust window
      when the exe knows it (a FEED_PROTOCOL bump), Python's window staying the fallback. A window left open across
      a feed restart reloads its page instead of going black (the 3d note).
