@@ -391,6 +391,63 @@ Pieces, in order; each one is built, tested against the Python version and commi
    Order: 6a, 6b, 6c, then 6d and 6e (independent), then 6f. Issues are not on Forgejo yet (`tea` isn't installed), so
    this list is the ticket list.
 
+7. **A native settings window** (planned 2026-12-01; decision in [docs/adr/0002](adr/0002-native-settings-window.md)).
+   **Why:** measured 2026-12-01, the WebView2 settings window takes 432 MB working set / 236 MB private across 7
+   processes (the old Python one 528 / 308). A blank WebView2 page alone is 333 / 137 MB, so WebView2's engine is the
+   floor and under 100 MB is impossible with it. **Target: peak under 100 MB** (hoped for: 30-50 MB), measured the same
+   way (working set and private bytes summed over the window's process tree). Side gains: `WebView2Loader.dll` and the
+   WebView2 requirement go (doctor, install, README, THIRD_PARTY_NOTICES, build_release.py).
+   **Agreed with Lester 2026-12-01:**
+   - The window is drawn with Direct2D/DirectWrite (`gfx.rs`, `fonts.rs`, `looks.rs` reused), in the same design
+     language as settings.html: header (name, lamps, RESET ALL, FEEDBACK, SOUND, PAUSE), the readout line, theme drum
+     (each theme a swatch in its own bundled font), COLORS / BACKDROP / FONT / ARRIVAL knobs, background options, MOTION
+     faders, FEED switches and LABEL, footer key legend. Fixed 560x1050 logical px like today, shrunk in proportion on a
+     short screen (layout is drawn in a design space and scaled, as the page's zoom did). Fonts stay bundled.
+   - **It talks to the feed over its HTTP settings API** (GET/POST `/settings?key=`), exactly as the page did, so the
+     validation lives only in the feed's settings code, and only after `feed_is_ours` (nothing sent to a feed that
+     isn't glitchwall's; unchanged). A tiny std::net client, no crate.
+   - **Kept from piece 5, moved over unchanged:** `place`, docking, fade (peek while a control is held), one window at
+     a time, title `glitchwall settings`, icon, taskbar button, hot-corner/tray/Start-menu entry points,
+     reload-when-the-feed-restarts (now: just fetch again), the feed-restart watch.
+   - **Drawn only when something changed** (input, a 3 s poll that differs, the caret's blink, an animation in
+     progress); idle CPU 0.
+   - **Dropped on purpose:** (1) the BACKDROP knob's live still from a hidden page: replaced by **one bundled
+     screenshot per backdrop** (small JPEG in `wallpaper\backdrops\`, taken once in the backdrop's home theme by a
+     tool, decoded with WIC only when shown). Lester's idea; trade-off: the still no longer follows the chosen
+     COLORS. (2) The ARRIVAL knob's name playing the transition's keyframe: the name just shows. (3) The drum's 3-D
+     tilt: neighbours slide, shrink and fade (decide at 7e if a perspective transform is cheap).
+   - **Accepted limits (Lester):** no screen-reader support (UI Automation is a large job; the keyboard stays
+     complete); the LABEL box is a simple hand-built editor (typing, paste, arrows, Home/End, Backspace/Delete, Enter,
+     80 chars) without input-method (IME) composition.
+   - **`wallpaper\settings.html` is removed** at the end (Lester: remove). It stays in the tree as the side-by-side
+     reference until 7g. The feed's `/settings` API stays; only the page and its served-page tests go.
+   - **Sounds:** kept (cheap): the page's synthesized clicks/clacks/squelch are made once as small PCM buffers in memory
+     and played with PlaySoundW; muted state is in memory only, as before (the page's was InPrivate).
+   Tickets, each a fresh session, in order; each builds, passes tests and is committed on its own (commits ask Lester):
+   - **7a. Memory spike (risk first).** A bare window with `Gfx` + the font collection + one line of text, nothing else.
+     Measure. If it is more than ~60 MB, switch the window to software drawing (Direct2D into a WIC bitmap, blitted with
+     GDI: no D3D device) before anything else is built. Small.
+   - **7b. Model and feed client (no pixels).** The page's state logic as plain Rust with unit tests: the HTTP client,
+     `set` (debounced 220 ms flush, a new theme drops the tweaks the old one owned), `differs`, the groups and their
+     DEFAULT keys, RESET ALL's two presses and restart wait, the 3 s follow, the help/readout text (`optName`,
+     `optText`, `say`'s rules). Parity: the same inputs the page's JavaScript gets, from saved cases. Medium.
+   - **7c. The look and the frame.** `wear()` (palette, the contrast rule, orb and light themes), scale-to-fit, header,
+     readout, footer; `settings --shot FILE` draws one frame to a PNG with no window (for side-by-side checks and the
+     test). Medium.
+   - **7d. The controls.** Drum, knobs (+ palette/font swatches, backdrop stills), faders, switches, buttons; mouse,
+     wheel, keyboard and focus rings; double-click or Backspace back to default; the readout following hover/focus;
+     hold-to-peek. Large.
+   - **7e. The label box, glow and polish.** Hand-built editor, caret blink, the text glow and scanlines, drum
+     animation (220 ms), reduced-motion respected. Medium.
+   - **7f. Sound.** Medium-small.
+   - **7g. Switch over and removal.** Delete the WebView2 code, the loader DLL, settings.html and the bridge; doctor
+     drops the WebView2 check; install, build_release.py, README, THIRD_PARTY_NOTICES, PRIVACY, AGENTS.md, site;
+     `tests/test_settings_window.py` (opens, title, size, draws a non-blank frame via the window and via `--shot`,
+     WM_CLOSE exits 0; one-at-a-time; refuses a feed that isn't ours). Measure with the 6e method and record here.
+     Medium.
+   Each step checks hostile input (a feed reply with deep nesting, huge strings, wrong types, an 80+ char label) and
+   never touches the installed wallpaper or the real registry (scratch `GLITCHWALL_HOME` and port).
+
 ### Piece 2, the feed: how it is split (2026-11-23)
 
 Piece 1 is done: `renderer/src/redact.rs` (c0af200) and `renderer/src/logs.rs` (9a3bd95), matched to the Python by
