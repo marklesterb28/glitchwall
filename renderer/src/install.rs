@@ -207,7 +207,7 @@ pub fn install(schema: &Schema, wallpaper: &Path, args: &[String]) -> i32 {
         println!("autostart: could not add it");
     }
     let settings = vec![exe.to_string_lossy().into_owned(), "settings".to_string()];
-    let icon = wallpaper.join("glitchwall.ico");
+    let icon = wp.join("glitchwall.ico");   // the installed copy, not the unzipped folder (which people delete)
     let lnk = add_shortcut(&settings, &icon);
     println!("Start menu: {}", if lnk.is_some() { "glitchwall settings" } else { "could not add the settings shortcut" });
     println!("desktop right-click menu: {}", if add_context_menu(&settings, &icon) { "glitchwall settings" } else { "could not add it" });
