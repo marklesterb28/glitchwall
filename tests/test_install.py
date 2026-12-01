@@ -39,7 +39,8 @@ class TestInstall(unittest.TestCase):
     def setUp(self):
         t = Path(tempfile.mkdtemp(prefix="gw-install-"))
         self.env = {"GLITCHWALL_HOME": str(t / "home"), "APPDATA": str(t / "appdata"),
-                    "GLITCHWALL_REG_ROOT": rf"Software\glitchwall-test-{os.getpid()}"}
+                    "GLITCHWALL_REG_ROOT": rf"Software\glitchwall-test-{os.getpid()}",
+                    "UV_TOOL_DIR": str(t / "uvtools")}   # where an old uv-tool glitchwall would be: nothing, unless a test puts one
         self.home = Path(self.env["GLITCHWALL_HOME"])
         self.addCleanup(lambda: ctypes.windll.advapi32.RegDeleteTreeW(ctypes.c_void_p(0x80000001), self.env["GLITCHWALL_REG_ROOT"]))
 
@@ -56,6 +57,7 @@ class TestInstall(unittest.TestCase):
     def test_install_then_uninstall(self):
         rc, ro = self.rust(ARGS)
         self.assertEqual(rc, 0, ro)
+        self.assertNotIn("installed with uv", ro)
         bin_exe, bin_wp = self.home / "bin" / "glitchwall.exe", self.home / "bin" / "wallpaper"
         dll = ["copied WebView2Loader.dll to <HOME>\\bin"] if (Path(EXE).parent / "WebView2Loader.dll").is_file() else []
         self.assertEqual(ro.splitlines()[:5], [
@@ -113,6 +115,19 @@ class TestInstall(unittest.TestCase):
         self.assertIn("copied WebView2Loader.dll", out)
         self.assertIn("glitchwall.exe", reg_value(self.env["GLITCHWALL_REG_ROOT"], RUN, "glitchwall"))
         shutil.rmtree(unz, ignore_errors=True)
+
+    def test_install_points_at_an_old_uv_install_and_leaves_it_alone(self):
+        old = Path(self.env["UV_TOOL_DIR"]) / "glitchwall"
+        old.mkdir(parents=True)
+        (old / "keep.txt").write_text("x")
+        rc, out = self.rust(ARGS)
+        self.assertEqual(rc, 0, out)
+        notice = [l for l in out.splitlines() if "installed with uv" in l]
+        self.assertEqual(len(notice), 1)
+        self.assertIn("uv tool uninstall glitchwall", notice[0])
+        self.assertTrue((old / "keep.txt").is_file())
+        rc, out = self.rust(["uninstall"])
+        self.assertTrue((old / "keep.txt").is_file())   # uninstall leaves it too
 
     def test_uninstall_with_nothing_there(self):
         self.assertEqual(self.rust(["uninstall"]), (0, "nothing to remove\nYour agents' logs were never modified.\n"))

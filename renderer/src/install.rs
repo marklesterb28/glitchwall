@@ -193,6 +193,8 @@ pub fn install(schema: &Schema, wallpaper: &Path, args: &[String]) -> i32 {
         return 1;
     }
 
+    if let Some(old) = crate::doctor::old_uv_install() { println!("{}", crate::doctor::old_uv_notice(&old)); }
+
     // where it runs from: a copy in the state folder, so autostart doesn't depend on the Downloads folder
     let (exe, wp) = (bin_dir().join(EXE), bin_dir().join("wallpaper"));
     let run = run_command(&exe, screens, &wp);

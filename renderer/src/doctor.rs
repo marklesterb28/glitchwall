@@ -1,14 +1,11 @@
-//! `glitchwall doctor [--yes]` (piece 4d) and the check `install` runs first: prereqs.py's checks (Windows
-//! build, .NET Framework, the WebView2 runtime, Claude Code's logs) with the same lines. Like prereqs.py it never
-//! downloads anything: for what's missing it can only open Microsoft's download page (with --yes).
+//! `glitchwall doctor [--yes]` (piece 4d) and the check `install` runs first: the Windows build, the WebView2
+//! runtime and Claude Code's logs. It never downloads anything: for what's missing it can only open Microsoft's
+//! download page (with --yes). Also `old_uv_install`, which `install` uses to point at an older uv-tool glitchwall.
 use std::path::PathBuf;
 use windows::core::{HSTRING, PCWSTR};
 use windows::Win32::System::Registry::*;
 
 const WEBVIEW2_PAGE: &str = "https://developer.microsoft.com/microsoft-edge/webview2/";
-const DOTNET_PAGE: &str = "https://dotnet.microsoft.com/download/dotnet-framework/net481";
-const DOTNET_472: u32 = 461808;   // the .NET Framework 4.7.2 release number; the settings window needs it
-
 pub struct Check { pub name: &'static str, pub ok: bool, pub detail: String, pub required: bool, fix: Option<(&'static str, &'static str)>, hint: String }
 
 fn reg_sz(hive: HKEY, path: &str, value: &str) -> Option<String> {
@@ -19,19 +16,9 @@ fn reg_sz(hive: HKEY, path: &str, value: &str) -> Option<String> {
     ok.then(|| String::from_utf16_lossy(&buf[..(n as usize / 2).saturating_sub(1)]))
 }
 
-fn reg_dword(hive: HKEY, path: &str, value: &str) -> Option<u32> {
-    let mut v = 0u32;
-    let mut n = 4u32;
-    let ok = unsafe { RegGetValueW(hive, &HSTRING::from(path), &HSTRING::from(value), RRF_RT_REG_DWORD, None,
-                                   Some((&mut v as *mut u32).cast()), Some(&mut n)) }.is_ok();
-    ok.then_some(v)
-}
-
 pub fn windows_build() -> u32 {
     reg_sz(HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows NT\CurrentVersion", "CurrentBuildNumber").and_then(|b| b.parse().ok()).unwrap_or(0)
 }
-
-pub fn dotnet_release() -> u32 { reg_dword(HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full", "Release").unwrap_or(0) }
 
 pub fn webview2_version() -> Option<String> {
     let guid = "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}";
@@ -48,6 +35,22 @@ pub fn claude_logs() -> Option<PathBuf> {
     p.is_dir().then_some(p)
 }
 
+/// Where an older glitchwall installed with `uv tool install glitchwall` lives, if it is still there: uv's tools
+/// folder (UV_TOOL_DIR, else XDG_DATA_HOME\uv\tools, else %APPDATA%\uv\tools) holds one folder per tool.
+pub fn old_uv_install() -> Option<PathBuf> {
+    let var = |k: &str| std::env::var(k).ok().filter(|v| !v.is_empty()).map(PathBuf::from);
+    let tools = var("UV_TOOL_DIR").or_else(|| var("XDG_DATA_HOME").map(|d| d.join("uv").join("tools")))
+        .or_else(|| var("APPDATA").map(|d| d.join("uv").join("tools")))?;
+    let p = tools.join("glitchwall");
+    p.is_dir().then_some(p)
+}
+
+/// The notice `install` prints when `old_uv_install` finds one. glitchwall never removes it itself.
+pub fn old_uv_notice(found: &std::path::Path) -> String {
+    format!("an older glitchwall, installed with uv, is still on this computer ({}). This one replaces it; to remove the old \
+             program (never done for you), run: uv tool uninstall glitchwall", found.display())
+}
+
 /// a web page in the default browser
 pub fn open_url(url: &str) {
     use windows::Win32::UI::Shell::ShellExecuteW;
@@ -55,16 +58,12 @@ pub fn open_url(url: &str) {
     unsafe { ShellExecuteW(None, &HSTRING::from("open"), &HSTRING::from(url), PCWSTR::null(), PCWSTR::null(), SW_SHOWNORMAL); }
 }
 
-/// prereqs.checks without its Python and pywebview lines (this exe needs neither)
+/// what this exe needs: Windows, the WebView2 runtime, and (live mode) Claude Code's logs
 pub fn checks(mode: &str) -> Vec<Check> {
     let mut out = Vec::new();
     let b = windows_build();
     out.push(Check { name: "Windows", ok: b >= 17134, detail: format!("build {b} (needs Windows 10 1803 or newer)"), required: true,
                      fix: None, hint: "update Windows".into() });
-    let rel = dotnet_release();
-    out.push(Check { name: ".NET Framework 4.7.2+", ok: rel >= DOTNET_472, required: true,
-                     detail: if rel >= DOTNET_472 { "present".into() } else { "missing: glitchwall's own desktop windows need it (built into Windows 10 1803 and later)".into() },
-                     fix: Some(("Open Microsoft's .NET Framework 4.8.1 download page?", DOTNET_PAGE)), hint: DOTNET_PAGE.into() });
     let wv = webview2_version();
     out.push(Check { name: "WebView2 runtime", ok: wv.is_some(), required: true,
                      detail: wv.unwrap_or_else(|| "missing: the engine that draws the wallpaper behind your icons".into()),
@@ -119,6 +118,23 @@ mod tests {
     fn reads_this_machine() {
         assert!(windows_build() >= 17134);
         assert!(checks("ambient").iter().all(|c| c.name != "Claude Code logs"));
-        assert_eq!(checks("live").len(), 4);
+        assert_eq!(checks("live").len(), 3);
+        assert!(checks("live").iter().all(|c| !c.name.contains(".NET")));
+    }
+
+    #[test]
+    fn finds_an_old_uv_install_only_when_its_folder_is_there() {
+        let t = std::env::temp_dir().join(format!("gw-uv-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&t);
+        unsafe { std::env::set_var("UV_TOOL_DIR", &t); }
+        assert_eq!(old_uv_install(), None);
+        std::fs::create_dir_all(t.join("other")).unwrap();
+        assert_eq!(old_uv_install(), None);   // another tool is not glitchwall
+        std::fs::create_dir_all(t.join("glitchwall")).unwrap();
+        let found = old_uv_install().unwrap();
+        assert!(old_uv_notice(&found).contains("uv tool uninstall glitchwall"));
+        assert!(t.join("glitchwall").is_dir());   // looked at, never touched
+        unsafe { std::env::remove_var("UV_TOOL_DIR"); }
+        let _ = std::fs::remove_dir_all(&t);
     }
 }
