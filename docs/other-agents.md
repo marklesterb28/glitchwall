@@ -74,10 +74,10 @@ Source: `codex-rs/rollout/src/recorder.rs`, `compression.rs`, `policy.rs`, `code
 
 ## Plan for adding an agent
 
-1. A reader per agent next to `claude_logs.py` (Python) and `logs.rs` (Rust), turning its lines into the same
+1. A reader per agent next to `logs.rs`, turning its lines into the same
    events glitchwall already draws (`cmd`, `out`, `edit`, `read`, `search`, `web`...). Redaction stays where it
    is, so every agent gets the same masking.
-2. Fixtures recorded the same way as now: made-up lines run through the Python reader, Rust must match exactly.
+2. Fixtures of made-up lines in the agent's log shape (`tests/fixtures/*.json`, see `codex.rs` and `gemini.rs` for how the tests read them), with the events the reader must give for them.
 3. Real-log check before release: install the agent, run a short session, compare.
 4. PRIVACY.md and the README say exactly which folders are read for each agent, and each agent can be turned
    off. Only folders of agents the user turned on are read.

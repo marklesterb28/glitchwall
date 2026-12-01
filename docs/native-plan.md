@@ -360,9 +360,23 @@ Pieces, in order; each one is built, tested against the Python version and commi
      here: the new JSON files were checked against the redactor's secret shapes instead (no unmarked match).
    - **6d. Doctor and install notices.** Drop the .NET and pywebview checks (keep Windows build, WebView2, Claude
      logs); `install` detects an old `uv tool` glitchwall and says how to remove it (never removes it). Small.
+     Done 2026-12-01 (doctor.rs `old_uv_install`/`old_uv_notice`, install.rs; Rust test
+     `finds_an_old_uv_install_only_when_its_folder_is_there`, `test_install_points_at_an_old_uv_install_and_leaves_it_alone`):
+     doctor and the check `install` runs first list only Windows, WebView2 and (live mode) Claude Code's logs: the .NET
+     Framework check and its download offer are gone. `install` looks for a `uv tool` glitchwall (UV_TOOL_DIR, else
+     XDG_DATA_HOME, else %APPDATA%, `uv\tools\glitchwall`) and, if it is there, prints one line saying it is still on
+     the computer and that `uv tool uninstall glitchwall` removes it; it never removes it, and `uninstall` leaves it too.
+     Deliberate difference: a `python*` process in feed.pid is still taken for glitchwall's by stop/status/start, so
+     the new exe can end an old install's feed; that stays until nobody has the old one. Rust 67 passed, Python 66.
    - **6e. Docs and measurements.** README install steps, commands, FAQ, download and installed sizes, third-party
      notices (pywebview and pythonnet leave), CONTRIBUTING, AGENTS.md, the site's `uvx` line, PERFORMANCE.md and the
      README numbers re-measured on the one exe. Small to medium.
+     Done 2026-12-01: README (install by zip, updating, moving from the uv version, commands note, sizes 3.0 MB / 7 MB,
+     no .NET or pywebview), site install section, THIRD_PARTY_NOTICES (Python libraries out), PRIVACY (the renamed Python
+     copy out, `bin\` in), AGENTS.md, CONTRIBUTING, other-agents. Re-measured on the one exe (16-core, ambient, desktop
+     showing, 30 s): matrix 6.0% of one core and 117 MB, phosphor 7.0% and 115 MB; asleep 0.57% and 123 MB; the settings
+     window about 450 MB (all its WebView2 processes; the old 108 MB figure counted less). README, site and
+     PERFORMANCE.md now say 6% and 117 MB. Not re-measured: orb. docs/HISTORY.md is history and was left as written.
    - **6f. Dress rehearsal.** Build the zip, install it on a clean state (scratch home, and an upgrade over the
      current uv tool install), run, update, uninstall; then, only with Lester's explicit yes, the version bump and
      GitHub release (notes with the zip's SHA-256). Small.

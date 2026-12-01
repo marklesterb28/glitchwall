@@ -24,7 +24,7 @@ Every command it runs types itself out on your wallpaper, then leaves the way yo
 
 | 🔒 Private | 🪶 Light | 🎥 Stream-safe |
 | --- | --- | --- |
-| Secrets are masked before anything is stored. It reads your agent's logs read-only and talks to `127.0.0.1` only. [What it reads, and never does →](https://github.com/marklesterb28/glitchwall/blob/main/docs/PRIVACY.md) | About 6.5% of one CPU core and 153 MB, drawn by a small Rust renderer with no browser. Covered screens sleep. [The numbers →](https://github.com/marklesterb28/glitchwall/blob/main/docs/PERFORMANCE.md) | Press **P** and every card is gone at once, enforced by the feed itself. Nothing from a pause is ever replayed. |
+| Secrets are masked before anything is stored. It reads your agent's logs read-only and talks to `127.0.0.1` only. [What it reads, and never does →](https://github.com/marklesterb28/glitchwall/blob/main/docs/PRIVACY.md) | About 6% of one CPU core and 117 MB, drawn by a small Rust renderer with no browser. Covered screens sleep. [The numbers →](https://github.com/marklesterb28/glitchwall/blob/main/docs/PERFORMANCE.md) | Press **P** and every card is gone at once, enforced by the feed itself. Nothing from a pause is ever replayed. |
 
 ## What you see
 
@@ -83,28 +83,33 @@ any background can be recolored or slowed to a stop.
 
 ## Install
 
-1. Get **[uv](https://docs.astral.sh/uv/)** if you don't have it.
-2. Then:
+1. Download `glitchwall-<version>-windows-x64.zip` from the [latest GitHub release](https://github.com/marklesterb28/glitchwall/releases)
+   and unzip it anywhere. The release notes carry the zip's SHA-256, if you'd like to check it first.
+2. In that folder, run `glitchwall.exe install` (PowerShell: `.\glitchwall.exe install`).
 
-```
-uv tool install glitchwall
-glitchwall install
-```
-
-That fetches glitchwall from [PyPI](https://pypi.org/project/glitchwall/). Each [GitHub release](https://github.com/marklesterb28/glitchwall/releases)
-carries the same wheel and its SHA-256, if you'd rather download and check it yourself.
+There is no installer, no admin prompt, and nothing else to install: the zip holds `glitchwall.exe`,
+`WebView2Loader.dll` and the `wallpaper` folder (the page, fonts and looks).
 
 | Needs | Download | Installed |
 | --- | --- | --- |
-| Windows 10 1803 or newer, .NET Framework 4.7.2 and WebView2 (Windows 11 has both). For `live` mode, a coding agent: Claude Code, Gemini CLI or Codex CLI | 2.9 MB | about 78 MB, including the Python uv sets up |
+| Windows 10 1803 or newer and the WebView2 runtime (Windows 11 has it). For `live` mode, a coding agent: Claude Code, Gemini CLI or Codex CLI | 3.0 MB | 7 MB, in `%USERPROFILE%\.glitchwall\bin` |
 
 `install` checks those first. If one is missing it stops, says which, and offers to open Microsoft's download
-page; glitchwall itself never downloads or installs anything. Then it starts the feed, adds a start-at-logon
-entry, and puts the wallpaper behind your icons on every screen. Your own wallpaper is never changed:
-`glitchwall stop` or `glitchwall uninstall` uncovers it again.
+page; glitchwall itself never downloads or installs anything. Then it copies itself into
+`%USERPROFILE%\.glitchwall\bin`, so you can delete the download, starts the feed, adds a start-at-logon entry, and puts
+the wallpaper behind your icons on every screen. Your own wallpaper is never changed: `glitchwall stop` or
+`glitchwall uninstall` uncovers it again.
 
-**Just want to look first?** `uvx glitchwall demo --open` plays
-made-up calls in your browser, with nothing installed and no logs read.
+**Updating** is manual: download the new zip and run `glitchwall.exe install` from it again. glitchwall never
+checks for updates and makes no network call of its own.
+
+**Coming from the `uv` / PyPI version (0.5.x)?** Run `glitchwall.exe install` from the zip: it replaces the old
+setup and tells you that the old program is still there. To remove it: `uv tool uninstall glitchwall`.
+PyPI stays at 0.5.1 and gets no further releases.
+
+**Just want to look first?** The [website](https://marklesterb28.github.io/glitchwall/) runs the real page in your
+browser, or `glitchwall.exe demo --open` plays made-up calls from the unzipped folder, with nothing installed and
+no logs read.
 
 ## Settings
 
@@ -124,7 +129,7 @@ or `glitchwall settings`. Everything applies to the wallpaper within a second; n
   **M**; the wallpaper itself is always silent.
 - Keyboard all the way: arrows turn and slide, Backspace puts a control back to default.
 
-The window wears the theme you picked and never scrolls. It costs about 108 MB of memory while open and nothing
+The window wears the theme you picked and never scrolls. It costs about 450 MB of memory while open (WebView2, a copy of Edge, draws it) and nothing
 once closed.
 
 ## Privacy
@@ -148,6 +153,8 @@ Redaction is a safety net, not a guarantee: when you stream or share your screen
 
 ## Commands
 
+In this table `glitchwall` is `glitchwall.exe`: run it from the unzipped folder, or from `%USERPROFILE%\.glitchwall\bin` (add that folder to your PATH to type just `glitchwall`).
+
 | Command | What it does |
 | --- | --- |
 | `glitchwall install` / `uninstall` | set everything up / remove all of it (`--mode ambient`, `--commands-only`, `--no-autostart`, `--screens primary`) |
@@ -166,7 +173,7 @@ Redaction is a safety net, not a guarantee: when you stream or share your screen
 
 ## FAQ
 
-**Will it slow my PC down?** About 6.5% of one core (0.4% of a 16-core CPU) and 153 MB: about the CPU of a
+**Will it slow my PC down?** About 6% of one core (0.4% of a 16-core CPU) and 117 MB: about the CPU of a
 simple web wallpaper, with less memory. Screens covered by a window, a fullscreen game or a locked PC draw nothing
 (under 1% of one core in all). `--intensity 0` stills
 the background entirely. [Compared with other live wallpapers →](https://github.com/marklesterb28/glitchwall/blob/main/docs/PERFORMANCE.md)
@@ -175,7 +182,7 @@ the background entirely. [Compared with other live wallpapers →](https://githu
 runs on your PC (commands, file edits, searches), and it finds them in Claude Code's local logs. The free plan
 doesn't include Claude Code, and regular chat on claude.ai or in the Claude app runs nothing on your PC and keeps
 the conversation on Anthropic's servers, so there's nothing to show. `ambient` and `art` modes need no Claude at
-all, and `uvx glitchwall demo --open` shows what live mode looks like.
+all, and `glitchwall demo --open` shows what live mode looks like.
 
 **Does it work with other agents?** Claude Code, Gemini CLI and Codex CLI (the last two are new on `main`, not
 in a release yet, and off until you turn them on: settings window → AGENTS, or `glitchwall config --gemini on` /
@@ -212,9 +219,7 @@ and DotGothic16 from [Google Fonts](https://github.com/google/fonts)
 ([licenses](https://github.com/marklesterb28/glitchwall/tree/main/wallpaper/fonts/licenses)). The first eight themes' palettes and the grain, scanline
 and halftone textures are adapted from [SUB/WAVE](https://github.com/perminder-klair/subwave) by Parminder Klair
 (MIT), a lovely self-hosted radio station; see [THIRD_PARTY_NOTICES.md](https://github.com/marklesterb28/glitchwall/blob/main/THIRD_PARTY_NOTICES.md). The settings
-window uses Microsoft's WebView2 (through the [webview2-com](https://github.com/wravery/webview2-rs) crate, MIT), and
-falls back to a Python window built on [pywebview](https://github.com/r0x0r/pywebview) (BSD-3-Clause) and
-[pythonnet](https://github.com/pythonnet/pythonnet) (MIT).
+window uses Microsoft's WebView2 (through the [webview2-com](https://github.com/wravery/webview2-rs) crate, MIT).
 
 How it was made, from the first idea to the Rust renderer: [docs/HISTORY.md](https://github.com/marklesterb28/glitchwall/blob/main/docs/HISTORY.md).
 

@@ -76,20 +76,15 @@ of them is saved or sent anywhere; each is checked, used and forgotten.
 
 | Where | What |
 | --- | --- |
-| `%USERPROFILE%\.glitchwall\` | key, settings, pid file, refusal note, `render.log` (one line: why the renderer last stopped, if it did), `webview\` and `webview-settings\` (WebView2's caches for glitchwall's own windows) |
-| `glitchwall-feed.exe` (+ `.stamp`, Python's DLLs) in glitchwall's own install folder | a renamed copy of Python, see below; goes when you uninstall the tool (`uv tool uninstall glitchwall`) |
+| `%USERPROFILE%\.glitchwall\` | key, settings, pid file, refusal note, `render.log` (one line: why the renderer last stopped, if it did), `bin\` (a copy of `glitchwall.exe`, `WebView2Loader.dll` and the `wallpaper` folder, made by `install`), `webview\` and `webview-settings\` (WebView2's caches for glitchwall's own windows) |
 | `HKCU\...\CurrentVersion\Run\glitchwall` | start at logon |
 | `%APPDATA%\Microsoft\Windows\Start Menu\Programs\glitchwall settings.lnk` | Windows: the settings window in the Start menu |
 | `HKCU\Software\Classes\DesktopBackground\Shell\glitchwall` | Windows: *glitchwall settings* in the desktop's right-click menu |
 
-**Why a renamed copy of Python?** glitchwall is a Python program, and Task Manager names a process after its exe:
-left alone, the feed and the settings window would show as "Python", and you couldn't tell them from any other
-Python running on your PC. So the first time it starts, glitchwall copies the windowed Python it was installed
-with (`pythonw.exe`) to `glitchwall-feed.exe` in its own install folder (`%APPDATA%\uv\tools\glitchwall\Scripts`
-with uv), and gives the copy glitchwall's name and icon, using Windows' own resource calls. It's the same
-interpreter running the same code; the original is never touched. The copy carries no signature: uv's Python
-has none to begin with, and a signed Python's signature doesn't survive the renaming. If making the copy fails,
-or you set `GLITCHWALL_PLAIN_PYTHON=1`, glitchwall simply runs on `pythonw.exe` and shows as Python.
+**Why a copy in `bin`?** `install` copies the program out of the folder you unzipped it into, so the start-at-logon
+entry and the Start menu shortcut keep working if you delete the download or move it. It is the same files: nothing
+is downloaded, and `uninstall` removes the copy with the rest of the folder. glitchwall is one program (Task Manager
+shows it as `glitchwall.exe`); there is no Python on the computer for it to need.
 
 **Why the home folder on Windows, not `%LOCALAPPDATA%`?** Packaged (MSIX) apps such as Claude Desktop
 or Store terminals get new AppData folders redirected into a private copy. `install` run from one of
@@ -128,7 +123,7 @@ Applied to every command, file path and output before it's kept:
 | **Personal** | home folder → `~` (all Windows, Git Bash and WSL spellings), user name → `user` (only names of 4 or more letters: a shorter one like `bob` is too often part of ordinary words; your home folder is masked either way), email local parts → `••••` |
 | **Optional** | `--commands-only` drops all tool output |
 
-It errs toward masking. The tests in [`tests/test_redact.py`](../tests/test_redact.py) feed 50+ realistic fake
+It errs toward masking. The tests in [`redact.rs`](../renderer/src/redact.rs) and [`tests/fixtures/redact.json`](../tests/fixtures/redact.json) feed 50+ realistic fake
 secrets through it, plus ordinary text that must survive untouched.
 
 ## ⚠️ Disclaimers (please read)

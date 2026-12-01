@@ -1,37 +1,36 @@
 # glitchwall: notes for coding agents
 
 glitchwall is a local-only live Windows wallpaper that shows a coding agent's tool calls (Claude Code, opt-in
-Gemini CLI and Codex CLI) as cards over themed backgrounds. A Python **feed** follows the logs, masks them and
-serves them on `127.0.0.1`; a Rust **renderer** (`renderer/`, Direct2D) draws every screen behind the desktop
-icons. Public: GitHub `marklesterb28/glitchwall`, PyPI `glitchwall`. Layout and the file-by-file map:
-[CONTRIBUTING.md](CONTRIBUTING.md).
+Gemini CLI and Codex CLI) as cards over themed backgrounds. It is one Rust program, `glitchwall.exe` (`renderer/`):
+a **feed** follows the logs, masks them and serves them on `127.0.0.1`, and a Direct2D **renderer** draws every
+screen behind the desktop icons. It ships as a zip with `WebView2Loader.dll` and `wallpaper\` (ADR 0001); no Python
+runs at all. Public: GitHub `marklesterb28/glitchwall` (PyPI stays frozen at 0.5.1). Layout and the file-by-file
+map: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Build and test
 
 Commands are in CONTRIBUTING.md. Two gotchas it doesn't carry:
 
-- Run the Python tests from the project venv, so `install` sees a lasting environment:
-  `uv pip install pytest` once, then
+- The Python tests only run the built exe (and check the page's data): `uv pip install pytest` once, then
   `$env:GW_FEED_EXE = (Resolve-Path renderer\target\release\glitchwall.exe).Path; .venv\Scripts\python.exe -m pytest -q`.
-  (`uv run --with pytest` runs from uv's cache, which glitchwall reads as a temporary uvx copy, and the two
-  `test_install_parity` tests then fail.)
+  What the old Python program printed is saved in `tests/fixtures/*.json`; its last version is git tag `python-last`.
 - Rust: prepend `$env:USERPROFILE\.cargo\bin` to PATH. Stay on `windows` 0.58 with the GNU toolchain (newer
   versions need dlltool and an assembler). After moving the repo folder, `cargo clean` first: test binaries
   keep the old path.
-- `renderer\target\release\glitchwall.exe` outside the package needs `--wallpaper src\glitchwall\wallpaper`,
+- `renderer\target\release\glitchwall.exe` outside the package needs `--wallpaper wallpaper`,
   and `settings` needs `WebView2Loader.dll` beside the exe (from the webview2-com-sys crate, `x64\`).
 - To try a theme without touching the installed wallpaper: a scratch `GLITCHWALL_HOME`, `glitchwall run --port 47899`,
   then the exe with `--port 47899 --peek --wallpaper ...`.
 
-The installed wallpaper runs from its own copy (`install` from the zip `tools/build_release.py` builds, or the older
-`uv tool` wheel), not from this checkout. Stop it (`glitchwall stop`, settings window closed) before reinstalling.
+The installed wallpaper runs from its own copy in `~/.glitchwall/bin` (`install` from the zip `tools/build_release.py`
+builds), not from this checkout. Stop it (`glitchwall stop`, settings window closed) before reinstalling.
 
-## Where things are going: the native renderer
+## The native program
 
-The Rust port replaces Python piece by piece; the plan, measurements and every decision live in
-[docs/native-plan.md](docs/native-plan.md). Read it before touching `renderer/`, and record each finished piece
-there. Every Rust feature keeps **parity** with its Python twin: same output, checked by tests that run both.
-A new background is written twice, as a canvas scene in `wallpaper/index.html` and in `renderer/src/bg.rs`, and
+The Rust port is done: Python is gone (piece 6). The plan, measurements and every decision live in
+[docs/native-plan.md](docs/native-plan.md). Read it before touching `renderer/`, and record what you finish there.
+Output that must not drift (settings, feed replies, `config`, logs, masking) is checked against saved fixtures in
+`tests/fixtures/`. A new background is written twice, as a canvas scene in `wallpaper/index.html` and in `renderer/src/bg.rs`, and
 compared side by side.
 
 ## Themes

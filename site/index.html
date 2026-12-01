@@ -162,7 +162,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: 
     <div class="cols">
       <div class="card"><h3>Private</h3><p>Secrets are masked before anything is stored. Logs are opened read-only, and
         the feed talks to <code>127.0.0.1</code> only. No telemetry, no update checks, nothing loaded from the internet.</p></div>
-      <div class="card"><h3>Light</h3><p>About 6.5% of one CPU core and 153 MB, drawn by a small Rust renderer with no
+      <div class="card"><h3>Light</h3><p>About 6% of one CPU core and 117 MB, drawn by a small Rust renderer with no
         browser. Screens covered by a window or a game draw nothing.</p></div>
       <div class="card"><h3>Stream-safe</h3><p>Press <b>P</b> and every card is gone at once, enforced by the feed
         itself. Nothing from a pause is ever replayed.</p></div>
@@ -239,25 +239,24 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: 
 <section id="install">
   <div class="wrap">
     <h2>Install</h2>
-    <p class="lede">Windows 10 (1803 or newer) or 11. Get <a href="https://docs.astral.sh/uv/">uv</a> if you don't have
-       it, then:</p>
-    <pre><code><span class="p">&gt; </span>uv tool install glitchwall
-<span class="p">&gt; </span>glitchwall install</code><button class="copy-btn" type="button">copy</button></pre>
-    <p class="note">A 2.9 MB download, about 78 MB installed including the Python uv sets up. <code>install</code> checks
-       for .NET Framework 4.7.2 and WebView2 first (Windows 11 has both) and stops if one is missing; glitchwall never
-       downloads or installs anything itself. <code>glitchwall uninstall</code> removes all of it.</p>
+    <p class="lede">Windows 10 (1803 or newer) or 11. Download the zip from the
+       <a href="https://github.com/marklesterb28/glitchwall/releases">latest release</a>, unzip it anywhere, then:</p>
+    <pre><code><span class="p">&gt; </span>.\glitchwall.exe install</code><button class="copy-btn" type="button">copy</button></pre>
+    <p class="note">A 3.0 MB zip, 7 MB installed, no installer and nothing else to install. <code>install</code> checks
+       for WebView2 first (Windows 11 has it) and stops if it is missing; glitchwall never downloads or installs
+       anything itself, and never checks for updates. The release notes carry the zip's SHA-256.
+       <code>glitchwall uninstall</code> removes all of it.</p>
     <p style="margin-top:22px">Just want to look first, on your own PC?</p>
-    <pre><code><span class="p">&gt; </span>uvx glitchwall demo --open</code><button class="copy-btn" type="button">copy</button></pre>
-    <p class="note">Made-up calls in your browser, nothing installed, no logs read. Also on
-       <a href="https://pypi.org/project/glitchwall/">PyPI</a>, and every
-       <a href="https://github.com/marklesterb28/glitchwall/releases">GitHub release</a> carries the same wheel with its SHA-256.</p>
+    <pre><code><span class="p">&gt; </span>.\glitchwall.exe demo --open</code><button class="copy-btn" type="button">copy</button></pre>
+    <p class="note">Made-up calls in your browser, nothing installed, no logs read. Or just play with the real page
+       right here on this site.</p>
   </div>
 </section>
 
 <section id="faq">
   <div class="wrap">
     <h2>Questions</h2>
-    <details><summary>Will it slow my PC down?</summary><p>About 6.5% of one core (0.4% of a 16-core CPU) and 153 MB,
+    <details><summary>Will it slow my PC down?</summary><p>About 6% of one core (0.4% of a 16-core CPU) and 117 MB,
       about the CPU of a simple web wallpaper with less memory. Covered screens, fullscreen games and a locked PC draw
       nothing. <a href="https://github.com/marklesterb28/glitchwall/blob/main/docs/PERFORMANCE.md">The numbers →</a></p></details>
     <details><summary>Can I put it on stream?</summary><p>Yes. <code>glitchwall export DIR</code> writes the page for an
