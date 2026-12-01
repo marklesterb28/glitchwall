@@ -10,3 +10,5 @@ build/
 config.js
 _site/
 uv.lock
+# handoff briefs and other agent scratch
+.scratch/
