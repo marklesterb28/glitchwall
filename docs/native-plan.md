@@ -443,6 +443,19 @@ Pieces, in order; each one is built, tested against the Python version and commi
      `set` (debounced 220 ms flush, a new theme drops the tweaks the old one owned), `differs`, the groups and their
      DEFAULT keys, RESET ALL's two presses and restart wait, the 3 s follow, the help/readout text (`optName`,
      `optText`, `say`'s rules). Parity: the same inputs the page's JavaScript gets, from saved cases. Medium.
+     Done 2026-12-01 (`renderer/src/settingsmodel.rs`, not wired to any window yet; the WebView2 window is untouched).
+     Time is passed in (`now_ms`) and the feed sits behind a small `Api` trait, so every timing rule is tested without
+     sleeping: the 220 ms debounced flush, RESET ALL's arm (4 s) and restart wait, the 3 s follow (skipped while a
+     change is pending or a reset runs). `FeedClient` is a std-only HTTP client for `127.0.0.1` that checks the
+     feed's answer is ours (caller-supplied check) and turns errors into the page's own words. Parity: 
+     `tools/gen_settings_model_cases.js` loads the page's real JavaScript out of `settings.html` in Node (browser parts
+     stubbed) and saves what it answers to `tests/fixtures/settings_model.json` (names and texts, help for every key
+     in each state, 37 scripted `set` cases, 56 group resets, 45 background-option cases); the Rust tests compare with
+     the same inputs. `tests/fixtures/settings_reply.json` is a real `/settings` reply. Rerun the script if the page's
+     logic or `looks.js` changes. Also tested: hostile answers (deep nesting, huge or wrong-typed values) don't panic.
+     One thing carried over on purpose: like the page, the option names are remembered from every background
+     drawn so far, so help for an old background's option key still reads. gitleaks isn't installed here; the new
+     files were grepped for key patterns instead (none).
    - **7c. The look and the frame.** `wear()` (palette, the contrast rule, orb and light themes), scale-to-fit, header,
      readout, footer; `settings --shot FILE` draws one frame to a PNG with no window (for side-by-side checks and the
      test). Medium.

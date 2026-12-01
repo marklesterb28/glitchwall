@@ -35,6 +35,7 @@ mod redact;
 mod scene;
 mod server;
 mod settings;
+mod settingsmodel;
 mod settingswin;
 mod spikewin;
 mod supervise;
