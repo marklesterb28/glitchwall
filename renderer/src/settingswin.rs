@@ -28,6 +28,23 @@ pub const TITLE: &str = "glitchwall settings";
 /// the one page the window may open outside itself: the feedback forms (settingswin.FEEDBACK_URL)
 pub const FEEDBACK_URL: &str = "https://github.com/marklesterb28/glitchwall/issues/new/choose";
 
+/// posted to the window by the thread that watches the feed's port (5e)
+const WM_RELOAD: u32 = WM_APP + 1;
+
+/// Watches the feed's port; when it was gone and answers again (a restart, which gives the page nothing to talk to),
+/// asks the window to reload its page. Ends with the process.
+fn watch_feed(hwnd: isize, port: u16) {
+    std::thread::spawn(move || {
+        let mut was_down = false;
+        loop {
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            let up = crate::cli::port_open(port);
+            if up && was_down { unsafe { let _ = PostMessageW(HWND(hwnd as *mut _), WM_RELOAD, WPARAM(0), LPARAM(0)); } }
+            was_down = !up;
+        }
+    });
+}
+
 thread_local! {
     static CONTROLLER: RefCell<Option<ICoreWebView2Controller>> = const { RefCell::new(None) };
     static FADE: RefCell<Fade> = const { RefCell::new(Fade { alpha: 1.0, start: 1.0, to: 1.0, step: 0, steps: 0 }) };
@@ -344,6 +361,14 @@ unsafe extern "system" fn wndproc(h: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LR
             unsafe { let _ = SetWindowPos(h, None, r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOZORDER | SWP_NOACTIVATE); }
             LRESULT(0)
         }
+        WM_RELOAD => {   // the feed came back after a restart: load the page again (it would stay black)
+            fade(h, 1.0, 0);
+            // Reload, not Navigate: the same address with the same #key is only a fragment jump, not a new load
+            CONTROLLER.with(|c| if let Some(c) = c.borrow().as_ref() {
+                if let Ok(v) = unsafe { c.CoreWebView2() } { unsafe { let _ = v.Reload(); } }
+            });
+            LRESULT(0)
+        }
         WM_TIMER if w.0 == FADE_TIMER => { fade_step(h); LRESULT(0) }
         WM_TIMER if w.0 == DOCK_TIMER => { dock_pass(h); LRESULT(0) }
         WM_TIMER if w.0 == SLIDE_TIMER => { slide_step(h); LRESULT(0) }
@@ -446,6 +471,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
         fit(hwnd);
         let _ = controller.SetIsVisible(true);
         view.Navigate(&HSTRING::from(url)).map_err(|e| e.to_string())?;
+        watch_feed(hwnd.0 as isize, port);
 
         let mut m = MSG::default();
         while GetMessageW(&mut m, HWND::default(), 0, 0).as_bool() {

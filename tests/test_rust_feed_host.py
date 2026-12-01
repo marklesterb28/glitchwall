@@ -55,7 +55,7 @@ class TestWhichExe(unittest.TestCase):
     @unittest.skipUnless(EXE, "set GW_FEED_EXE")
     def test_the_built_exe_qualifies(self):
         self.assertEqual(self.pick(Path(EXE)), Path(EXE))
-        self.assertEqual(server.feed_protocol(Path(EXE)), 5)
+        self.assertEqual(server.feed_protocol(Path(EXE)), 6)
 
 
 def free_port():

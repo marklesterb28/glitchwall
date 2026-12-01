@@ -487,7 +487,7 @@ fn load_key(dir: &Path) -> Option<String> {
 /// What glitchwall (Python) looks for in this exe before it hands it the feed: an older exe has no `feed` and would
 /// open wallpaper windows instead, so the file is searched for this text, never run to find out. Raise the number
 /// when the feed's command line changes in a way glitchwall must know about.
-pub const FEED_PROTOCOL: &str = "glitchwall-feed-protocol:5";   // 2: `host` (3b); 4: its hot corner and tray (3c, 3d); 5: `run` (4a)
+pub const FEED_PROTOCOL: &str = "glitchwall-feed-protocol:6";   // 2: `host` (3b); 4: its hot corner and tray (3c, 3d); 5: `run` (4a); 6: `settings` window (5e)
 
 /// The screens nobody can see right now (covered by a window, the session locked), as glitchwall's desktop host
 /// writes them: a JSON list of screen numbers, read again when the file changes. The page and the native renderer
@@ -529,9 +529,10 @@ pub fn start_in_background(args: &[String]) -> Result<(u16, String), String> {
         let base: Vec<String> = cmd.items().iter().filter_map(|v| v.str().map(String::from)).collect();
         let settings: Vec<String> = base.iter().cloned().chain(["settings".to_string()]).collect();
         let fd = feed.clone();
+        let wp = wallpaper_dir(args);
         std::thread::spawn(move || crate::corner::watch(
             || fd.live.lock().map(|mut l| cfg::corner(l.get())).unwrap_or_else(|_| "off".into()),
-            || crate::corner::open_settings(&settings)));
+            || crate::corner::open_settings(&settings, &wp)));
         let tray_on = feed.live.lock().map(|mut l| cfg::truthy(l.get().get("tray"))).unwrap_or(true);
         if tray_on {   // glitchwall in the notification area, for as long as the feed runs
             let (fd, icon) = (feed.clone(), wallpaper_dir(args).join("glitchwall.ico"));
@@ -619,8 +620,9 @@ fn tray_menu(feed: &Arc<Feed>, glitchwall: &[String]) -> Vec<crate::tray::Item> 
     let paused = cfg::truthy(s.get("paused"));
     let settings: Vec<String> = glitchwall.iter().cloned().chain(["settings".to_string()]).collect();
     let stop: Vec<String> = glitchwall.iter().cloned().chain(["stop".to_string()]).collect();
+    let wp = feed.static_dir.clone().unwrap_or_default();
     vec![
-        Act("Open settings".into(), false, Box::new(move || crate::corner::open_settings(&settings))),
+        Act("Open settings".into(), false, Box::new(move || crate::corner::open_settings(&settings, &wp))),
         Act(if paused { "Resume" } else { "Pause (stream-safe)" }.into(), false, change("paused", Json::Bool(!paused))),
         Sep,
         Sub("Mode".into(), pick("mode", named(&cfg::MODES))),

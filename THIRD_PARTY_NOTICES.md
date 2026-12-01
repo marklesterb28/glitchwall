@@ -41,6 +41,13 @@ own copyright line, found in its repository):
 | [memchr](https://github.com/BurntSushi/memchr) | 2.8.3 | Unlicense OR MIT |
 | [bit-set, bit-vec](https://github.com/contain-rs/bit-set) | 0.8.0 | Apache-2.0 OR MIT |
 | [windows, windows-core, windows-result, windows-strings, windows-targets, windows_x86_64_gnu](https://github.com/microsoft/windows-rs) | 0.58.0, 0.52.6 | MIT OR Apache-2.0 |
+| [webview2-com, webview2-com-sys](https://github.com/wravery/webview2-rs) | 0.33.0 | MIT |
+| [webview2-com-macros](https://github.com/wravery/webview2-rs) | 0.8.1 | MIT |
+| [thiserror](https://github.com/dtolnay/thiserror) | 1.0.69 | MIT OR Apache-2.0 |
+
+`WebView2Loader.dll`, shipped beside the exe (x64, from the webview2-com-sys 0.33.0 crate; it is Microsoft's, not
+compiled from the code above), opens the settings window. It is used under the
+[Microsoft WebView2 SDK license](https://www.nuget.org/packages/Microsoft.Web.WebView2/License).
 
 (proc-macro2, quote, syn, unicode-ident, windows-implement and windows-interface only run while it's compiled;
 none of their code is in the exe.)

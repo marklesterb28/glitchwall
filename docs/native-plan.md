@@ -253,6 +253,26 @@ Pieces, in order; each one is built, tested against the Python version and commi
    - **5e. Switch over.** The hot corner, the tray's "settings" and `glitchwall settings` open the Rust window
      when the exe knows it (a FEED_PROTOCOL bump), Python's window staying the fallback. A window left open across
      a feed restart reloads its page instead of going black (the 3d note).
+     Done 2026-11-30: FEED_PROTOCOL 6. The hot corner and the tray's "Open settings" (corner::open_settings) start
+     the exe's own `settings` (with --wallpaper); if it exits with an error (no WebView2Loader.dll, any failure),
+     glitchwall's own command opens the Python window, with GLITCHWALL_PYTHON_SETTINGS=1 so it doesn't try Rust
+     again. `glitchwall settings` (cli.settings_exe / _rust_settings) does the same first: Windows, an exe that says
+     protocol 6 (searched, never run) and WebView2Loader.dll beside it, else the old path (pywebview, then the
+     browser). The window watches the feed's port every 300 ms and, when it was gone and answers again, calls
+     Reload (not Navigate: the same address with the same #key is only a fragment jump and loads nothing; found
+     the hard way). Checked with a proxy in front of a scratch feed: restarting the proxy made the window fetch
+     settings.html a second time, and the page was live. `tools/build_release.py` copies Microsoft's x64
+     WebView2Loader.dll (from the crate version in renderer/Cargo.lock) into the wheel and fails if it is missing;
+     THIRD_PARTY_NOTICES.md names it and the four crates. tests/test_settings_window.py: the window opens titled
+     "glitchwall settings" at the size Settings.open's rule gives for its screen, the page draws (PrintWindow of the
+     window's client area only), the feed refuses nothing, WM_CLOSE ends it with exit 0 (throwaway home and port;
+     skipped when a settings window is already open, since only one opens); plus settings_exe's rules.
+     On the desktop `glitchwall settings` (Python entry, scratch home) opened the Rust window. Not tried: the hot
+     corner and tray by real mouse and click, since that needs a second `host` drawing wallpaper windows over the
+     installed one; they share open_settings with the Python entry's logic only by design, not by code.
+     **.NET stays in doctor's list** (prereqs.py, doctor.rs): pywebview remains the fallback settings window and
+     still draws the wallpaper when `renderer` isn't native, and both need .NET Framework. It can leave once the
+     Python windows are removed (the end of piece 6, the one exe).
    - **Tests:** the injected script's calls and refusals as Rust unit tests; a parity test that the window
      opens with the right title and size and loads the page from the feed with the key (run on a throwaway
      GLITCHWALL_HOME and port, closed by the test); docking by a scripted drag, as the security pass did.

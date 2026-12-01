@@ -291,7 +291,8 @@ def restart_self(httpd, manual: bool = False) -> None:
 
 FEED_PROTOCOL = b"glitchwall-feed-protocol:"   # renderer/src/server.rs: what an exe with the Rust feed holds, then
 # its number: 1 knows `feed` (piece 2d), 2 also `host`, the feed and the windows in one process (piece 3b), 3 the
-# hot corner and the tray icon in `host` too (--glitchwall, pieces 3c and 3d)
+# hot corner and the tray icon in `host` too (--glitchwall, pieces 3c and 3d), 5 `run` (4a), 6 the `settings`
+# window (piece 5; cli.SETTINGS_PROTOCOL)
 
 
 def feed_protocol(exe: Path) -> int:

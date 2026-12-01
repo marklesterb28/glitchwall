@@ -68,12 +68,29 @@ pub fn watch(which: impl Fn() -> String, open: impl Fn()) {
     }
 }
 
-/// The settings: brought forward if open, else started with `cmd` (glitchwall's own command for them, given by
-/// glitchwall when it starts `host`; the Python settings window until piece 5).
-pub fn open_settings(cmd: &[String]) {
+/// The settings: brought forward if open, else this exe's own `settings` window (piece 5e). If that can't open (no
+/// WebView2Loader.dll beside the exe, any error) `cmd`, glitchwall's own command for them given when it starts
+/// `host`, opens the Python window instead; GLITCHWALL_PYTHON_SETTINGS stops that command from trying the Rust one
+/// again. `wallpaper` is passed on so a window opened from outside the package finds its files.
+pub fn open_settings(cmd: &[String], wallpaper: &std::path::Path) {
     if bring_settings_forward() { return; }
-    if let Some((exe, rest)) = cmd.split_first() {
-        let _ = std::process::Command::new(exe).args(rest).spawn();
+    let python = |cmd: &[String]| {
+        if let Some((exe, rest)) = cmd.split_first() {
+            let _ = std::process::Command::new(exe).args(rest).env("GLITCHWALL_PYTHON_SETTINGS", "1").spawn();
+        }
+    };
+    let own = std::env::current_exe().ok().and_then(|exe| {
+        std::process::Command::new(exe).arg("settings").arg("--wallpaper").arg(wallpaper)
+            .stderr(std::process::Stdio::null()).spawn().ok()
+    });
+    match own {
+        Some(mut child) => {
+            let cmd = cmd.to_vec();
+            std::thread::spawn(move || {   // it ends when the window is closed; a failed start is the fallback's cue
+                if !child.wait().is_ok_and(|s| s.success()) { python(&cmd); }
+            });
+        }
+        None => python(cmd),
     }
 }
 

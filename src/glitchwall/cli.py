@@ -324,9 +324,43 @@ def _settings_api_up(port: int, key: str) -> bool:
         return False
 
 
+SETTINGS_PROTOCOL = 6   # the FEED_PROTOCOL from which glitchwall-render.exe has the `settings` window
+
+
+def settings_exe() -> Path | None:
+    """glitchwall-render.exe when it can open the settings window (piece 5e of docs/native-plan.md): Windows, an
+    exe new enough to know `settings` (searched for its protocol text, never run) and Microsoft's WebView2Loader.dll
+    beside it. GLITCHWALL_PYTHON_SETTINGS=1 keeps the Python window (the hot corner sets it when the Rust one failed)."""
+    if not plat.WIN or os.environ.get("GLITCHWALL_PYTHON_SETTINGS"):
+        return None
+    from . import winhost
+    from .server import feed_protocol
+    exe = winhost.render_exe()
+    if exe and (exe.parent / "WebView2Loader.dll").is_file() and feed_protocol(exe) >= SETTINGS_PROTOCOL:
+        return exe
+    return None
+
+
+def _rust_settings() -> bool:
+    """Open the settings window with the exe and wait until it is closed. True if it ran fine; False (the Python
+    window follows) when it can't be used or failed to open."""
+    exe = settings_exe()
+    if exe is None:
+        return False
+    import subprocess
+    try:
+        r = subprocess.run([str(exe), "settings", "--wallpaper", str(plat.wallpaper_source())], stdin=subprocess.DEVNULL,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except OSError:
+        return False
+    return r.returncode == 0
+
+
 def cmd_settings(a) -> int:
     """The settings window: every setting, applied to the real wallpaper as you change it (the window fades
     while you do, so you see it). Starts the feed if it isn't running."""
+    if not a.browser and _rust_settings():   # piece 5e: the window from glitchwall-render, no Python window process
+        return 0
     if not _at_terminal() and not a.browser and _as_glitchwall():   # from the Start menu / desktop menu / hot corner
         return 0
     s, key = cfg.load_settings(), cfg.load_key()

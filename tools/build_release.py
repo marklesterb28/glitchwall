@@ -26,6 +26,21 @@ OUT = ROOT / "dist"
 TAG = "py3-none-win_amd64"
 
 
+def loader_dll() -> Path:
+    """Microsoft's WebView2Loader.dll (x64), as shipped inside the webview2-com-sys crate that the renderer's lock
+    file names: the settings window loads it from beside the exe (piece 5e)."""
+    import re
+    lock = (ROOT / "renderer" / "Cargo.lock").read_text(encoding="utf-8")
+    m = re.search(r'name = "webview2-com-sys"\s+version = "([^"]+)"', lock)
+    if not m:
+        raise SystemExit("webview2-com-sys is not in renderer/Cargo.lock")
+    cargo = Path(os.environ.get("CARGO_HOME") or Path.home() / ".cargo")
+    found = sorted(cargo.glob(f"registry/src/*/webview2-com-sys-{m.group(1)}/x64/WebView2Loader.dll"))
+    if not found:
+        raise SystemExit(f"WebView2Loader.dll of webview2-com-sys {m.group(1)} not found: run cargo build first")
+    return found[0]
+
+
 def run(*cmd: str, cwd: Path = ROOT) -> None:
     print("$", " ".join(cmd), flush=True)
     subprocess.run(cmd, cwd=cwd, check=True)
@@ -71,6 +86,7 @@ def main() -> int:
     BIN.mkdir()
     try:
         shutil.copy2(EXE, BIN / EXE.name)
+        shutil.copy2(loader_dll(), BIN / "WebView2Loader.dll")
         OUT.mkdir(exist_ok=True)
         for old in OUT.glob("glitchwall-*.whl"):
             old.unlink()
@@ -81,6 +97,7 @@ def main() -> int:
     whl = retag(whl)
     with zipfile.ZipFile(whl) as z:
         assert any(n.endswith("bin/glitchwall-render.exe") for n in z.namelist()), "renderer missing from the wheel"
+        assert any(n.endswith("bin/WebView2Loader.dll") for n in z.namelist()), "WebView2Loader.dll missing from the wheel"
     digest = hashlib.sha256(whl.read_bytes()).hexdigest()
     print(f"\n{whl}\n{whl.stat().st_size / 1e6:.1f} MB  sha256 {digest}")
     return 0
