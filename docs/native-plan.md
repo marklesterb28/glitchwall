@@ -222,6 +222,15 @@ Pieces, in order; each one is built, tested against the Python version and commi
      the title "glitchwall settings" (bring_settings_forward finds it by title), the icon, its own taskbar
      button (AppUserModelID glitchwall.settings), a private profile in <state>\webview-settings, quiet_webview's
      browser arguments, one window at a time, the feed started first when it isn't running (cmd_settings).
+     Done 2026-11-30: `place()` is Settings.open's arithmetic in real pixels (unit tests against the Python
+     formula, several screens and scales); WM_DPICHANGED takes Windows' suggested size on another screen;
+     InPrivate like pywebview's private_mode (ICoreWebView2Environment10 controller options), so the page's
+     sound setting doesn't outlive the window, as before; background #010401 before the page draws. On the
+     desktop (1920x1032 work area) it opened at 695,68 529x992, as the Python rule gives, with the icon and the
+     live page; a second `settings` only brought it forward; with the feed stopped it started it first. A test
+     run from a background shell can't take focus (Windows' foreground rule); from the corner or tray it can.
+     Still for 5e: `--wallpaper` is needed when the exe isn't inside the package (target\release in the repo),
+     and WebView2Loader.dll must sit beside the exe (copied by hand for this test).
    - **5c. What the page may ask.** settings.html calls window.pywebview.api.fade / keep / feedback. A small
      script injected at page load supplies that same object over WebView2's message channel, so settings.html
      doesn't change and the Python window keeps working. fade: layered-window alpha; keep: don't slide away;
