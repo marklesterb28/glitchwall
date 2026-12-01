@@ -329,7 +329,7 @@ def shown_screens() -> list[tuple[int, int, int, int]]:
         b = ctypes.create_unicode_buffer(64)
         u32.GetWindowTextW(c, b, 64)
         # the WebView2 host's windows are titled "glitchwall screen N"; the native renderer's have its window class
-        if (b.value.startswith("glitchwall screen") or _cls(c) == "glitchwall-render") and u32.IsWindowVisible(c):
+        if (b.value.startswith("glitchwall screen") or _cls(c) == "glitchwall") and u32.IsWindowVisible(c):
             out.append(_rect(c))
         c = u32.FindWindowExW(parent, c, None, None)
     return out
@@ -352,15 +352,15 @@ def quiet_webview() -> None:
 
 
 def render_exe() -> Path | None:
-    """glitchwall-render.exe, the native renderer: GLITCHWALL_RENDER_EXE, else the one shipped in the package."""
-    for p in (os.environ.get("GLITCHWALL_RENDER_EXE"), Path(__file__).parent / "bin" / "glitchwall-render.exe"):
+    """glitchwall.exe, the native renderer: GLITCHWALL_RENDER_EXE, else the one shipped in the package."""
+    for p in (os.environ.get("GLITCHWALL_RENDER_EXE"), Path(__file__).parent / "bin" / "glitchwall.exe"):
         if p and Path(p).is_file():
             return Path(p)
     return None
 
 
 class NativeHost:
-    """renderer = native: glitchwall-render.exe draws every screen (Direct2D, far lighter than WebView2) and polls
+    """renderer = native: glitchwall.exe draws every screen (Direct2D, far lighter than WebView2) and polls
     the feed for events and looks, like the page. This keeps it running: started again when it exits (it does
     by itself when the screens change, to start over with the new layout), at most 5 times a minute, and ended
     with the feed (it also checks, every 2 s, that the feed process is still there). Sleep works as for the

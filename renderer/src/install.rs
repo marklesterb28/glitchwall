@@ -1,4 +1,4 @@
-//! `glitchwall-render install|uninstall` (piece 4c): what cli.cmd_install / cmd_uninstall and platforms.py do, with
+//! `glitchwall install|uninstall` (piece 4c): what cli.cmd_install / cmd_uninstall and platforms.py do, with
 //! the autostart entry pointing straight at this exe's `run` (supervise.rs) instead of `pythonw -m glitchwall run`.
 //! It touches only: the state folder, one HKCU Run value, the Start menu shortcut and the desktop right-click entry.
 //! GLITCHWALL_REG_ROOT (a key under HKCU, for tests) moves every registry write under that key; the Start menu
@@ -15,7 +15,9 @@ use windows::Win32::System::Registry::*;
 const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 const RUN_VALUE: &str = "glitchwall";
 const MENU_KEY: &str = r"Software\Classes\DesktopBackground\Shell\glitchwall";
-const EXE: &str = "glitchwall-render.exe";
+const EXE: &str = "glitchwall.exe";
+const DLL: &str = "WebView2Loader.dll";
+const OLD_EXE: &str = "glitchwall-render.exe";   // what 0.5.x installs called the exe
 
 fn arg<'a>(args: &'a [String], name: &str) -> Option<&'a str> { args.iter().position(|a| a == name).and_then(|i| args.get(i + 1)).map(String::as_str) }
 
@@ -144,6 +146,30 @@ fn copy_tree(from: &Path, to: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
+/// Puts the unzipped release (this exe, the WebView2 loader beside it, the wallpaper folder) into `bin`, replacing an
+/// older copy: the exe and DLL are overwritten (a few tries: a stopped feed lets go of its exe a moment late), the
+/// wallpaper folder is rebuilt, and the pre-1.0 `glitchwall-render.exe` is deleted.
+fn copy_package(me: &Path, wallpaper: &Path, bin: &Path) -> Result<(), String> {
+    std::fs::create_dir_all(bin).map_err(|e| format!("can't make {}: {e}", bin.display()))?;
+    let mut files = vec![(me.to_path_buf(), EXE)];
+    let dll = me.with_file_name(DLL);
+    if dll.is_file() { files.push((dll, DLL)); }
+    for (from, name) in files {
+        let mut last = None;
+        for _ in 0..20 {
+            match std::fs::copy(&from, bin.join(name)) {
+                Ok(_) => { last = None; break; }
+                Err(e) => { last = Some(e); std::thread::sleep(Duration::from_millis(250)); }
+            }
+        }
+        if let Some(e) = last { return Err(format!("can't copy {name}: {e}")); }
+    }
+    let _ = std::fs::remove_file(bin.join(OLD_EXE));
+    let wp = bin.join("wallpaper");
+    let _ = std::fs::remove_dir_all(&wp);
+    copy_tree(wallpaper, &wp).map_err(|e| format!("can't copy the wallpaper files: {e}"))
+}
+
 /// how many of our wallpaper windows are showing (winhost.shown_screens)
 pub fn shown_windows() -> usize {
     use windows::Win32::Foundation::{BOOL, HWND, LPARAM};
@@ -151,7 +177,7 @@ pub fn shown_windows() -> usize {
     unsafe extern "system" fn each(h: HWND, l: LPARAM) -> BOOL {
         let mut b = [0u16; 64];
         let n = unsafe { GetClassNameW(h, &mut b) } as usize;
-        if String::from_utf16_lossy(&b[..n]) == "glitchwall-render" && unsafe { IsWindowVisible(h) }.as_bool() {
+        if String::from_utf16_lossy(&b[..n]) == "glitchwall" && unsafe { IsWindowVisible(h) }.as_bool() {
             unsafe { *(l.0 as *mut usize) += 1; }
         }
         BOOL(1)
@@ -219,13 +245,9 @@ pub fn install(schema: &Schema, wallpaper: &Path, args: &[String]) -> i32 {
     cli::stop();
     std::thread::sleep(Duration::from_millis(500));
     if standalone && exe != me {
-        let _ = std::fs::create_dir_all(bin_dir());
-        match std::fs::copy(&me, &exe) {
-            Ok(_) => println!("copied {EXE} to {}", bin_dir().display()),
-            Err(e) => { eprintln!("glitchwall install: can't copy {EXE}: {e}"); return 1; }
-        }
-        let _ = std::fs::remove_dir_all(&wp);
-        if let Err(e) = copy_tree(wallpaper, &wp) { eprintln!("glitchwall install: can't copy the wallpaper files: {e}"); return 1; }
+        if let Err(e) = copy_package(&me, wallpaper, &bin_dir()) { eprintln!("glitchwall install: {e}"); return 1; }
+        println!("copied {EXE} to {}", bin_dir().display());
+        if me.with_file_name(DLL).is_file() { println!("copied {DLL} to {}", bin_dir().display()); }
         println!("copied wallpaper to {}", bin_dir().display());
     }
     if args.iter().any(|a| a == "--no-start") { return 0; }   // for tests and packagers
@@ -295,8 +317,34 @@ mod tests {
     #[test]
     fn autostart_runs_the_exe() {
         let g = vec![r"C:\t\Scripts\pythonw.exe".to_string(), "-m".into(), "glitchwall".into()];
-        let c = run_command(Path::new(r"C:\a b\glitchwall-render.exe"), "all", Some(&g), Path::new(r"C:\w"));
-        assert_eq!(list2cmdline(&c), r#""C:\a b\glitchwall-render.exe" run --which all --glitchwall "[\"C:\\t\\Scripts\\pythonw.exe\", \"-m\", \"glitchwall\"]" --wallpaper C:\w"#);
+        let c = run_command(Path::new(r"C:\a b\glitchwall.exe"), "all", Some(&g), Path::new(r"C:\w"));
+        assert_eq!(list2cmdline(&c), r#""C:\a b\glitchwall.exe" run --which all --glitchwall "[\"C:\\t\\Scripts\\pythonw.exe\", \"-m\", \"glitchwall\"]" --wallpaper C:\w"#);
+    }
+
+    #[test]
+    fn copy_package_replaces_an_older_copy() {
+        let t = std::env::temp_dir().join(format!("gw-pkg-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&t);
+        let (src, bin) = (t.join("unzipped"), t.join("bin"));
+        std::fs::create_dir_all(src.join("wallpaper").join("fonts")).unwrap();
+        std::fs::create_dir_all(bin.join("wallpaper")).unwrap();
+        std::fs::write(src.join("glitchwall.exe"), "new exe").unwrap();
+        std::fs::write(src.join(DLL), "new dll").unwrap();
+        std::fs::write(src.join("wallpaper").join("looks.js"), "new").unwrap();
+        std::fs::write(src.join("wallpaper").join("config.js"), "mine").unwrap();
+        std::fs::write(src.join("wallpaper").join("fonts").join("a.woff2"), "f").unwrap();
+        std::fs::write(bin.join("glitchwall.exe"), "old exe").unwrap();
+        std::fs::write(bin.join(OLD_EXE), "very old").unwrap();
+        std::fs::write(bin.join("wallpaper").join("gone.js"), "old").unwrap();
+        copy_package(&src.join("glitchwall.exe"), &src.join("wallpaper"), &bin).unwrap();
+        let read = |p: PathBuf| std::fs::read_to_string(p).unwrap();
+        assert_eq!(read(bin.join("glitchwall.exe")), "new exe");
+        assert_eq!(read(bin.join(DLL)), "new dll");
+        assert_eq!(read(bin.join("wallpaper").join("looks.js")), "new");
+        assert!(bin.join("wallpaper").join("fonts").join("a.woff2").is_file());
+        assert!(!bin.join(OLD_EXE).exists() && !bin.join("wallpaper").join("gone.js").exists());
+        assert!(!bin.join("wallpaper").join("config.js").exists());
+        let _ = std::fs::remove_dir_all(&t);
     }
 
     #[test]

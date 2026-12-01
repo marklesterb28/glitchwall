@@ -28,7 +28,7 @@ def home(settings: dict | None = None) -> Path:
     return h
 
 
-@unittest.skipUnless(EXE and sys.platform == "win32", "set GW_FEED_EXE to the glitchwall-render exe")
+@unittest.skipUnless(EXE and sys.platform == "win32", "set GW_FEED_EXE to the glitchwall exe")
 class TestCliParity(unittest.TestCase):
     def python(self, args, h):
         out = io.StringIO()
@@ -94,7 +94,7 @@ class TestCliParity(unittest.TestCase):
 RUN_PATH = r"Software\Microsoft\Windows\CurrentVersion\Run"
 
 
-@unittest.skipUnless(EXE and sys.platform == "win32", "set GW_FEED_EXE to the glitchwall-render exe")
+@unittest.skipUnless(EXE and sys.platform == "win32", "set GW_FEED_EXE to the glitchwall exe")
 class TestLifecycleParity(unittest.TestCase):
     """Piece 6a: start, stop, status, pause, resume. Every state folder and the registry key are throwaway: no real
     wallpaper is started, stopped or read, and autostart is looked up under a made-up HKCU key."""

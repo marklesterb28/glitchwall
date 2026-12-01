@@ -311,6 +311,19 @@ Pieces, in order; each one is built, tested against the Python version and commi
      and right-click entries, find-by-name code, tests); `tools/build_release.py` makes the zip and prints its SHA-256
      instead of the wheel; `install` run from an unzipped folder copies exe, DLL and `wallpaper\` into place and
      replaces an older copy. Retire pypi.yml. Medium.
+     Done 2026-11-30 (install.rs `copy_package`, tools/build_release.py `build_zip`, tests/test_build_release.py,
+     `test_install_from_an_unzipped_folder_replaces_an_older_copy`, unit test `copy_package_replaces_an_older_copy`):
+     the exe, its Cargo package, window class, User-Agent and every message say `glitchwall` (Python fallbacks and tests
+     too); `build_release.py` builds `dist\glitchwall-<version>-windows-x64.zip` (exe, DLL and `wallpaper\` at the top,
+     fixed file dates, no `config.js`) and prints its size and SHA-256; `install` from an unzipped folder copies exe, DLL
+     and `wallpaper\` into `<home>in`, retrying while a stopped feed lets go of its exe, rebuilds `wallpaper\`, and
+     deletes the 0.5.x `glitchwall-render.exe`; `pypi.yml` is deleted. Deliberate differences: (1) `install` now prints
+     an extra line "copied WebView2Loader.dll ..." when the DLL sits beside the exe (the Python install has no such
+     step); (2) the Python wheel is no longer built (`build_release.py` makes only the zip), and Python's own
+     fallback lookup of the shipped exe now looks for `bin\glitchwall.exe`, so a source checkout needs
+     GLITCHWALL_RENDER_EXE until 6c removes it; (3) a running 0.5.x install keeps its old window class name until
+     restarted, so `status` may show no windows for it once; `install` restarts it. README, doctor text and
+     Third-party notices wording beyond the renames wait for 6d/6e.
    - **6c. Remove Python.** Tag the last Python commit (e.g. `python-last`); delete src/glitchwall/*.py, the Python
      fallbacks in supervise/corner/settingswin, `renderer = web` and the GLITCHWALL_PYTHON_* switches; move
      `wallpaper\` out of src/glitchwall; turn the parity tests into fixtures the Rust tests read; trim pyproject to

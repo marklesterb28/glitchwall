@@ -1,4 +1,4 @@
-"""The same HTTP checks against both feeds: the Python one (server.py) and the Rust one (glitchwall-render feed).
+"""The same HTTP checks against both feeds: the Python one (server.py) and the Rust one (glitchwall feed).
 
 The Rust feed runs when GW_FEED_EXE names the exe (piece 2a of docs/native-plan.md); otherwise only the
 Python one does. Each runs on its own port with a fresh state folder (key, settings.json), fed events through a
@@ -460,7 +460,7 @@ class TestPythonFeed(FeedChecks, unittest.TestCase):
         cls.httpd.server_close()
 
 
-@unittest.skipUnless(os.environ.get("GW_FEED_EXE"), "set GW_FEED_EXE to the glitchwall-render exe to check the Rust feed")
+@unittest.skipUnless(os.environ.get("GW_FEED_EXE"), "set GW_FEED_EXE to the glitchwall exe to check the Rust feed")
 class TestRustFeed(FeedChecks, unittest.TestCase):
     PORT = 47912
 

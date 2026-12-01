@@ -12,19 +12,19 @@ Commands are in CONTRIBUTING.md. Two gotchas it doesn't carry:
 
 - Run the Python tests from the project venv, so `install` sees a lasting environment:
   `uv pip install pytest` once, then
-  `$env:GW_FEED_EXE = (Resolve-Path renderer\target\release\glitchwall-render.exe).Path; .venv\Scripts\python.exe -m pytest -q`.
+  `$env:GW_FEED_EXE = (Resolve-Path renderer\target\release\glitchwall.exe).Path; .venv\Scripts\python.exe -m pytest -q`.
   (`uv run --with pytest` runs from uv's cache, which glitchwall reads as a temporary uvx copy, and the two
   `test_install_parity` tests then fail.)
 - Rust: prepend `$env:USERPROFILE\.cargo\bin` to PATH. Stay on `windows` 0.58 with the GNU toolchain (newer
   versions need dlltool and an assembler). After moving the repo folder, `cargo clean` first: test binaries
   keep the old path.
-- `renderer\target\release\glitchwall-render.exe` outside the package needs `--wallpaper src\glitchwall\wallpaper`,
+- `renderer\target\release\glitchwall.exe` outside the package needs `--wallpaper src\glitchwall\wallpaper`,
   and `settings` needs `WebView2Loader.dll` beside the exe (from the webview2-com-sys crate, `x64\`).
 - To try a theme without touching the installed wallpaper: a scratch `GLITCHWALL_HOME`, `glitchwall run --port 47899`,
   then the exe with `--port 47899 --peek --wallpaper ...`.
 
-The installed wallpaper runs from a `uv tool` wheel install, not from this checkout. Stop it
-(`glitchwall stop`, settings window closed) before reinstalling from `tools/build_release.py`'s wheel.
+The installed wallpaper runs from its own copy (`install` from the zip `tools/build_release.py` builds, or the older
+`uv tool` wheel), not from this checkout. Stop it (`glitchwall stop`, settings window closed) before reinstalling.
 
 ## Where things are going: the native renderer
 
@@ -63,8 +63,8 @@ Fake keys in `tests/fixtures/*.json` carry an invisible U+E000 after their first
   `Mark Lester Buenaobra <130198532+marklesterb28@users.noreply.github.com>`.
 - History is never rewritten (the repo has forks).
 - Out of git: `uv.lock`, `renderer/target/`, exes, `mockups-20th/`, `.scratch/`.
-- Releases (version bump, GitHub release, PyPI) need Lester's explicit yes. Order: GitHub release with the
-  wheel and its SHA-256 in the notes, then `gh workflow run pypi.yml -f tag=vX.Y.Z` (trusted publishing).
+- Releases (version bump, GitHub release, PyPI) need Lester's explicit yes. GitHub release with the
+  zip and its SHA-256 in the notes. PyPI is frozen at 0.5.1 (ADR 0001): `pypi.yml` is gone.
 
 ## README links
 

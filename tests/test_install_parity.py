@@ -1,10 +1,11 @@
-"""Piece 4c: `glitchwall-render install|uninstall` does what cli.cmd_install / cmd_uninstall do, except that autostart
+"""Piece 4c: `glitchwall install|uninstall` does what cli.cmd_install / cmd_uninstall do, except that autostart
 runs the exe's `run` straight away. Nothing real is touched: each side gets its own GLITCHWALL_HOME, its own APPDATA
 (the Start menu shortcut) and its own throwaway HKCU key (GLITCHWALL_REG_ROOT), deleted afterwards; the Rust side
 gets --no-start and the Python side a stand-in for starting. Needs GW_FEED_EXE."""
 import contextlib
 import ctypes
 import io
+import shutil
 import json
 import os
 import subprocess
@@ -39,7 +40,7 @@ def lnk(path: Path) -> dict:
                                      capture_output=True, text=True, timeout=60).stdout)
 
 
-@unittest.skipUnless(EXE and sys.platform == "win32", "set GW_FEED_EXE to the glitchwall-render exe")
+@unittest.skipUnless(EXE and sys.platform == "win32", "set GW_FEED_EXE to the glitchwall exe")
 class TestInstallParity(unittest.TestCase):
     def setUp(self):
         self.sides = {}
@@ -78,17 +79,18 @@ class TestInstallParity(unittest.TestCase):
         self.assertEqual((pc, rc), (0, 0), ro)
         # the same first lines: mode, state dir, autostart, Start menu, desktop menu
         self.assertEqual(po.splitlines()[:5], ro.splitlines()[:5])
-        self.assertEqual(ro.splitlines()[5:], ["copied glitchwall-render.exe to <HOME>\\bin", "copied wallpaper to <HOME>\\bin"])
+        dll = ["copied WebView2Loader.dll to <HOME>\\bin"] if (Path(EXE).parent / "WebView2Loader.dll").is_file() else []
+        self.assertEqual(ro.splitlines()[5:], ["copied glitchwall.exe to <HOME>\\bin", *dll, "copied wallpaper to <HOME>\\bin"])
         hp, hr = (Path(self.sides[s]["GLITCHWALL_HOME"]) for s in ("py", "rs"))
         self.assertEqual(*(json.loads((h / "settings.json").read_text(encoding="utf-8")) for h in (hp, hr)))
         self.assertGreaterEqual(len((hr / "key").read_text(encoding="utf-8").strip()), 32)
-        self.assertTrue((hr / "bin" / "glitchwall-render.exe").is_file() and (hr / "bin" / "wallpaper" / "looks.js").is_file())
+        self.assertTrue((hr / "bin" / "glitchwall.exe").is_file() and (hr / "bin" / "wallpaper" / "looks.js").is_file())
 
         # autostart: Python's runs pythonw -m glitchwall run, Rust's runs the exe's own `run` (supervise.rs)
         rp, rr = (self.sides[s]["GLITCHWALL_REG_ROOT"] for s in ("py", "rs"))
         self.assertEqual(reg_value(rp, RUN, "glitchwall"), subprocess.list2cmdline(plat.feed_command()))
         self.assertEqual(reg_value(rr, RUN, "glitchwall"), subprocess.list2cmdline(
-            [str(hr / "bin" / "glitchwall-render.exe"), "run", "--which", "primary", "--glitchwall",
+            [str(hr / "bin" / "glitchwall.exe"), "run", "--which", "primary", "--glitchwall",
              json.dumps(plat.live_command()), "--wallpaper", str(hr / "bin" / "wallpaper")]))
         # the desktop right-click entry and the Start menu shortcut: the same on both
         for sub, name in [(plat.MENU_KEY, ""), (plat.MENU_KEY, "MUIVerb"), (plat.MENU_KEY, "Icon"), (plat.MENU_KEY, "Position"),
@@ -108,6 +110,31 @@ class TestInstallParity(unittest.TestCase):
             self.assertIsNone(reg_value(root, RUN, "glitchwall"))
             self.assertIsNone(reg_value(root, plat.MENU_KEY, "MUIVerb"))
         self.assertFalse(any(f.exists() for f in links) or hp.exists() or hr.exists())
+
+    def test_install_from_an_unzipped_folder_replaces_an_older_copy(self):
+        """Piece 6b: the zip's three things (exe, loader DLL, wallpaper folder) are copied into <HOME>\bin over an
+        older install, and the 0.5.x name of the exe is removed."""
+        unz = Path(tempfile.mkdtemp(prefix="gw-unzipped-"))
+        shutil.copy2(EXE, unz / "glitchwall.exe")
+        (unz / "WebView2Loader.dll").write_bytes(b"fake loader")
+        shutil.copytree(WALLPAPER, unz / "wallpaper")
+        home = Path(self.sides["rs"]["GLITCHWALL_HOME"])
+        (home / "bin" / "wallpaper").mkdir(parents=True)
+        (home / "bin" / "glitchwall.exe").write_bytes(b"old")
+        (home / "bin" / "glitchwall-render.exe").write_bytes(b"older")
+        (home / "bin" / "wallpaper" / "stale.js").write_text("x")
+        p = subprocess.run([str(unz / "glitchwall.exe"), *ARGS, "--no-start", "--glitchwall", "[]"], capture_output=True,
+                           timeout=60, env={**os.environ, **self.sides["rs"]})
+        out = p.stdout.decode("utf-8")
+        self.assertEqual(p.returncode, 0, out + p.stderr.decode())
+        b = home / "bin"
+        self.assertEqual((b / "glitchwall.exe").read_bytes(), (unz / "glitchwall.exe").read_bytes())
+        self.assertEqual((b / "WebView2Loader.dll").read_bytes(), b"fake loader")
+        self.assertTrue((b / "wallpaper" / "looks.js").is_file())
+        self.assertFalse((b / "glitchwall-render.exe").exists() or (b / "wallpaper" / "stale.js").exists())
+        self.assertIn("copied WebView2Loader.dll", out)
+        self.assertIn("glitchwall.exe", reg_value(self.sides["rs"]["GLITCHWALL_REG_ROOT"], RUN, "glitchwall"))
+        shutil.rmtree(unz, ignore_errors=True)
 
     def test_uninstall_with_nothing_there(self):
         (pc, po), (rc, ro) = self.python(["uninstall"]), self.rust(["uninstall"])

@@ -1,4 +1,4 @@
-"""Pieces 2d and 3b: glitchwall's desktop host runs the Rust feed (glitchwall-render feed, or host: the feed and the
+"""Pieces 2d and 3b: glitchwall's desktop host runs the Rust feed (glitchwall feed, or host: the feed and the
 windows in one process) as its child, with the Python feed as the fallback. Which exe qualifies, starting it, the asleep hand-off, restarts, ending with its parent, giving up.
 The ones that run the exe need GW_FEED_EXE."""
 import http.client
@@ -64,7 +64,7 @@ def free_port():
         return s.getsockname()[1]
 
 
-@unittest.skipUnless(EXE and sys.platform == "win32", "set GW_FEED_EXE to the glitchwall-render exe")
+@unittest.skipUnless(EXE and sys.platform == "win32", "set GW_FEED_EXE to the glitchwall exe")
 class TestRustFeedChild(unittest.TestCase):
     def setUp(self):
         self.home = Path(tempfile.mkdtemp(prefix="gw-child-"))
@@ -184,7 +184,7 @@ class TestRustFeedChild(unittest.TestCase):
                 taken.close()
 
 
-@unittest.skipUnless(EXE and sys.platform == "win32", "set GW_FEED_EXE to the glitchwall-render exe")
+@unittest.skipUnless(EXE and sys.platform == "win32", "set GW_FEED_EXE to the glitchwall exe")
 class TestRunFeedChoosesTheFeed(unittest.TestCase):
     """run_feed as `glitchwall start` runs it, with the windows, the tray and the hot corner left out."""
 
@@ -265,14 +265,14 @@ class TestRunFeedChoosesTheFeed(unittest.TestCase):
         self.assertEqual(json.loads(args[args.index("--glitchwall") + 1]), rf.glitchwall)
 
     def test_python_feed_with_an_older_exe(self):
-        old = Path(tempfile.mkdtemp(prefix="gw-old-")) / "glitchwall-render.exe"
+        old = Path(tempfile.mkdtemp(prefix="gw-old-")) / "glitchwall.exe"
         old.write_bytes(b"MZ an older renderer")
         seen, started, feeds = self.run_feed(old)
         self.assertEqual((seen, started, feeds), ({"mode": "live"}, [1], []))
 
 
 class TestHandToRust(unittest.TestCase):
-    """Piece 4a: a background start hands everything to `glitchwall-render run`, no Python left running."""
+    """Piece 4a: a background start hands everything to `glitchwall run`, no Python left running."""
 
     def hand(self, protocol, port_taken=False):
         from glitchwall import cli
@@ -312,7 +312,7 @@ def children(pid):
     return [int(x) for x in out.split()]
 
 
-@unittest.skipUnless(EXE and sys.platform == "win32", "set GW_FEED_EXE to the glitchwall-render exe")
+@unittest.skipUnless(EXE and sys.platform == "win32", "set GW_FEED_EXE to the glitchwall exe")
 class TestRunKeepsHostGoing(unittest.TestCase):
     def setUp(self):
         self.home = Path(tempfile.mkdtemp(prefix="gw-run-"))
@@ -351,7 +351,7 @@ class TestRunKeepsHostGoing(unittest.TestCase):
             sup.kill()   # glitchwall stop: the host goes with it (it looks every 2 s)
             deadline = time.monotonic() + 8
             while time.monotonic() < deadline and subprocess.run(["tasklist", "/FI", f"PID eq {again[0]}", "/NH"],
-                                                                  capture_output=True, text=True).stdout.count("glitchwall-render"):
+                                                                  capture_output=True, text=True).stdout.count("glitchwall"):
                 time.sleep(0.5)
             self.assertLess(time.monotonic(), deadline)
         finally:

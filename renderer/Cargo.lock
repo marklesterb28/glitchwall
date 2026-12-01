@@ -38,7 +38,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "glitchwall-render"
+name = "glitchwall"
 version = "0.5.1"
 dependencies = [
  "fancy-regex",

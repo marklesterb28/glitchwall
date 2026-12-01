@@ -29,7 +29,7 @@ SOFTWARE.
 
 Fonts: see src/glitchwall/wallpaper/OFL.txt and src/glitchwall/wallpaper/fonts/licenses/ (SIL Open Font License 1.1).
 
-`glitchwall-render.exe`, the native renderer shipped in the release package, is compiled from glitchwall's own
+`glitchwall.exe`, the native renderer shipped in the release package, is compiled from glitchwall's own
 Rust code and these libraries (used under their MIT terms; the MIT license text is above, with each project's
 own copyright line, found in its repository):
 

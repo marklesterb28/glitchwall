@@ -1,8 +1,8 @@
 [package]
-name = "glitchwall-render"
+name = "glitchwall"
 version = "0.5.1"
 edition = "2024"
-description = "glitchwall's native wallpaper renderer for Windows: Direct2D behind the desktop icons, fed by glitchwall's feed"
+description = "glitchwall: the native wallpaper renderer for Windows: Direct2D behind the desktop icons, fed by glitchwall's feed"
 license = "MIT"
 publish = false
 

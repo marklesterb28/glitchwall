@@ -1,4 +1,4 @@
-"""Piece 5e: `glitchwall-render settings` opens the settings window with the right title and size and loads the page
+"""Piece 5e: `glitchwall settings` opens the settings window with the right title and size and loads the page
 from the feed with the key. Runs on a throwaway GLITCHWALL_HOME and port (a feed with no wallpaper windows), and
 closes the window itself. Needs GW_FEED_EXE and WebView2Loader.dll beside it. Also: cli.settings_exe picks the Rust
 window only when the exe is new enough and the loader is there.
@@ -97,7 +97,7 @@ def expected_size(hwnd: int) -> tuple[int, int]:
 
 
 @unittest.skipUnless(EXE and WIN and (Path(EXE).parent / "WebView2Loader.dll").is_file(),
-                     "set GW_FEED_EXE to the glitchwall-render exe, with WebView2Loader.dll beside it")
+                     "set GW_FEED_EXE to the glitchwall exe, with WebView2Loader.dll beside it")
 class TestSettingsWindow(unittest.TestCase):
     def test_opens_titled_and_sized_and_loads_the_page_with_the_key(self):
         if ctypes.windll.user32.FindWindowW(None, TITLE):   # one settings window at a time: it would just come forward
@@ -163,7 +163,7 @@ class TestSettingsWindow(unittest.TestCase):
 class TestSettingsExe(unittest.TestCase):
     def make(self, protocol: bytes, loader: bool) -> Path:
         d = Path(tempfile.mkdtemp(prefix="gw-exe-"))
-        exe = d / "glitchwall-render.exe"
+        exe = d / "glitchwall.exe"
         exe.write_bytes(b"MZ.." + b"glitchwall-feed-protocol:" + protocol + b"\x00")
         if loader:
             (d / "WebView2Loader.dll").write_bytes(b"MZ")

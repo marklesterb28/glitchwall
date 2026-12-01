@@ -1,5 +1,5 @@
 //! The local feed, in Rust: a port of server.py's feed (pieces 2a and 2b of docs/native-plan.md).
-//!   glitchwall-render feed [--port N] [--wallpaper DIR] [--seed FILE]
+//!   glitchwall feed [--port N] [--wallpaper DIR] [--seed FILE]
 //!
 //! An HTTP endpoint on 127.0.0.1 that only the wallpaper may read, with the same rules as the Python one:
 //!   1. Host must be 127.0.0.1:<port> or localhost:<port>   (blocks DNS rebinding)
@@ -508,7 +508,7 @@ impl Asleep {
     }
 }
 
-/// `glitchwall-render feed [--port N] [--wallpaper DIR] [--parent PID] [--asleep FILE] [--seed FILE]`: runs until
+/// `glitchwall feed [--port N] [--wallpaper DIR] [--parent PID] [--asleep FILE] [--seed FILE]`: runs until
 /// killed, or until the program with PID ends (glitchwall's desktop host, which starts it). Errors (no key yet, port
 /// taken) go back to main's log.
 pub fn run(args: &[String]) -> Result<(), String> {
@@ -518,7 +518,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
-/// `glitchwall-render host` (piece 3b): the feed on threads inside the renderer's process. Answers the port and the
+/// `glitchwall host` (piece 3b): the feed on threads inside the renderer's process. Answers the port and the
 /// key the renderer's own windows ask it with; the feed keeps serving until the process ends.
 pub fn start_in_background(args: &[String]) -> Result<(u16, String), String> {
     let (listener, feed) = open(args)?;
@@ -649,7 +649,7 @@ fn serve(listener: &TcpListener, feed: Arc<Feed>) {
 
 pub const DEMO_PORT: u16 = 47834;
 
-/// `glitchwall-render demo [--port N] [--pace X] [--mode M] [--theme ..] [--palette ..] [--rain ..] [--font ..]
+/// `glitchwall demo [--port N] [--pace X] [--mode M] [--theme ..] [--palette ..] [--rain ..] [--font ..]
 /// [--transition ..] [--wallpaper DIR]` (demo.py's run_demo): made-up tool calls, no logs read, and the wallpaper page
 /// itself at http://127.0.0.1:<port>/ to open in a browser. The key is random per run and sits in /config.js: the
 /// data is fake, so nothing real is exposed. The settings window's API is off; the look comes from the settings and

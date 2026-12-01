@@ -51,7 +51,7 @@ def _as_glitchwall() -> bool:
 
 def _hand_to_rust(port: int, s: dict) -> bool:
     """Started in the background (start, autostart) with an exe that knows `run` (piece 4a of docs/native-plan.md):
-    glitchwall-render run keeps the feed, the windows, the tray and the hot corner going with no Python left
+    glitchwall run keeps the feed, the windows, the tray and the hot corner going with no Python left
     running, and hands back to the Python feed by itself if it can't. True if it took over."""
     if not plat.WIN:
         return False
@@ -159,7 +159,7 @@ def cmd_status(a) -> int:
         from . import winhost
         shown, n = winhost.shown_screens(), len(winhost.monitors())
         if s.get("renderer") == "native" and winhost.render_exe():
-            say("  windows     native (glitchwall-render, Direct2D), behind the desktop icons")
+            say("  windows     native (glitchwall, Direct2D), behind the desktop icons")
         else:
             why = " (the native renderer isn't in this install)" if s.get("renderer") == "native" else ""
             say(f"  windows     WebView2{why}, behind the desktop icons"
@@ -324,11 +324,11 @@ def _settings_api_up(port: int, key: str) -> bool:
         return False
 
 
-SETTINGS_PROTOCOL = 6   # the FEED_PROTOCOL from which glitchwall-render.exe has the `settings` window
+SETTINGS_PROTOCOL = 6   # the FEED_PROTOCOL from which glitchwall.exe has the `settings` window
 
 
 def settings_exe() -> Path | None:
-    """glitchwall-render.exe when it can open the settings window (piece 5e of docs/native-plan.md): Windows, an
+    """glitchwall.exe when it can open the settings window (piece 5e of docs/native-plan.md): Windows, an
     exe new enough to know `settings` (searched for its protocol text, never run) and Microsoft's WebView2Loader.dll
     beside it. GLITCHWALL_PYTHON_SETTINGS=1 keeps the Python window (the hot corner sets it when the Rust one failed)."""
     if not plat.WIN or os.environ.get("GLITCHWALL_PYTHON_SETTINGS"):
@@ -359,7 +359,7 @@ def _rust_settings() -> bool:
 def cmd_settings(a) -> int:
     """The settings window: every setting, applied to the real wallpaper as you change it (the window fades
     while you do, so you see it). Starts the feed if it isn't running."""
-    if not a.browser and _rust_settings():   # piece 5e: the window from glitchwall-render, no Python window process
+    if not a.browser and _rust_settings():   # piece 5e: the window from glitchwall, no Python window process
         return 0
     if not _at_terminal() and not a.browser and _as_glitchwall():   # from the Start menu / desktop menu / hot corner
         return 0

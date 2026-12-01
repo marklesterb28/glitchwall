@@ -1,4 +1,4 @@
-"""`glitchwall demo` against both feeds: the Python one (demo.py's run_demo) and the Rust one (glitchwall-render demo).
+"""`glitchwall demo` against both feeds: the Python one (demo.py's run_demo) and the Rust one (glitchwall demo).
 
 Piece 2c of docs/native-plan.md. Each runs in live (the scripted session), ambient and art mode, with a fresh state
 folder whose settings.json changes the theme and a slider: the demo takes the look from the settings plus what it is
@@ -172,7 +172,7 @@ class RustDemo(DemoChecks):
         cls.proc.wait(5)
 
 
-rust = unittest.skipUnless(os.environ.get("GW_FEED_EXE"), "set GW_FEED_EXE to the glitchwall-render exe to check the Rust demo")
+rust = unittest.skipUnless(os.environ.get("GW_FEED_EXE"), "set GW_FEED_EXE to the glitchwall exe to check the Rust demo")
 
 
 class TestPythonDemoLive(PythonDemo, unittest.TestCase):

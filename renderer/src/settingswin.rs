@@ -1,4 +1,4 @@
-//! `glitchwall-render settings` (piece 5, the settings window in Rust): settings.html from the running feed in
+//! `glitchwall settings` (piece 5, the settings window in Rust): settings.html from the running feed in
 //! WebView2, through the webview2-com crate. 5a was the spike; 5b gives it settingswin.py's window rules (size,
 //! place, title, icon, taskbar button, private profile, one at a time, the feed started first). Not yet: the
 //! page's fade/keep/feedback calls, docking, switching glitchwall over to it (5c-5e).

@@ -10,8 +10,8 @@ Needs [uv](https://docs.astral.sh/uv/) and, for the renderer, Rust with the GNU 
 ```
 uv run --with pytest pytest -q                     # Python tests (set GW_FEED_EXE to the renderer exe to run the feed parity tests too)
 cd renderer && cargo test --release                # Rust tests
-cd renderer && cargo build --release               # the renderer: renderer/target/release/glitchwall-render.exe
-uv run python tools/build_release.py               # the release wheel: renderer inside, labelled Windows-only
+cd renderer && cargo build --release               # the renderer: renderer/target/release/glitchwall.exe
+uv run python tools/build_release.py               # the release zip (glitchwall.exe, WebView2Loader.dll, wallpaper\) in dist/, with its SHA-256
 ```
 
 Installing from a plain checkout (`uv tool install .`) gives a wheel without the renderer; glitchwall then falls

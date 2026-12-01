@@ -308,7 +308,7 @@ def feed_protocol(exe: Path) -> int:
 
 
 def rust_feed_exe(s: dict) -> Path | None:
-    """glitchwall-render.exe when it can run the feed (piece 2d of docs/native-plan.md): Windows, the native renderer
+    """glitchwall.exe when it can run the feed (piece 2d of docs/native-plan.md): Windows, the native renderer
     drawing the windows (the WebView2 host's restart-on-reset still needs this process's own feed), and an exe new
     enough to know `feed`. An older one would open wallpaper windows instead, so the file is searched for the
     protocol text, never run to find out. GLITCHWALL_PYTHON_FEED=1 keeps the feed in Python."""
@@ -320,11 +320,11 @@ def rust_feed_exe(s: dict) -> Path | None:
 
 
 class RustFeed:
-    """The feed run by glitchwall-render (server.rs) as a child of this process, which keeps the windows, the tray
+    """The feed run by glitchwall (server.rs) as a child of this process, which keeps the windows, the tray
     and the hot corner. It ends with this process (it checks every 2 s), is started again if it stops, and gives up
     after 3 starts in a minute, when the feed comes back here (`on_give_up`). Which screens nobody can see goes to it
     through a small file (`asleep`), as this process is the one that knows.
-    With `hosting` (protocol 2) the child is `glitchwall-render host` instead: the feed and the wallpaper windows in
+    With `hosting` (protocol 2) the child is `glitchwall host` instead: the feed and the wallpaper windows in
     one process, which works out for itself which screens nobody can see, so there is no file to write."""
 
     def __init__(self, exe: Path, port: int, asleep: Path, host=None, wallpaper: Path | None = None,
@@ -409,7 +409,7 @@ def run_feed(port: int | None = None) -> None:
     if os.name == "nt":
         from . import winhost
         exe = winhost.render_exe() if s.get("renderer") == "native" else None
-        if exe:   # glitchwall-render draws the windows; it polls this feed like the page does
+        if exe:   # glitchwall draws the windows; it polls this feed like the page does
             from .platforms import wallpaper_source
             host = winhost.NativeHost(exe, port, key, s.get("screens", "all"), wallpaper_source())
         elif winhost.available():
@@ -443,7 +443,7 @@ def run_feed(port: int | None = None) -> None:
     from .platforms import live_command
     rust = RustFeed(exe, port, cfg.state_dir() / "asleep.json", host, wallpaper_source(), hosting=protocol >= 2,
                     glitchwall=live_command() if protocol >= 4 else None) if exe else None
-    hosted = False   # glitchwall-render host draws the windows too: this process keeps only the tray and the corner
+    hosted = False   # glitchwall host draws the windows too: this process keeps only the tray and the corner
     if rust and rust.start():
         import atexit
         atexit.register(rust.end)

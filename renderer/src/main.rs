@@ -1,16 +1,16 @@
-//! glitchwall-render: glitchwall's wallpaper drawn natively (Direct2D), one window per screen behind the desktop icons,
+//! glitchwall: glitchwall's wallpaper drawn natively (Direct2D), one window per screen behind the desktop icons,
 //! fed by glitchwall's own feed. glitchwall starts it (renderer = native); it can also run by hand:
-//!   GLITCHWALL_KEY=<feed key> glitchwall-render --port 47833 [--which all|primary] [--wallpaper DIR] [--parent PID] [--scale X] [--peek [--peek-size WxH]]
+//!   GLITCHWALL_KEY=<feed key> glitchwall --port 47833 [--which all|primary] [--wallpaper DIR] [--parent PID] [--scale X] [--peek [--peek-size WxH]]
 //! --wallpaper is the folder with looks.js, index.html and the fonts (default: the one next to this exe).
-//! `glitchwall-render feed [--port N] [--wallpaper DIR]` runs the feed instead (server.rs and settings.rs; pieces 2a-2b,
-//! not used by glitchwall yet); `glitchwall-render demo` runs demo.py's made-up feed (piece 2c).
-//! `glitchwall-render host [--wallpaper DIR] [--parent PID] [--which ..]` runs both in one process (piece 3b): the
+//! `glitchwall feed [--port N] [--wallpaper DIR]` runs the feed instead (server.rs and settings.rs; pieces 2a-2b,
+//! not used by glitchwall yet); `glitchwall demo` runs demo.py's made-up feed (piece 2c).
+//! `glitchwall host [--wallpaper DIR] [--parent PID] [--which ..]` runs both in one process (piece 3b): the
 //! feed on threads, the windows rebuilt in place when the screens change instead of the process ending; with
 //! --glitchwall JSON (glitchwall's own command, as a list) it has the hot corner and the tray icon too (3c, 3d).
-//! `glitchwall-render run [host's options]` keeps `host` running with no Python, and hands over to the Python feed
+//! `glitchwall run [host's options]` keeps `host` running with no Python, and hands over to the Python feed
 //! after 3 starts in a minute (supervise.rs, piece 4a).
-//! `glitchwall-render install|uninstall` (install.rs, piece 4c) adds or removes autostart (pointing at `run`), the
-//! Start menu shortcut and the desktop right-click entry. `glitchwall-render doctor [--yes]` checks what glitchwall
+//! `glitchwall install|uninstall` (install.rs, piece 4c) adds or removes autostart (pointing at `run`), the
+//! Start menu shortcut and the desktop right-click entry. `glitchwall doctor [--yes]` checks what glitchwall
 //! needs (doctor.rs, piece 4d); `demo` takes --open to show the page in the browser.
 //! `start|stop|status|pause|resume` (cli.rs, piece 6a) are the lifecycle commands cli.py has.
 #![windows_subsystem = "windows"]
@@ -57,7 +57,7 @@ fn log(msg: &str) {
 }
 
 fn main() {
-    if let Err(e) = run() { log(&format!("glitchwall-render stopped: {e}")); std::process::exit(1); }
+    if let Err(e) = run() { log(&format!("glitchwall stopped: {e}")); std::process::exit(1); }
 }
 
 fn run() -> Result<()> {

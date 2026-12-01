@@ -62,7 +62,7 @@ AGENTS = {   # setting -> (name, the folder its logs are read from)
 from . import themes as _themes   # noqa: E402  (themes needs nothing from here)
 DEFAULTS.update({k: next(iter(choices)) for k, choices in _themes.OPTIONS.items()})   # orb_spin, orb_dir, ...
 RENDERERS = {
-    "native": "glitchwall-render, drawn with Direct2D: far lighter (the default)",
+    "native": "glitchwall, drawn with Direct2D: far lighter (the default)",
     "web": "the wallpaper page in WebView2",
 }
 

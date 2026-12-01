@@ -1,4 +1,4 @@
-//! `glitchwall-render run [host's options]` (piece 4a): what `glitchwall start` and autostart leave running, with no
+//! `glitchwall run [host's options]` (piece 4a): what `glitchwall start` and autostart leave running, with no
 //! Python. It notes its pid where glitchwall's stop and status look (feed.pid), runs `host` as its child (ended with
 //! it, by --parent), starts it again when it closes, and after 3 starts in a minute hands over to the Python feed
 //! (glitchwall's own command + "run", GLITCHWALL_PYTHON_FEED=1) and steps aside, so the wallpaper never just stops.

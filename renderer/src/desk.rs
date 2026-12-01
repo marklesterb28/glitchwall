@@ -190,7 +190,7 @@ pub fn close(hwnd: HWND) {
 pub fn window(r: Rect, peek: Option<(u32, u32)>) -> Result<HWND> {
     unsafe {
         let inst = GetModuleHandleW(None)?;
-        let class = w!("glitchwall-render");
+        let class = w!("glitchwall");
         RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(wndproc), hInstance: inst.into(), lpszClassName: class, ..Default::default() });
         let (x, y, w, h, ex) = if let Some((pw, ph)) = peek {
             let (pw, ph) = (pw as i32, ph as i32);

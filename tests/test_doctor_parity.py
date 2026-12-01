@@ -1,5 +1,5 @@
-"""Piece 4d: `glitchwall-render doctor` prints prereqs.py's checks (less its Python and pywebview lines: the exe needs
-neither) and `glitchwall-render demo` refuses a port in use as cli.cmd_demo does. Read-only: the checks only read the
+"""Piece 4d: `glitchwall doctor` prints prereqs.py's checks (less its Python and pywebview lines: the exe needs
+neither) and `glitchwall demo` refuses a port in use as cli.cmd_demo does. Read-only: the checks only read the
 registry and look for the Claude logs folder. Needs GW_FEED_EXE."""
 import contextlib
 import io
@@ -19,7 +19,7 @@ EXE = os.environ.get("GW_FEED_EXE")
 WALLPAPER = Path(__file__).resolve().parent.parent / "src" / "glitchwall" / "wallpaper"
 
 
-@unittest.skipUnless(EXE and sys.platform == "win32", "set GW_FEED_EXE to the glitchwall-render exe")
+@unittest.skipUnless(EXE and sys.platform == "win32", "set GW_FEED_EXE to the glitchwall exe")
 class TestDoctorParity(unittest.TestCase):
     def run_both(self, args, settings=None, env=None):
         h = Path(tempfile.mkdtemp(prefix="gw-doctor-"))

@@ -1,4 +1,4 @@
-//! `glitchwall-render doctor [--yes]` (piece 4d) and the check `install` runs first: prereqs.py's checks (Windows
+//! `glitchwall doctor [--yes]` (piece 4d) and the check `install` runs first: prereqs.py's checks (Windows
 //! build, .NET Framework, the WebView2 runtime, Claude Code's logs) with the same lines. Like prereqs.py it never
 //! downloads anything: for what's missing it can only open Microsoft's download page (with --yes).
 use std::path::PathBuf;

@@ -247,7 +247,7 @@ pub fn status_lines(s: &Json, o: &Outside, version: &str, dir: &Path) -> Vec<Str
         format!("  reads       {}", if on.is_empty() { "no agent (live mode shows nothing)".into() } else { on.join(", ") }),
         format!("  state dir   {}", dir.display()),
         format!("  autostart   {}", o.autostart.as_deref().unwrap_or("off")),
-        "  windows     native (glitchwall-render, Direct2D), behind the desktop icons".into(),
+        "  windows     native (glitchwall, Direct2D), behind the desktop icons".into(),
         format!("  showing     {}", if o.shown > 0 { format!("yes, on {} of {} screen{}", o.shown, o.screens, if o.screens > 1 { "s" } else { "" }) } else { "no".into() }),
     ];
     if let Some(r) = &o.refused { l.push(format!("  last refused request: {r}")); }

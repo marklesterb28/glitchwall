@@ -1,29 +1,24 @@
-"""Build the release wheel: the Rust renderer inside, labelled Windows-only.
+"""Build the release zip: glitchwall.exe, WebView2Loader.dll and the wallpaper folder, nothing else.
 
-    uv run python tools/build_release.py
+    python tools/build_release.py
 
-Builds the renderer (cargo, release), copies glitchwall-render.exe into src/glitchwall/bin for the length of
-the build, builds the wheel with uv, then relabels it from py3-none-any to py3-none-win_amd64: the build
-backend only makes pure-Python wheels, and a wheel that carries a Windows exe must not install on macOS or Linux.
-Prints the wheel's path and SHA-256. Standard library only. Builds no sdist: one built on another OS would
-come out as an any-platform wheel without the renderer.
+Builds the renderer (cargo, release) and zips it with the DLL and the wallpaper folder (page, fonts, looks) under
+dist/glitchwall-<version>-windows-x64.zip, with the files at the top of the zip. Prints the zip's path and SHA-256
+for the release notes. Standard library only. See docs/adr/0001-one-exe-zip-no-python.md.
 """
 from __future__ import annotations
 
-import base64
 import hashlib
 import os
-import shutil
 import subprocess
 import sys
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-EXE = ROOT / "renderer" / "target" / "release" / "glitchwall-render.exe"
-BIN = ROOT / "src" / "glitchwall" / "bin"
+EXE = ROOT / "renderer" / "target" / "release" / "glitchwall.exe"
+WALLPAPER = ROOT / "src" / "glitchwall" / "wallpaper"   # moves with 6c
 OUT = ROOT / "dist"
-TAG = "py3-none-win_amd64"
 
 
 def loader_dll() -> Path:
@@ -46,34 +41,28 @@ def run(*cmd: str, cwd: Path = ROOT) -> None:
     subprocess.run(cmd, cwd=cwd, check=True)
 
 
-def record_hash(data: bytes) -> str:
-    return "sha256=" + base64.urlsafe_b64encode(hashlib.sha256(data).digest()).rstrip(b"=").decode()
+def version() -> str:
+    import re
+    m = re.search(r'^version = "([^"]+)"', (ROOT / "renderer" / "Cargo.toml").read_text(encoding="utf-8"), re.M)
+    if not m:
+        raise SystemExit("no version in renderer/Cargo.toml")
+    return m.group(1)
 
 
-def retag(whl: Path) -> Path:
-    """Rewrite the wheel with Tag: py3-none-win_amd64 in its WHEEL file (and that file's RECORD line), under the new name."""
-    name, version = whl.name.split("-")[:2]
-    new = whl.with_name(f"{name}-{version}-{TAG}.whl")
-    with zipfile.ZipFile(whl) as zin:
-        files = {i.filename: zin.read(i) for i in zin.infolist()}
-    info = f"{name}-{version}.dist-info"
-    wheel = files[f"{info}/WHEEL"].decode()
-    lines = [ln for ln in wheel.splitlines() if not ln.startswith("Tag:")] + [f"Tag: {TAG}"]
-    lines = [("Root-Is-Purelib: false" if ln.startswith("Root-Is-Purelib:") else ln) for ln in lines]
-    files[f"{info}/WHEEL"] = ("\n".join(lines) + "\n").encode()
-    rec = []
-    for ln in files[f"{info}/RECORD"].decode().splitlines():
-        path = ln.split(",")[0]
-        if path == f"{info}/WHEEL":
-            data = files[path]
-            ln = f"{path},{record_hash(data)},{len(data)}"
-        rec.append(ln)
-    files[f"{info}/RECORD"] = ("\n".join(rec) + "\n").encode()
-    with zipfile.ZipFile(new, "w", zipfile.ZIP_DEFLATED) as zout:
-        for path, data in files.items():
-            zout.writestr(path, data)
-    whl.unlink()
-    return new
+def build_zip(exe: Path, dll: Path, wallpaper: Path, out: Path) -> None:
+    """The zip's whole content: glitchwall.exe, WebView2Loader.dll, wallpaper/** (never a config.js or __pycache__)."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    def add(z: zipfile.ZipFile, f: Path, name: str) -> None:   # a fixed date: some font files are dated before 1980
+        info = zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0))
+        info.compress_type = zipfile.ZIP_DEFLATED
+        z.writestr(info, f.read_bytes())
+
+    with zipfile.ZipFile(out, "w") as z:
+        add(z, exe, "glitchwall.exe")
+        add(z, dll, "WebView2Loader.dll")
+        for f in sorted(wallpaper.rglob("*")):
+            if f.is_file() and f.name != "config.js" and "__pycache__" not in f.parts:
+                add(z, f, "wallpaper/" + f.relative_to(wallpaper).as_posix())
 
 
 def main() -> int:
@@ -81,25 +70,16 @@ def main() -> int:
         print("build the release on Windows: the renderer is a Windows exe", file=sys.stderr)
         return 1
     run("cargo", "build", "--release", cwd=ROOT / "renderer")
-    if BIN.exists():
-        shutil.rmtree(BIN)
-    BIN.mkdir()
-    try:
-        shutil.copy2(EXE, BIN / EXE.name)
-        shutil.copy2(loader_dll(), BIN / "WebView2Loader.dll")
-        OUT.mkdir(exist_ok=True)
-        for old in OUT.glob("glitchwall-*.whl"):
-            old.unlink()
-        run("uv", "build", "--wheel", "-o", str(OUT))
-    finally:
-        shutil.rmtree(BIN)
-    (whl,) = OUT.glob("glitchwall-*-py3-none-any.whl")
-    whl = retag(whl)
-    with zipfile.ZipFile(whl) as z:
-        assert any(n.endswith("bin/glitchwall-render.exe") for n in z.namelist()), "renderer missing from the wheel"
-        assert any(n.endswith("bin/WebView2Loader.dll") for n in z.namelist()), "WebView2Loader.dll missing from the wheel"
-    digest = hashlib.sha256(whl.read_bytes()).hexdigest()
-    print(f"\n{whl}\n{whl.stat().st_size / 1e6:.1f} MB  sha256 {digest}")
+    OUT.mkdir(exist_ok=True)
+    for old in OUT.glob("glitchwall-*.zip"):
+        old.unlink()
+    zip_path = OUT / f"glitchwall-{version()}-windows-x64.zip"
+    build_zip(EXE, loader_dll(), WALLPAPER, zip_path)
+    with zipfile.ZipFile(zip_path) as z:
+        names = z.namelist()
+    assert "glitchwall.exe" in names and "WebView2Loader.dll" in names and "wallpaper/looks.js" in names, "zip incomplete"
+    digest = hashlib.sha256(zip_path.read_bytes()).hexdigest()
+    print(f"\n{zip_path}\n{zip_path.stat().st_size / 1e6:.1f} MB  sha256 {digest}")
     return 0
 
 
