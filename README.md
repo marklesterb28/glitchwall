@@ -34,7 +34,7 @@ it runs, types itself out with its result, lingers, and leaves. A failing comman
 error color.
 
 It reads your coding agent's own session logs, so there's nothing to set up in the agent: Claude Code, and
-Gemini CLI and Codex CLI once you turn them on (new on `main`, not in a release yet).
+Gemini CLI and Codex CLI once you turn them on.
 
 > **Live mode needs a coding agent that runs on your PC.** Claude Code comes with a paid Claude plan (Pro or
 > Max) or an Anthropic API account; Gemini CLI runs on a Gemini API key from Google AI Studio (Google no longer
@@ -135,7 +135,7 @@ or `glitchwall settings`. Everything applies to the wallpaper within a second; n
   **M**; the wallpaper itself is always silent.
 - Keyboard all the way: arrows turn and slide, Backspace puts a control back to default.
 
-The window wears the theme you picked and never scrolls. It costs about 440 MB of memory while open (the Python window it replaced took about 530) (WebView2, a copy of Edge, draws it) and nothing
+The window wears the theme you picked and never scrolls. It costs about 440 MB of memory while open (WebView2, a copy of Edge, draws it) and nothing
 once closed.
 
 ## Privacy
@@ -190,8 +190,8 @@ doesn't include Claude Code, and regular chat on claude.ai or in the Claude app 
 the conversation on Anthropic's servers, so there's nothing to show. `ambient` and `art` modes need no Claude at
 all, and `glitchwall demo --open` shows what live mode looks like.
 
-**Does it work with other agents?** Claude Code, Gemini CLI and Codex CLI (the last two are new on `main`, not
-in a release yet, and off until you turn them on: settings window → AGENTS, or `glitchwall config --gemini on` /
+**Does it work with other agents?** Claude Code, Gemini CLI and Codex CLI (the last two are off until you turn
+them on: settings window → AGENTS, or `glitchwall config --gemini on` /
 `--codex on`). Agents that run local models, such as OpenCode, are next. Each log reader is one small file
 ([`logs.rs`](https://github.com/marklesterb28/glitchwall/blob/main/renderer/src/logs.rs),
 [`gemini.rs`](https://github.com/marklesterb28/glitchwall/blob/main/renderer/src/gemini.rs),
@@ -209,7 +209,8 @@ canvas scene in the page plus a Rust port; see [CONTRIBUTING.md](https://github.
 ## Support
 
 glitchwall is free and always will be: no paid tier, no locked extras, no nagging. If it brightens your desk, a
-[Ko-fi coffee](https://ko-fi.com/marklesterb28) is warmly appreciated and never required. A star, a bug report or
+[Ko-fi coffee](https://ko-fi.com/marklesterb28) or a [GitHub Sponsors](https://github.com/sponsors/marklesterb28)
+contribution is warmly appreciated and never required. A star, a bug report or
 showing it to a friend helps just as much.
 
 ## Credits & license
