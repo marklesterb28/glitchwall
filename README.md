@@ -129,7 +129,7 @@ or `glitchwall settings`. Everything applies to the wallpaper within a second; n
   **M**; the wallpaper itself is always silent.
 - Keyboard all the way: arrows turn and slide, Backspace puts a control back to default.
 
-The window wears the theme you picked and never scrolls. It costs about 450 MB of memory while open (WebView2, a copy of Edge, draws it) and nothing
+The window wears the theme you picked and never scrolls. It costs about 440 MB of memory while open (the Python window it replaced took about 530) (WebView2, a copy of Edge, draws it) and nothing
 once closed.
 
 ## Privacy

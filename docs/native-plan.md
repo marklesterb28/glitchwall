@@ -375,11 +375,19 @@ Pieces, in order; each one is built, tested against the Python version and commi
      no .NET or pywebview), site install section, THIRD_PARTY_NOTICES (Python libraries out), PRIVACY (the renamed Python
      copy out, `bin\` in), AGENTS.md, CONTRIBUTING, other-agents. Re-measured on the one exe (16-core, ambient, desktop
      showing, 30 s): matrix 6.0% of one core and 117 MB, phosphor 7.0% and 115 MB; asleep 0.57% and 123 MB; the settings
-     window about 450 MB (all its WebView2 processes; the old 108 MB figure counted less). README, site and
+     window about 440 MB working set / 240 MB private (all 7 processes, the exe and 6 WebView2 ones), measured side by side with the Python window from tag python-last, which took 528 MB / 308 MB (9 processes): the Rust window is lighter, and the old 108 MB figure counted only one process. README, site and
      PERFORMANCE.md now say 6% and 117 MB. Not re-measured: orb. docs/HISTORY.md is history and was left as written.
    - **6f. Dress rehearsal.** Build the zip, install it on a clean state (scratch home, and an upgrade over the
      current uv tool install), run, update, uninstall; then, only with Lester's explicit yes, the version bump and
      GitHub release (notes with the zip's SHA-256). Small.
+     Rehearsal done 2026-12-01 (everything in a scratch home, APPDATA, HKCU key and UV_TOOL_DIR; Lester's installed
+     wallpaper untouched): built `glitchwall-0.5.1-windows-x64.zip` (2.86 MB, sha256 735abcc1...05fb), unzipped it (exe,
+     DLL, `wallpaper`), `install` on a clean state (checks, old-uv-install notice for a simulated tool folder, autostart,
+     shortcut, right-click entry, copy into `bin`, feed up, window on the screen), `status`, `config --theme`, `pause` and
+     `resume`, then `install` again from the zip over the running copy (restarted on a new pid, theme kept), then
+     `uninstall` (feed stopped, autostart, shortcut and menu removed, home folder deleted, the old uv folder left
+     alone). Not done, waiting for Lester's yes: an upgrade over his real `uv tool` install, the version bump and
+     the GitHub release (notes with the zip's SHA-256, which changes with every build).
    Order: 6a, 6b, 6c, then 6d and 6e (independent), then 6f. Issues are not on Forgejo yet (`tea` isn't installed), so
    this list is the ticket list.
 
