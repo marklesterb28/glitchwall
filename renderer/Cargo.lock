@@ -39,7 +39,7 @@ dependencies = [
 
 [[package]]
 name = "glitchwall"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "fancy-regex",
  "webview2-com",

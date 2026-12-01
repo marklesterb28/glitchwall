@@ -62,6 +62,14 @@ fn main() {
 
 fn run() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();
+    if args.len() == 1 {   // double-clicked: there is nothing to run by itself, so say how to use it
+        use windows::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONINFORMATION, MB_OK};
+        unsafe {
+            MessageBoxW(None, w!("glitchwall is run from a terminal (PowerShell or Windows Terminal), in this folder:\n\n    .\\glitchwall.exe install\n\nThat sets everything up and starts the wallpaper. Afterwards:  glitchwall.exe settings  opens the settings, and  glitchwall.exe uninstall  removes it all."),
+                        w!("glitchwall"), MB_OK | MB_ICONINFORMATION);
+        }
+        return Ok(());
+    }
     if args.get(1).map(String::as_str) == Some("feed") {
         return server::run(&args).map_err(|e| Error::new(HRESULT(-1), e.as_str()));
     }

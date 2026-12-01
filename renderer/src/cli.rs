@@ -89,6 +89,26 @@ pub fn start(schema: &Schema) -> i32 {
     launch(schema, None, &exe)
 }
 
+/// The options noted by an earlier start, made safe to use now: an older version's `--glitchwall JSON` (its Python
+/// command, which no longer exists) is dropped, and a `--wallpaper` folder that is gone (an old install removed since)
+/// is replaced by this copy's own.
+pub fn clean_run_args(opts: Vec<String>, default_wallpaper: &Path) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut it = opts.into_iter();
+    while let Some(a) = it.next() {
+        match a.as_str() {
+            "--glitchwall" => { it.next(); }
+            "--wallpaper" => {
+                let dir = it.next().map(PathBuf::from).filter(|d| d.join("looks.js").is_file());
+                out.push(a);
+                out.push(dir.unwrap_or_else(|| default_wallpaper.to_path_buf()).to_string_lossy().into_owned());
+            }
+            _ => out.push(a),
+        }
+    }
+    out
+}
+
 /// start `exe run OPTS` in the background and wait for the feed; OPTS None: the ones noted in run-args.json
 pub fn launch(schema: &Schema, opts: Option<Vec<String>>, exe: &Path) -> i32 {
     let port = load(schema).get("port").num().map(|p| p as u16).unwrap_or(cfg::DEFAULT_PORT);
@@ -97,8 +117,9 @@ pub fn launch(schema: &Schema, opts: Option<Vec<String>>, exe: &Path) -> i32 {
     // never started before (no run-args.json): the default way, the screens from the settings and the wallpaper next to the exe
     let first = || vec!["--which".to_string(), load(schema).get("screens").str().unwrap_or("all").to_string(),
                         "--wallpaper".into(), WALLPAPER.get().cloned().unwrap_or_else(|| crate::server::wallpaper_dir(&[])).to_string_lossy().into_owned()];
+    let default_wp = WALLPAPER.get().cloned().unwrap_or_else(|| crate::server::wallpaper_dir(&[]));
     let mut opts = opts.or_else(|| std::fs::read_to_string(state_dir().join("run-args.json")).ok().and_then(|t| Json::parse(&t).ok())
-        .map(|j| j.items().iter().filter_map(|v| v.str().map(String::from)).collect::<Vec<_>>())).unwrap_or_else(first);
+        .map(|j| clean_run_args(j.items().iter().filter_map(|v| v.str().map(String::from)).collect(), &default_wp))).unwrap_or_else(first);
     if opts.first().is_some_and(|o| o == "run") { opts.remove(0); }
     if let Some(i) = opts.iter().position(|a| a == "--port") { if i + 1 < opts.len() { opts[i + 1] = port.to_string(); } }
     let _ = std::fs::create_dir_all(state_dir());
@@ -374,5 +395,23 @@ mod tests {
         assert_eq!(file_uri(Path::new(r"C:\a b\index.html")), "file:///C:/a%20b/index.html");
         let l = |v: &[&str]| list2cmdline(&v.iter().map(|s| s.to_string()).collect::<Vec<_>>());
         assert_eq!(l(&[r"C:\a b\x.exe", "", r#"say "hi""#, r"end\", r"sp ace\"]), r#""C:\a b\x.exe" "" "say \"hi\"" end\ "sp ace\\""#);
+    }
+
+    #[test]
+    fn old_run_args_are_made_safe() {
+        let t = std::env::temp_dir().join(format!("gw-runargs-{}", std::process::id()));
+        std::fs::create_dir_all(&t).unwrap();
+        std::fs::write(t.join("looks.js"), "x").unwrap();
+        let mine = PathBuf::from("C:/mine/wallpaper");
+        let v = |a: &[&str]| a.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        let gone = "C:/uv/tools/glitchwall/wallpaper";
+        // a 0.5.x start: its Python command is dropped and its vanished wallpaper folder replaced
+        assert_eq!(clean_run_args(v(&["--port", "47833", "--which", "all", "--glitchwall", "[\"pythonw\", \"-m\", \"glitchwall\"]", "--wallpaper", gone]), &mine),
+                   v(&["--port", "47833", "--which", "all", "--wallpaper", &mine.to_string_lossy()]));
+        // a good folder stays; a missing value is filled in
+        let here = t.to_string_lossy().into_owned();
+        assert_eq!(clean_run_args(v(&["--which", "primary", "--wallpaper", &here]), &mine), v(&["--which", "primary", "--wallpaper", &here]));
+        assert_eq!(clean_run_args(v(&["--wallpaper"]), &mine), v(&["--wallpaper", &mine.to_string_lossy()]));
+        let _ = std::fs::remove_dir_all(&t);
     }
 }
