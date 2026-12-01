@@ -76,4 +76,17 @@ Keep links absolute where PyPI renders the README.
 
 - "Maybe a bug" or "is this intended?": investigate, make the case for or against a change, and let Lester
   decide before editing. Clear defects he asked to fix: just fix them.
-- Issues: Forgejo, `marklesterb28/glitchwall`.
+
+## Agent skills
+
+### Issue tracker
+
+Forgejo issues on `marklesterb28/glitchwall`, through the `tea` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five defaults: needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root, made when first needed. See `docs/agents/domain.md`.
