@@ -36,6 +36,7 @@ mod scene;
 mod server;
 mod settings;
 mod settingswin;
+mod spikewin;
 mod supervise;
 mod tray;
 mod tail;
@@ -100,6 +101,10 @@ fn run() -> Result<()> {
     if args.get(1).map(String::as_str) == Some("settings") {   // piece 5 (5a: the spike)
         cli::attach_console();
         return settingswin::run(&args).map_err(|e| { eprintln!("glitchwall settings: {e}"); Error::new(HRESULT(-1), e.as_str()) });
+    }
+    if args.get(1).map(String::as_str) == Some("spike-window") {   // piece 7a: memory spike, removed by 7c
+        cli::attach_console();
+        return spikewin::run(&args).map_err(|e| { eprintln!("spike-window: {e}"); Error::new(HRESULT(-1), e.as_str()) });
     }
     if args.get(1).map(String::as_str) == Some("demo") {
         cli::attach_console();

@@ -427,6 +427,18 @@ Pieces, in order; each one is built, tested against the Python version and commi
    - **7a. Memory spike (risk first).** A bare window with `Gfx` + the font collection + one line of text, nothing else.
      Measure. If it is more than ~60 MB, switch the window to software drawing (Direct2D into a WIC bitmap, blitted with
      GDI: no D3D device) before anything else is built. Small.
+     Done 2026-12-01 (`glitchwall spike-window [--soft] [--seconds N]`, spikewin.rs; temporary, 7c replaces it): a
+     560x1050-logical-px window, background #010401, one line of text in bundled IBM Plex Mono, nothing else, no WebView2.
+     Measured with the 6e method (one process, so no tree to sum), 6 s after opening, scratch `GLITCHWALL_HOME`, two runs each:
+     | drawing | working set | peak working set | private bytes |
+     |---|---|---|---|
+     | `Gfx` (D3D 11 + swap chain + Direct2D 1.1) | 43.5 MB | 47.5 MB | 32-33 MB |
+     | software (Direct2D into a WIC bitmap, GDI blit) | 25 MB | 27 MB | 7 MB |
+     | old WebView2 window (5a/6f, for scale) | 432 MB | n/a | 236 MB |
+     Both draw the text (checked by capturing the window). **Decision: `Gfx` is under the ~60 MB line, so the window keeps
+     using `Gfx`; no software switch.** It already leaves 50+ MB of the 100 MB budget for the full design. Software
+     drawing is the fallback if 7c-7e push it over, and it would save about 18 MB working set / 25 MB private (and the
+     Direct3D device). A real window will add its backdrop JPEG and text layouts on top of these numbers.
    - **7b. Model and feed client (no pixels).** The page's state logic as plain Rust with unit tests: the HTTP client,
      `set` (debounced 220 ms flush, a new theme drops the tweaks the old one owned), `differs`, the groups and their
      DEFAULT keys, RESET ALL's two presses and restart wait, the 3 s follow, the help/readout text (`optName`,
