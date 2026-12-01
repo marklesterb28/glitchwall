@@ -236,6 +236,12 @@ Pieces, in order; each one is built, tested against the Python version and commi
      doesn't change and the Python window keeps working. fade: layered-window alpha; keep: don't slide away;
      feedback: the fixed issues URL in the browser, nothing else. Navigation is locked to the feed's own origin
      and new windows are refused.
+     Done 2026-11-30: `bridge()` is injected on document creation and defines the object only when
+     location.origin is the feed's; messages count only from a page `allowed()` (http://127.0.0.1:PORT followed
+     by / ? or #, so 47833.evil, 478330 and user@host forms fail); `call()` takes fade {to 0-1, ms 0-5000, numbers
+     only}, keep {on: a real boolean}, feedback {} and refuses the rest (unit tests, deep nesting included).
+     Fade steps every 16 ms on a window timer, a newer fade taking over; keep is stored for 5d. On the desktop,
+     holding a slider faded the window to alpha 30 (0.12) and letting go brought it back to 255.
    - **5d. Docking.** settingswin's _dock_loop (dock at the left, right or top edge, slide away after 3 s
      leaving a 6 px strip, back on touch, drag off to undock). In our own window procedure a drag is known from
      WM_ENTERSIZEMOVE/WM_EXITSIZEMOVE, so nothing outside the window is read.

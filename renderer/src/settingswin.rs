@@ -25,7 +25,128 @@ pub const WIN_H: f64 = 1050.0;
 /// bring_settings_forward finds the window by this title
 pub const TITLE: &str = "glitchwall settings";
 
-thread_local! { static CONTROLLER: RefCell<Option<ICoreWebView2Controller>> = const { RefCell::new(None) }; }
+/// the one page the window may open outside itself: the feedback forms (settingswin.FEEDBACK_URL)
+pub const FEEDBACK_URL: &str = "https://github.com/marklesterb28/glitchwall/issues/new/choose";
+
+thread_local! {
+    static CONTROLLER: RefCell<Option<ICoreWebView2Controller>> = const { RefCell::new(None) };
+    static FADE: RefCell<Fade> = const { RefCell::new(Fade { alpha: 1.0, start: 1.0, to: 1.0, step: 0, steps: 0 }) };
+    /// the page says: don't slide away now (typing in the label); read by docking (5d)
+    static KEEP: RefCell<bool> = const { RefCell::new(false) };
+}
+
+// ---------------------------------------------------------------- what the page may ask (5c)
+/// settings.html calls window.pywebview.api.fade / keep / feedback; this script supplies that object (only on the
+/// feed's own page) and passes each call to the window as a message. settings.html itself doesn't change.
+fn bridge(origin: &str) -> String {
+    format!(r#"(() => {{
+  if (location.origin !== {origin:?}) return;
+  const post = m => {{ try {{ window.chrome.webview.postMessage(JSON.stringify(m)); }} catch {{}} return Promise.resolve(true); }};
+  window.pywebview = {{ api: {{
+    fade: (to, ms) => post({{ call: 'fade', to: Number(to), ms: ms === undefined ? 260 : Number(ms) }}),
+    keep: on => post({{ call: 'keep', on: !!on }}),
+    feedback: () => post({{ call: 'feedback' }}),
+  }} }};
+}})();"#)
+}
+
+/// a call from the page, checked: anything else is refused
+#[derive(Debug, PartialEq)]
+pub enum Call { Fade { to: f64, ms: u32 }, Keep(bool), Feedback }
+
+pub fn call(msg: &str) -> Option<Call> {
+    let j = crate::json::Json::parse(msg).ok()?;
+    match j.get("call").str()? {
+        "fade" => {
+            let to = j.get("to").num().filter(|t| t.is_finite())?.clamp(0.0, 1.0);
+            let ms = j.get("ms").num().filter(|m| m.is_finite())?.clamp(0.0, 5000.0) as u32;
+            Some(Call::Fade { to, ms })
+        }
+        "keep" => match j.get("on") { crate::json::Json::Bool(b) => Some(Call::Keep(*b)), _ => None },
+        "feedback" => Some(Call::Feedback),
+        _ => None,
+    }
+}
+
+/// a page address inside the feed's own origin (http://127.0.0.1:PORT): the only place the window may go
+pub fn allowed(uri: &str, origin: &str) -> bool {
+    uri.strip_prefix(origin).is_some_and(|rest| rest.starts_with('/') || rest.starts_with('#') || rest.starts_with('?'))
+}
+
+/// the window fading in steps of 16 ms, a newer fade taking over (settingswin.fade)
+struct Fade { alpha: f64, start: f64, to: f64, step: u32, steps: u32 }
+
+const FADE_TIMER: usize = 1;
+
+fn fade(hwnd: HWND, to: f64, ms: u32) {
+    use windows::Win32::UI::WindowsAndMessaging::{GetWindowLongPtrW, SetWindowLongPtrW, GWL_EXSTYLE};
+    unsafe {
+        let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+        if ex & WS_EX_LAYERED.0 as isize == 0 {   // the window can be see-through from now on
+            SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex | WS_EX_LAYERED.0 as isize);
+            let a = FADE.with(|f| f.borrow().alpha);
+            let _ = SetLayeredWindowAttributes(hwnd, COLORREF(0), (a * 255.0) as u8, LWA_ALPHA);
+        }
+    }
+    FADE.with(|f| { let mut f = f.borrow_mut(); f.start = f.alpha; f.to = to; f.step = 0; f.steps = (ms / 16).max(1); });
+    fade_step(hwnd);
+}
+
+fn fade_step(hwnd: HWND) {
+    let (alpha, done) = FADE.with(|f| {
+        let mut f = f.borrow_mut();
+        f.step += 1;
+        f.alpha = f.start + (f.to - f.start) * f.step as f64 / f.steps as f64;
+        (f.alpha, f.step >= f.steps)
+    });
+    unsafe {
+        let _ = SetLayeredWindowAttributes(hwnd, COLORREF(0), (alpha * 255.0) as u8, LWA_ALPHA);
+        if done { let _ = KillTimer(hwnd, FADE_TIMER); } else { SetTimer(hwnd, FADE_TIMER, 16, None); }
+    }
+}
+
+fn feedback() {
+    unsafe { windows::Win32::UI::Shell::ShellExecuteW(None, w!("open"), &HSTRING::from(FEEDBACK_URL), None, None, SW_SHOWNORMAL); }
+}
+
+/// wire the page's calls, and keep the window on the feed's own pages
+unsafe fn guard(view: &ICoreWebView2, hwnd: HWND, origin: &str) -> Result<(), String> {
+    use webview2_com::{NavigationStartingEventHandler, NewWindowRequestedEventHandler, WebMessageReceivedEventHandler};
+    let mut token = Default::default();
+    unsafe {
+        let o = origin.to_string();
+        view.add_WebMessageReceived(&WebMessageReceivedEventHandler::create(Box::new(move |_, args| {
+            let Some(args) = args else { return Ok(()) };
+            let mut src = windows::core::PWSTR::null();
+            args.Source(&mut src)?;
+            if !allowed(&webview2_com::take_pwstr(src), &o) { return Ok(()); }
+            let mut msg = windows::core::PWSTR::null();
+            if args.TryGetWebMessageAsString(&mut msg).is_err() { return Ok(()); }
+            match call(&webview2_com::take_pwstr(msg)) {
+                Some(Call::Fade { to, ms }) => fade(hwnd, to, ms),
+                Some(Call::Keep(on)) => KEEP.with(|k| *k.borrow_mut() = on),
+                Some(Call::Feedback) => feedback(),
+                None => {}
+            }
+            Ok(())
+        })), &mut token).map_err(|e| e.to_string())?;
+        let o = origin.to_string();
+        view.add_NavigationStarting(&NavigationStartingEventHandler::create(Box::new(move |_, args| {
+            let Some(args) = args else { return Ok(()) };
+            let mut uri = windows::core::PWSTR::null();
+            args.Uri(&mut uri)?;
+            if !allowed(&webview2_com::take_pwstr(uri), &o) { args.SetCancel(true)?; }
+            Ok(())
+        })), &mut token).map_err(|e| e.to_string())?;
+        // new windows (target=_blank, window.open) are refused: handled, with no window given
+        view.add_NewWindowRequested(&NewWindowRequestedEventHandler::create(Box::new(|_, args| {
+            if let Some(args) = args { args.SetHandled(true)?; }
+            Ok(())
+        })), &mut token).map_err(|e| e.to_string())?;
+        view.AddScriptToExecuteOnDocumentCreated(&HSTRING::from(bridge(origin)), None).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
 
 /// settingswin.Settings.open's rule, in real pixels: one fixed size (logical px times the screen's scale); on a
 /// screen too short for it the whole window shrinks in proportion rather than changing shape; centred on that
@@ -68,6 +189,7 @@ unsafe extern "system" fn wndproc(h: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LR
             unsafe { let _ = SetWindowPos(h, None, r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOZORDER | SWP_NOACTIVATE); }
             LRESULT(0)
         }
+        WM_TIMER if w.0 == FADE_TIMER => { fade_step(h); LRESULT(0) }
         WM_DESTROY => { unsafe { PostQuitMessage(0) }; LRESULT(0) }
         _ => unsafe { DefWindowProcW(h, msg, w, l) },
     }
@@ -157,6 +279,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
             let _ = c2.SetDefaultBackgroundColor(COREWEBVIEW2_COLOR { A: 255, R: 1, G: 4, B: 1 });
         }
         let view = controller.CoreWebView2().map_err(|e| e.to_string())?;
+        guard(&view, hwnd, &format!("http://127.0.0.1:{port}"))?;
         CONTROLLER.with(|c| *c.borrow_mut() = Some(controller.clone()));
         fit(hwnd);
         let _ = controller.SetIsVisible(true);
@@ -183,6 +306,46 @@ mod tests {
         let x = (x0 as f64 / scale + ((x1 - x0) as f64 / scale - ww as f64) / 2.0) as i32;
         let y = (y0 as f64 / scale + (((y1 - y0) as f64 / scale - wh as f64) / 2.0).max(0.0)) as i32;
         ((x as f64 * scale).round() as i32, (y as f64 * scale).round() as i32, (ww as f64 * scale).round() as i32, (wh as f64 * scale).round() as i32)
+    }
+
+    #[test]
+    fn page_calls_like_the_python_api() {
+        assert_eq!(call(r#"{"call":"fade","to":0.12,"ms":140}"#), Some(Call::Fade { to: 0.12, ms: 140 }));
+        assert_eq!(call(r#"{"call":"fade","to":1,"ms":0}"#), Some(Call::Fade { to: 1.0, ms: 0 }));
+        assert_eq!(call(r#"{"call":"fade","to":7,"ms":-5}"#), Some(Call::Fade { to: 1.0, ms: 0 }));   // clamped
+        assert_eq!(call(r#"{"call":"fade","to":-1,"ms":1e12}"#), Some(Call::Fade { to: 0.0, ms: 5000 }));
+        assert_eq!(call(r#"{"call":"keep","on":true}"#), Some(Call::Keep(true)));
+        assert_eq!(call(r#"{"call":"keep","on":false}"#), Some(Call::Keep(false)));
+        assert_eq!(call(r#"{"call":"feedback","url":"https://evil.example"}"#), Some(Call::Feedback));   // its own URL only
+    }
+
+    #[test]
+    fn anything_else_is_refused() {
+        for m in ["", "null", "[]", "{}", r#"{"call":"open","url":"x"}"#, r#"{"call":"fade","to":"0.5","ms":10}"#,
+                  r#"{"call":"fade","to":null,"ms":10}"#, r#"{"call":"fade","to":0.5}"#, r#"{"call":"keep","on":1}"#,
+                  r#"{"call":"keep"}"#, r#"{"call":["fade"]}"#, "not json", &"[".repeat(100_000)] {
+            assert_eq!(call(m), None, "{}", &m[..m.len().min(40)]);
+        }
+    }
+
+    #[test]
+    fn only_the_feeds_own_pages() {
+        let o = "http://127.0.0.1:47833";
+        for ok in ["http://127.0.0.1:47833/settings.html#key=abc", "http://127.0.0.1:47833/", "http://127.0.0.1:47833?x"] {
+            assert!(allowed(ok, o), "{ok}");
+        }
+        for no in ["http://127.0.0.1:478330/settings.html", "http://127.0.0.1:47833.evil.example/", "http://127.0.0.1:47833@evil.example/",
+                   "https://127.0.0.1:47833/", "http://localhost:47833/", "https://github.com/", "file:///C:/x", "about:blank",
+                   "javascript:alert(1)", "data:text/html,x", ""] {
+            assert!(!allowed(no, o), "{no}");
+        }
+    }
+
+    #[test]
+    fn bridge_only_on_the_feed_origin() {
+        let b = bridge("http://127.0.0.1:47833");
+        assert!(b.contains(r#"location.origin !== "http://127.0.0.1:47833""#));
+        assert!(b.contains("fade:") && b.contains("keep:") && b.contains("feedback:"));
     }
 
     #[test]
