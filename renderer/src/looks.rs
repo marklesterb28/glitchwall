@@ -123,7 +123,7 @@ impl Looks {
 #[cfg(test)]
 mod tests {
     use super::*;
-    fn looks() -> Looks { Looks::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../src/glitchwall/wallpaper/looks.js")).unwrap() }
+    fn looks() -> Looks { Looks::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../wallpaper/looks.js")).unwrap() }
 
     #[test]
     fn phosphor_by_default() {

@@ -3,13 +3,13 @@
     uv run --no-project --with pillow python tools/make_icon.py
 
 Drawn on a 16x16 grid and scaled by whole numbers, so every size stays sharp. Writes
-src/glitchwall/wallpaper/glitchwall.ico (16-256 px) and glitchwall.png (256 px, the settings page's tab icon).
+wallpaper/glitchwall.ico (16-256 px) and glitchwall.png (256 px, the settings page's tab icon).
 """
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-OUT = Path(__file__).resolve().parent.parent / "src" / "glitchwall" / "wallpaper"
+OUT = Path(__file__).resolve().parent.parent / "wallpaper"
 BG, EDGE = (6, 16, 9, 255), (22, 74, 36, 255)
 GREEN, MAGENTA, CYAN = (0, 255, 65, 255), (255, 43, 214, 255), (0, 229, 255, 255)
 

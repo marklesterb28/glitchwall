@@ -1,30 +1,29 @@
-"""The same HTTP checks against both feeds: the Python one (server.py) and the Rust one (glitchwall feed).
+"""HTTP checks of the feed (`glitchwall feed`, piece 2a of docs/native-plan.md). It runs on its own port with a fresh
+state folder (key, settings.json), fed events through a seed file it follows: appended lines, paused or not.
 
-The Rust feed runs when GW_FEED_EXE names the exe (piece 2a of docs/native-plan.md); otherwise only the
-Python one does. Each runs on its own port with a fresh state folder (key, settings.json), fed events through a
-seed file it follows, so both get them the same way: appended lines, paused or not.
+What the feed should say for a given settings file is saved in fixtures/feed.json, recorded from the Python feed
+(git tag python-last) when it was retired (piece 6c). Needs GW_FEED_EXE.
 """
 import http.client
 import json
 import os
 import subprocess
 import tempfile
-import threading
 import time
 import unittest
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
-from unittest import mock
 
 AMBIENT_KINDS = {"$", "PS>", "read", "edit", "write", "find", "web", "agent"}
 KEY = "k" * 43
 SECRET = "abc123secretvalue"
-WALLPAPER = Path(__file__).resolve().parent.parent / "src" / "glitchwall" / "wallpaper"   # the page, looks.js, the fonts
+WALLPAPER = Path(__file__).resolve().parent.parent / "wallpaper"   # the page, looks.js, the fonts
+FX = json.loads((Path(__file__).resolve().parent / "fixtures" / "feed.json").read_text(encoding="utf-8"))
 
 
-class FeedChecks:
-    """Mixed into one TestCase per feed. start(home, port, seed) runs it; stop() ends it."""
-    PORT = 0
+@unittest.skipUnless(os.environ.get("GW_FEED_EXE"), "set GW_FEED_EXE to the glitchwall exe to check the feed")
+class TestFeed(unittest.TestCase):
+    PORT = 47912
 
     @classmethod
     def setUpClass(cls):
@@ -178,25 +177,13 @@ class FeedChecks:
                 r, body = self.get("/index.html", headers)
                 self.assertEqual((r.status, body), (403, b""))
 
-    def expected_feed(self):
-        from glitchwall import settings as cfg
-        from glitchwall import themes
-        s = cfg.load_settings()
-        return {"look": themes.look(s), "mode": cfg.mode(s), "label": cfg.display_label(s), "tune": cfg.tune(s),
-                "opts": cfg.opts(s), "corner": cfg.corner(s), "masked": cfg.masked(s), "paused": bool(s.get("paused"))}
-
     def test_feed_fields_from_settings(self):
-        cases = [{}, {"theme": "NEON", "palette": "nope", "font": "doto", "linger": 99, "glass": "x", "cards": " 3 ",
-                      "intensity": True, "grain": 2.7, "corner": "Bottom-Right", "masked": "words", "orb_spin": "nope"},
-                 {"agent_claude": False, "agent_gemini": True, "agent_codex": True},
-                 {"agent_claude": False, "agent_gemini": "yes"}, {"label": "MINE ☃"}, {"label": ""}, {"label": 5},
-                 {"mode": "ambient"}, {"mode": "ART", "corner": "off"}, {"masked": "Words", "corner": 7, "theme": None}]
         try:
-            for s in cases:
-                with self.subTest(s):
-                    self.settings(s)
+            for case in FX["feed_cases"]:
+                with self.subTest(case["settings"]):
+                    self.settings(case["settings"])
                     d = self.fetch()
-                    self.assertEqual({k: d[k] for k in self.expected_feed()}, self.expected_feed())
+                    self.assertEqual({k: d[k] for k in case["expected"]}, case["expected"])
         finally:
             self.settings({})
 
@@ -233,52 +220,41 @@ class FeedChecks:
         c.close()
         return r.status, (json.loads(data) if data else None)
 
-    def expected_window(self, refused=()):
-        from glitchwall import settings as cfg
-        from glitchwall import themes
-        s = cfg.load_settings()
-        return {"settings": {k: s.get(k, v) for k, v in cfg.DEFAULTS.items()}, "refused": list(refused),
-                "defaults": {k: v for k, v in cfg.DEFAULTS.items() if k not in ("port", "host", "screens", "renderer")},
-                "choices": {**themes.KINDS, **themes.OPTIONS, "mode": cfg.MODES, "corner": cfg.CORNERS, "masked": cfg.MASKED},
-                "options": themes.OPTIONS_OF, "theme_rain": themes.THEME_RAIN,
-                "ranges": {k: [lo, hi] for k, (_, lo, hi) in cfg.TUNE.items()}, "running": True, "restarting": False}
-
-    def saved_text(self):   # what save_settings writes for what's on disk now
-        from glitchwall import settings as cfg
-        s = cfg.load_settings()
-        return json.dumps({k: s[k] for k in cfg.DEFAULTS if k in s}, indent=2) + "\n"
+    def expected_window(self, settings, refused=()):
+        return {"settings": settings, "refused": list(refused), **FX["window_static"], "running": True, "restarting": False}
 
     def test_settings_read(self):
         try:
-            for s in ({}, {"theme": "neon", "cards": "x", "orb_spin": "nope", "extra": 1, "label": "é"}):
-                with self.subTest(s):
-                    self.settings(s)
+            for case in FX["window_cases"]:
+                with self.subTest(case["settings"]):
+                    self.settings(case["settings"])
                     for origin in (None, "me", "null"):
                         st, d = self.settings_req(origin=origin)
                         self.assertEqual(st, 200)
-                        self.assertEqual(d, self.expected_window())
+                        self.assertEqual(d, self.expected_window(case["window_settings"]))
                     self.assertNotIn("key", json.dumps(d["settings"]).lower().replace("mask", ""))
         finally:
             self.settings({})
 
     def test_settings_change_saves(self):
         f = self.home / "settings.json"
+        fx = FX["post_change"]
         try:
-            st, d = self.settings_req("POST", body={"cards": 2, "mask_email": False, "port": 1, "label": "héllo ☃",
-                                                    "glass": 5, "theme": "neon", "orb_spin": "nope", "linger": True})
+            st, d = self.settings_req("POST", body=fx["body"])
             self.assertEqual(st, 200)
-            self.assertEqual(d, self.expected_window(["port", "glass", "orb_spin", "linger"]))
+            self.assertEqual(d, self.expected_window(fx["settings"], fx["refused"]))
             self.assertEqual((d["settings"]["cards"], d["settings"]["mask_email"], d["settings"]["label"]), (2, False, "héllo ☃"))
-            self.assertEqual(f.read_text(encoding="utf-8"), self.saved_text())   # byte for byte as Python writes it
+            self.assertEqual(f.read_text(encoding="utf-8"), fx["file_text"])   # byte for byte as the Python wrote it
             self.assertFalse([p for p in self.home.iterdir() if p.name.endswith(".tmp")])
             d = self.fetch()
-            self.assertEqual((d["tune"]["cards"], d["look"]["theme"], d["label"]), (2, "neon", "héllo ☃"))
+            self.assertEqual({k: d[k] for k in fx["feed"]}, fx["feed"])
             st, d = self.settings_req("POST", body=[1, 2])   # not an object: no changes, saved as it is
             self.assertEqual((st, d["refused"]), (200, []))
         finally:
             self.settings({})
 
     def test_settings_reset_all(self):
+        fx = FX["post_reset"]
         try:
             self.settings_req("POST", body={"theme": "neon", "cards": 1, "font": "doto", "mask_user": False,
                                             "mode": "ambient", "paused": True})
@@ -287,7 +263,7 @@ class FeedChecks:
             got = {k: d["settings"][k] for k in ("theme", "cards", "font", "mask_user", "mode", "paused", "glass")}
             self.assertEqual(got, {"theme": "phosphor", "cards": 4, "font": "theme", "mask_user": True,
                                    "mode": "ambient", "paused": True, "glass": 30})   # mode and pause are kept
-            self.assertEqual(d, self.expected_window(["linger"]))
+            self.assertEqual(d, self.expected_window(fx["settings"], fx["refused"]))
             self.assertFalse(d["restarting"])   # no built-in host here, so nothing to restart
             st, d = self.settings_req("POST", body={"reset": "yes", "cards": 2})   # only true resets
             self.assertEqual((d["settings"]["cards"], d["settings"]["glass"]), (2, 30))
@@ -381,9 +357,6 @@ class FeedChecks:
 
     # ---- piece 2c: ambient mode follows the setting, no restart
     def test_ambient_mode(self):
-        from datetime import timedelta
-        from glitchwall import ambient
-        from glitchwall import settings as cfg
         try:
             last = self.fetch()["last"]
             self.settings({"mode": "ambient"})
@@ -395,10 +368,10 @@ class FeedChecks:
                     break
             self.assertTrue(evs)
             d = self.fetch(last)
-            self.assertEqual((d["mode"], d["label"]), ("ambient", cfg.AMBIENT_LABEL))
+            self.assertEqual((d["mode"], d["label"]), ("ambient", FX["ambient_label"]))
             for e in evs:
                 self.assertIn(e["kind"], AMBIENT_KINDS | {"out", "err"})
-                self.assertIn(e["proj"], ambient.PROJECTS)
+                self.assertIn(e["proj"], FX["ambient_projects"])
                 self.assertRegex(e["session"], r"^[0-9a-f]{4}$")
                 self.assertRegex(e["ref"], r"^[0-9a-f]{12}$")
                 self.assertEqual(e["side"], e["kind"] == "agent")
@@ -415,54 +388,6 @@ class FeedChecks:
         e = self.fetch(last)["events"][0]
         self.assertEqual((len(e["text"]), len(e["proj"])), (1600, 60))
 
-
-class TestPythonFeed(FeedChecks, unittest.TestCase):
-    PORT = 47911
-
-    @classmethod
-    def start(cls, home, port, seed):
-        from glitchwall import settings as cfg
-        from glitchwall.redact import Redactor
-        from glitchwall.server import EventStore, LiveSettings, make_handler, serve
-        live = LiveSettings()
-        store = EventStore(Redactor(), hidden=lambda: bool(live.get().get("paused")))
-        # as run_feed sets it up: it serves the page and the settings window too
-        h = make_handler(store, cfg.load_key(), port, live, refusal_log=home / "last-refused.txt",
-                         static_dir=WALLPAPER, config_js="// the key is in the page address\n", editable=True,
-                         extra_origins=(f"http://127.0.0.1:{port}", f"http://localhost:{port}"))
-        cls.httpd = serve(h, port)
-        threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()
-        cls.quit = threading.Event()
-
-        def follow():   # what --seed does in the Rust feed
-            pos = 0
-            while not cls.quit.is_set():
-                data = seed.read_bytes()
-                nl = data.rfind(b"\n")
-                if nl >= pos:
-                    for line in data[pos:nl].split(b"\n"):
-                        if line.strip():
-                            store.add(json.loads(line))
-                    pos = nl + 1
-                time.sleep(0.05)
-        threading.Thread(target=follow, daemon=True).start()
-        # the modes' own sources follow the settings, as in run_feed; the seed file stands in for the agents' logs
-        from glitchwall import server
-        cls.no_readers = mock.patch.object(server, "start_reader", lambda agent, store: threading.Event())
-        cls.no_readers.start()
-        threading.Thread(target=server.follow_mode, args=(store, live), kwargs={"quit": cls.quit}, daemon=True).start()
-
-    @classmethod
-    def stop(cls):
-        cls.quit.set()
-        cls.no_readers.stop()
-        cls.httpd.shutdown()
-        cls.httpd.server_close()
-
-
-@unittest.skipUnless(os.environ.get("GW_FEED_EXE"), "set GW_FEED_EXE to the glitchwall exe to check the Rust feed")
-class TestRustFeed(FeedChecks, unittest.TestCase):
-    PORT = 47912
 
     @classmethod
     def start(cls, home, port, seed):

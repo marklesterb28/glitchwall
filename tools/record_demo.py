@@ -25,6 +25,12 @@ import websockets
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
+EXE = Path(os.environ.get("GLITCHWALL_EXE") or ROOT / "renderer" / "target" / "release" / "glitchwall.exe")
+
+
+def demo_cmd(*args: str) -> list[str]:
+    """`glitchwall demo ARGS` from the built exe (cargo build --release, or GLITCHWALL_EXE), on the repo's wallpaper folder."""
+    return [str(EXE), "demo", *args, "--wallpaper", str(ROOT / "wallpaper")]
 DEMO_PORT, CDP_PORT = 47840, 9333
 W, H = 1280, 720          # browser viewport
 OUT_W = 880               # GIF width
@@ -90,8 +96,8 @@ async def record(ws_url: str) -> list[list[tuple[Image.Image, float]]]:
 
 
 def main() -> None:
-    env = dict(os.environ, PYTHONPATH=str(ROOT / "src"))
-    demo = subprocess.Popen([sys.executable, "-m", "glitchwall", "demo", "--port", str(DEMO_PORT), "--pace", "0.55"],
+    env = dict(os.environ, GLITCHWALL_HOME=tempfile.mkdtemp(prefix="gw-home-"))
+    demo = subprocess.Popen(demo_cmd("--port", str(DEMO_PORT), "--pace", "0.55"),
                             env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     prof = tempfile.mkdtemp(prefix="glitchwall-rec-")
     br = subprocess.Popen([browser(), "--headless=new", f"--remote-debugging-port={CDP_PORT}", f"--user-data-dir={prof}",

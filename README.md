@@ -180,9 +180,9 @@ all, and `uvx glitchwall demo --open` shows what live mode looks like.
 **Does it work with other agents?** Claude Code, Gemini CLI and Codex CLI (the last two are new on `main`, not
 in a release yet, and off until you turn them on: settings window → AGENTS, or `glitchwall config --gemini on` /
 `--codex on`). Agents that run local models, such as OpenCode, are next. Each log reader is one small file
-([`claude_logs.py`](https://github.com/marklesterb28/glitchwall/blob/main/src/glitchwall/claude_logs.py),
-[`gemini_logs.py`](https://github.com/marklesterb28/glitchwall/blob/main/src/glitchwall/gemini_logs.py),
-[`codex_logs.py`](https://github.com/marklesterb28/glitchwall/blob/main/src/glitchwall/codex_logs.py)); pull requests for other agents are welcome.
+([`logs.rs`](https://github.com/marklesterb28/glitchwall/blob/main/renderer/src/logs.rs),
+[`gemini.rs`](https://github.com/marklesterb28/glitchwall/blob/main/renderer/src/gemini.rs),
+[`codex.rs`](https://github.com/marklesterb28/glitchwall/blob/main/renderer/src/codex.rs)); pull requests for other agents are welcome.
 
 **macOS or Linux?** Not today. The renderer draws with Direct2D and sits behind the icons through the Windows
 desktop, and there are no Macs or Linux PCs here to test on.
@@ -190,7 +190,7 @@ desktop, and there are no Macs or Linux PCs here to test on.
 **Can I put it on stream?** Yes: `glitchwall export DIR` writes the page for an OBS browser source or
 Wallpaper Engine, and `glitchwall pause` still clears it at once.
 
-**Can I make a theme?** Themes live in [`looks.js`](https://github.com/marklesterb28/glitchwall/blob/main/src/glitchwall/wallpaper/looks.js). A new background is a
+**Can I make a theme?** Themes live in [`looks.js`](https://github.com/marklesterb28/glitchwall/blob/main/wallpaper/looks.js). A new background is a
 canvas scene in the page plus a Rust port; see [CONTRIBUTING.md](https://github.com/marklesterb28/glitchwall/blob/main/CONTRIBUTING.md).
 
 ## Support
@@ -206,10 +206,10 @@ showing it to a friend helps just as much.
 which logs glitchwall reads.
 
 Every font is bundled under the SIL Open Font License 1.1: Departure Mono © Helena Zhang
-([OFL.txt](https://github.com/marklesterb28/glitchwall/blob/main/src/glitchwall/wallpaper/OFL.txt)), and VT323, IBM Plex Mono, Chakra Petch, Doto, Saira Stencil One,
+([OFL.txt](https://github.com/marklesterb28/glitchwall/blob/main/wallpaper/OFL.txt)), and VT323, IBM Plex Mono, Chakra Petch, Doto, Saira Stencil One,
 Instrument Serif, Courier Prime, DM Mono, Fira Code, Overpass Mono, Gelasio, Caveat, Cascadia Mono, Inconsolata
 and DotGothic16 from [Google Fonts](https://github.com/google/fonts)
-([licenses](https://github.com/marklesterb28/glitchwall/tree/main/src/glitchwall/wallpaper/fonts/licenses)). The first eight themes' palettes and the grain, scanline
+([licenses](https://github.com/marklesterb28/glitchwall/tree/main/wallpaper/fonts/licenses)). The first eight themes' palettes and the grain, scanline
 and halftone textures are adapted from [SUB/WAVE](https://github.com/perminder-klair/subwave) by Parminder Klair
 (MIT), a lovely self-hosted radio station; see [THIRD_PARTY_NOTICES.md](https://github.com/marklesterb28/glitchwall/blob/main/THIRD_PARTY_NOTICES.md). The settings
 window uses Microsoft's WebView2 (through the [webview2-com](https://github.com/wravery/webview2-rs) crate, MIT), and

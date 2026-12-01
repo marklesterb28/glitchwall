@@ -51,9 +51,9 @@ pub const MASKED: [(&str, &str); 5] = [   // the redaction always writes ••�
 ];
 const FLAGS: [&str; 5] = ["paused", "commands_only", "mask_user", "mask_email", "tray"];
 /// how it's installed, what it shows, stream-safety: kept by RESET ALL
-const KEEP_ON_RESET: [&str; 5] = ["port", "screens", "mode", "paused", "renderer"];
+const KEEP_ON_RESET: [&str; 4] = ["port", "screens", "mode", "paused"];
 /// not in the settings window's "defaults" (command-line only)
-pub const NOT_RESETTABLE: [&str; 4] = ["port", "host", "screens", "renderer"];
+pub const NOT_RESETTABLE: [&str; 3] = ["port", "host", "screens"];
 
 // ---------------------------------------------------------------- Python's dict and value ways
 /// The last value of a key (dict.get).
@@ -154,7 +154,7 @@ impl Schema {
             ("palette".into(), s("theme")), ("rain".into(), s("theme")), ("font".into(), s("theme")), ("transition".into(), s("theme")),
             ("type_speed".into(), n(5)), ("linger".into(), n(7)), ("cards".into(), n(4)), ("intensity".into(), n(5)),
             ("glass".into(), n(58)), ("grain".into(), n(5)), ("corner".into(), s("top-left")), ("screens".into(), s("all")),
-            ("renderer".into(), s("native")), ("tray".into(), Json::Bool(true)),
+            ("tray".into(), Json::Bool(true)),
         ];
         for (k, _, on) in AGENTS { defaults.push((k.into(), Json::Bool(on))); }
         for (k, choices) in &options {
@@ -436,7 +436,7 @@ impl Live {
 /// The repo's looks.js, for the tests.
 #[cfg(test)]
 pub fn test_schema() -> Arc<Schema> {
-    Arc::new(Schema::from_file(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../src/glitchwall/wallpaper/looks.js")).unwrap())
+    Arc::new(Schema::from_file(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../wallpaper/looks.js")).unwrap())
 }
 
 #[cfg(test)]

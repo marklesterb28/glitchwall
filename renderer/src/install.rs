@@ -1,8 +1,8 @@
-//! `glitchwall install|uninstall` (piece 4c): what cli.cmd_install / cmd_uninstall and platforms.py do, with
-//! the autostart entry pointing straight at this exe's `run` (supervise.rs) instead of `pythonw -m glitchwall run`.
-//! It touches only: the state folder, one HKCU Run value, the Start menu shortcut and the desktop right-click entry.
+//! `glitchwall install|uninstall` (piece 4c): the autostart entry points straight at the installed exe's `run`
+//! (supervise.rs). It touches only: the state folder (with a copy of the exe, its DLL and the wallpaper folder in
+//! `bin`), one HKCU Run value, the Start menu shortcut and the desktop right-click entry.
 //! GLITCHWALL_REG_ROOT (a key under HKCU, for tests) moves every registry write under that key; the Start menu
-//! follows APPDATA, as in platforms.py.
+//! follows APPDATA.
 use crate::cli::{self, list2cmdline};
 use crate::json::Json;
 use crate::server::state_dir;
@@ -72,22 +72,6 @@ fn reg_delete_value(sub: &str, name: &str) -> bool {
 fn reg_delete_key(sub: &str) -> bool { unsafe { RegDeleteKeyW(HKEY_CURRENT_USER, &HSTRING::from(hkcu(sub))).is_ok() } }
 
 // ---------------------------------------------------------------- where things are
-/// The Python glitchwall this exe ships in (`<tool>\Lib\site-packages\glitchwall\bin\` -> `<tool>\Scripts\pythonw.exe`):
-/// its command, as platforms.live_command gives it. None for a standalone exe.
-fn python_glitchwall(exe: &Path) -> Option<Vec<String>> {
-    let root = exe.parent()?.parent()?.parent()?.parent()?.parent()?;
-    let w = root.join("Scripts").join("pythonw.exe");
-    w.is_file().then(|| vec![w.to_string_lossy().into_owned(), "-m".into(), "glitchwall".into()])
-}
-
-/// glitchwall's own command: --glitchwall JSON, else the Python one this exe ships in
-fn glitchwall_command(args: &[String], exe: &Path) -> Option<Vec<String>> {
-    match arg(args, "--glitchwall") {
-        Some(c) => Json::parse(c).ok().map(|j| j.items().iter().filter_map(|v| v.str().map(String::from)).collect()),
-        None => python_glitchwall(exe),
-    }
-}
-
 fn bin_dir() -> PathBuf { state_dir().join("bin") }
 
 fn shortcut_file() -> Option<PathBuf> {
@@ -95,16 +79,9 @@ fn shortcut_file() -> Option<PathBuf> {
     Some(PathBuf::from(a).join(r"Microsoft\Windows\Start Menu\Programs\glitchwall settings.lnk"))
 }
 
-fn json_list(items: &[String]) -> String {
-    let mut o = String::from("[");
-    for (i, a) in items.iter().enumerate() { if i > 0 { o.push_str(", "); } cfg::ascii_str(a, &mut o); }
-    o + "]"
-}
-
 /// the `run` command autostart and install start: host reads the port from the settings each time
-pub fn run_command(exe: &Path, screens: &str, glitchwall: Option<&[String]>, wallpaper: &Path) -> Vec<String> {
+pub fn run_command(exe: &Path, screens: &str, wallpaper: &Path) -> Vec<String> {
     let mut c = vec![exe.to_string_lossy().into_owned(), "run".into(), "--which".into(), screens.into()];
-    if let Some(g) = glitchwall { c.extend(["--glitchwall".into(), json_list(g)]); }
     c.extend(["--wallpaper".into(), wallpaper.to_string_lossy().into_owned()]);
     c
 }
@@ -189,7 +166,7 @@ pub fn shown_windows() -> usize {
 
 // ---------------------------------------------------------------- the commands
 /// `install [--port N] [--commands-only] [--mode M] [--screens all|primary] [--no-autostart] [--yes] [--no-start]
-/// [--glitchwall JSON] [--wallpaper DIR]`
+/// [--wallpaper DIR]`
 pub fn install(schema: &Schema, wallpaper: &Path, args: &[String]) -> i32 {
     let Ok(me) = std::env::current_exe() else { return 1 };
     let mut s = cli::load(schema);
@@ -216,12 +193,9 @@ pub fn install(schema: &Schema, wallpaper: &Path, args: &[String]) -> i32 {
         return 1;
     }
 
-    // where it runs from: in place when it ships inside the Python glitchwall (upgrades replace it there), else a
-    // copy in the state folder, so autostart doesn't depend on the Downloads folder (platforms.install_binaries)
-    let glitchwall = glitchwall_command(args, &me);
-    let standalone = python_glitchwall(&me).is_none();
-    let (exe, wp) = if standalone { (bin_dir().join(EXE), bin_dir().join("wallpaper")) } else { (me.clone(), wallpaper.to_path_buf()) };
-    let run = run_command(&exe, screens, glitchwall.as_deref(), &wp);
+    // where it runs from: a copy in the state folder, so autostart doesn't depend on the Downloads folder
+    let (exe, wp) = (bin_dir().join(EXE), bin_dir().join("wallpaper"));
+    let run = run_command(&exe, screens, &wp);
 
     if args.iter().any(|a| a == "--no-autostart") {
         println!("autostart: skipped (--no-autostart)");
@@ -230,21 +204,16 @@ pub fn install(schema: &Schema, wallpaper: &Path, args: &[String]) -> i32 {
     } else {
         println!("autostart: could not add it");
     }
-    match &glitchwall {
-        Some(g) => {
-            let settings: Vec<String> = g.iter().cloned().chain(["settings".to_string()]).collect();
-            let icon = wallpaper.join("glitchwall.ico");
-            let lnk = add_shortcut(&settings, &icon);
-            println!("Start menu: {}", if lnk.is_some() { "glitchwall settings" } else { "could not add the settings shortcut" });
-            println!("desktop right-click menu: {}", if add_context_menu(&settings, &icon) { "glitchwall settings" } else { "could not add it" });
-        }
-        None => println!("Start menu and desktop right-click menu: skipped (the settings window needs glitchwall's Python part for now)"),
-    }
+    let settings = vec![exe.to_string_lossy().into_owned(), "settings".to_string()];
+    let icon = wallpaper.join("glitchwall.ico");
+    let lnk = add_shortcut(&settings, &icon);
+    println!("Start menu: {}", if lnk.is_some() { "glitchwall settings" } else { "could not add the settings shortcut" });
+    println!("desktop right-click menu: {}", if add_context_menu(&settings, &icon) { "glitchwall settings" } else { "could not add it" });
 
     // (re)start it so it uses the current port and code
     cli::stop();
     std::thread::sleep(Duration::from_millis(500));
-    if standalone && exe != me {
+    if exe != me {
         if let Err(e) = copy_package(&me, wallpaper, &bin_dir()) { eprintln!("glitchwall install: {e}"); return 1; }
         println!("copied {EXE} to {}", bin_dir().display());
         if me.with_file_name(DLL).is_file() { println!("copied {DLL} to {}", bin_dir().display()); }
@@ -267,12 +236,8 @@ pub fn install(schema: &Schema, wallpaper: &Path, args: &[String]) -> i32 {
         println!("the feed is running but no wallpaper window appeared yet; run `glitchwall status` in a moment");
     }
     println!();
-    if standalone {
-        println!("done. Commands from now on:  \"{}\" pause | resume | status | uninstall", exe.display());
-        println!("You can delete the downloaded copy.");
-    } else {
-        println!("done. Stream-safe switch:  glitchwall pause   /   glitchwall resume");
-    }
+    println!("done. Commands from now on:  \"{}\" pause | resume | status | uninstall", exe.display());
+    println!("You can delete the downloaded copy.");
     println!("Settings window: glitchwall settings  (also in the Start menu)");
     0
 }
@@ -296,9 +261,7 @@ pub fn uninstall() -> i32 {
     }
     if removed.is_empty() { removed.push("nothing to remove".into()); }
     for r in removed { println!("{r}"); }
-    let me = std::env::current_exe().unwrap_or_default();
-    println!("Your agents' logs were never modified.{}",
-             if python_glitchwall(&me).is_some() { " To remove the program itself: uv tool uninstall glitchwall" } else { "" });
+    println!("Your agents' logs were never modified.");
     0
 }
 
@@ -316,9 +279,8 @@ mod tests {
 
     #[test]
     fn autostart_runs_the_exe() {
-        let g = vec![r"C:\t\Scripts\pythonw.exe".to_string(), "-m".into(), "glitchwall".into()];
-        let c = run_command(Path::new(r"C:\a b\glitchwall.exe"), "all", Some(&g), Path::new(r"C:\w"));
-        assert_eq!(list2cmdline(&c), r#""C:\a b\glitchwall.exe" run --which all --glitchwall "[\"C:\\t\\Scripts\\pythonw.exe\", \"-m\", \"glitchwall\"]" --wallpaper C:\w"#);
+        let c = run_command(Path::new(r"C:\a b\glitchwall.exe"), "all", Path::new(r"C:\w"));
+        assert_eq!(list2cmdline(&c), r#""C:\a b\glitchwall.exe" run --which all --wallpaper C:\w"#);
     }
 
     #[test]

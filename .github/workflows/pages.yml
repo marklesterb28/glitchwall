@@ -8,11 +8,9 @@ on:
     branches: [main]
     paths:
       - "site/**"
-      - "src/glitchwall/wallpaper/**"
-      - "src/glitchwall/demo.py"
-      - "src/glitchwall/ambient.py"
-      - "src/glitchwall/redact.py"
+      - "wallpaper/**"
       - "tools/build_site.py"
+      - "tools/site_steps.json"
       - "docs/shots/**"
       - "docs/gifs/**"
       - ".github/workflows/pages.yml"

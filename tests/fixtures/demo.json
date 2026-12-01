@@ -1,0 +1,314 @@
+{
+ "saved": {
+  "theme": "amber",
+  "cards": 2,
+  "palette": "neon"
+ },
+ "demo_projects": [
+  "orbit",
+  "orbit",
+  "orbit",
+  "homelab",
+  "dotfiles"
+ ],
+ "ambient_projects": [
+  "orbit",
+  "lantern",
+  "mossgate",
+  "tidepool",
+  "quill",
+  "ferrous",
+  "nimbus",
+  "kestrel",
+  "driftwood",
+  "parcel"
+ ],
+ "script": [
+  [
+   "$",
+   "git status -sb",
+   "## main...origin/main [ahead 2]\n M src/api/routes.py\n M tests/test_routes.py\n?? notes/todo.md"
+  ],
+  [
+   "read",
+   "~/code/orbit/src/api/routes.py",
+   ""
+  ],
+  [
+   "edit",
+   "~/code/orbit/src/api/routes.py\n- return jsonify(items)\n+ return jsonify(items=items, total=len(items))",
+   ""
+  ],
+  [
+   "$",
+   "pytest -q tests/test_routes.py",
+   "....F.\nFAILED tests/test_routes.py::test_list_empty - KeyError: 'total'\n1 failed, 5 passed in 0.41s"
+  ],
+  [
+   "edit",
+   "~/code/orbit/tests/test_routes.py\n- assert r.json == []\n+ assert r.json == {'items': [], 'total': 0}",
+   ""
+  ],
+  [
+   "$",
+   "pytest -q",
+   "..............................\n30 passed in 1.92s"
+  ],
+  [
+   "find",
+   "TODO|FIXME  in src/",
+   "src/api/auth.py:41: # TODO rotate session keys\nsrc/jobs/sync.py:12: # FIXME retry on 429"
+  ],
+  [
+   "$",
+   "export STRIPE_KEY=sk_live_51HdemoNotARealKey00000000 && ./deploy.sh staging",
+   "building image orbit:7f3a1c2 ...\npushing to registry.internal:5000\nrolling out 3/3 pods\ndeploy ok in 38s"
+  ],
+  [
+   "PS>",
+   "Get-Service | Where-Object Status -eq Running | Select-Object -First 5",
+   "Status   Name               DisplayName\n------   ----               -----------\nRunning  Appinfo            Application Information\nRunning  AudioSrv           Windows Audio\nRunning  BFE                Base Filtering Engine"
+  ],
+  [
+   "web",
+   "https://docs.python.org/3/library/http.server.html",
+   ""
+  ],
+  [
+   "$",
+   "curl -s -H \"Authorization: Bearer ghp_demoDemoDemoDemoDemoDemoDemo1234\" https://api.example.test/v1/me",
+   "{\"login\": \"octo-demo\", \"plan\": \"free\"}"
+  ],
+  [
+   "write",
+   "~/code/orbit/notes/todo.md\n- [x] totals in list endpoint\n- [ ] retry on 429\n- [ ] rotate session keys",
+   ""
+  ],
+  [
+   "$",
+   "docker compose ps",
+   "NAME        STATUS         PORTS\norbit-api   Up 3 minutes   0.0.0.0:8080->8080/tcp\norbit-db    Up 3 minutes   5432/tcp"
+  ],
+  [
+   "agent",
+   "Survey retry logic across jobs/",
+   ""
+  ],
+  [
+   "$",
+   "psql postgres://orbit:hunter2@localhost:5432/orbit -c 'select count(*) from orders'",
+   " count\n-------\n  1284\n(1 row)"
+  ],
+  [
+   "$",
+   "git commit -am \"list endpoint returns totals\"",
+   "[main 9c1e4b7] list endpoint returns totals\n 2 files changed, 6 insertions(+), 3 deletions(-)"
+  ],
+  [
+   "$",
+   "cargo build --release",
+   "   Compiling orbit-cli v0.4.1\n    Finished `release` profile [optimized] target(s) in 12.84s"
+  ],
+  [
+   "$",
+   "ls -la ~/code/orbit",
+   "drwxr-xr-x  src\ndrwxr-xr-x  tests\n-rw-r--r--  pyproject.toml\n-rw-r--r--  README.md"
+  ]
+ ],
+ "live": {
+  "label": "CLAUDE :: live tool feed",
+  "look": {
+   "theme": "amber",
+   "palette": "neon",
+   "rain": "stars",
+   "font": "theme",
+   "transition": "theme"
+  }
+ },
+ "ambient": {
+  "label": "AMBIENT :: made-up sessions, nothing real",
+  "look": {
+   "theme": "amber",
+   "palette": "neon",
+   "rain": "stars",
+   "font": "theme",
+   "transition": "theme"
+  }
+ },
+ "art": {
+  "label": "",
+  "look": {
+   "theme": "amber",
+   "palette": "neon",
+   "rain": "stars",
+   "font": "theme",
+   "transition": "theme"
+  }
+ },
+ "tune": {
+  "typeSpeed": 5,
+  "linger": 7,
+  "cards": 4,
+  "rain": 5,
+  "glass": 58,
+  "grain": 5
+ },
+ "opts": {
+  "pixel": {
+   "density": "normal",
+   "glyphs": "bits",
+   "flow": "down",
+   "trails": "normal"
+  },
+  "code": {
+   "density": "normal",
+   "glyphs": "mixed",
+   "heads": "bright",
+   "speed": "normal"
+  },
+  "stars": {
+   "density": "normal",
+   "speed": "cruise",
+   "streaks": "on",
+   "direction": "in"
+  },
+  "static": {
+   "grain": "fine",
+   "band": "on",
+   "tint": "mono",
+   "flicker": "normal"
+  },
+  "snow": {
+   "amount": "normal",
+   "wind": "sway",
+   "flakes": "mixed",
+   "settle": "off"
+  },
+  "grid": {
+   "sun": "on",
+   "stripes": "on",
+   "scroll": "on",
+   "horizon": "mid"
+  },
+  "draft": {
+   "shapes": "mixed",
+   "dimensions": "on",
+   "grid": "fine",
+   "title": "on"
+  },
+  "halftone": {
+   "dots": "fine",
+   "inks": "two",
+   "drift": "slow",
+   "misprint": "on"
+  },
+  "record": {
+   "spin": "on",
+   "direction": "clockwise",
+   "speed": "33",
+   "place": "corner"
+  },
+  "jukebox": {
+   "place": "corner",
+   "bands": "shifting",
+   "bubbles": "on",
+   "grille": "on"
+  },
+  "starburst": {
+   "shapes": "mixed",
+   "count": "normal",
+   "spin": "slow",
+   "colors": "mixed"
+  },
+  "testcard": {
+   "roll": "on",
+   "snow": "light",
+   "plate": "on",
+   "border": "checker"
+  },
+  "print": {
+   "pattern": "diamonds",
+   "drift": "slow",
+   "scale": "normal",
+   "ink": "dim"
+  },
+  "stop": {
+   "text": "faint",
+   "cursor": "blink",
+   "message": "full",
+   "place": "top"
+  },
+  "notebook": {
+   "paper": "ruled",
+   "margin": "on",
+   "doodles": "pencil",
+   "holes": "on"
+  },
+  "oracle": {
+   "direction": "clockwise",
+   "strokes": "normal",
+   "red": "on",
+   "scales": "on"
+  },
+  "orb": {
+   "spin": "right",
+   "light": "high-left",
+   "glow": "normal",
+   "cage": "on"
+  },
+  "cascade": {
+   "density": "normal",
+   "layers": "three",
+   "glyphs": "mixed",
+   "heads": "white"
+  },
+  "scope": {
+   "signal": "cycle",
+   "afterglow": "normal",
+   "graticule": "on",
+   "sides": "on"
+  },
+  "radar": {
+   "sweep": "clockwise",
+   "contacts": "few",
+   "clutter": "on",
+   "rings": "on"
+  },
+  "textmode": {
+   "clock": "24h",
+   "bars": "on",
+   "shade": "light",
+   "cursor": "on"
+  },
+  "broadsheet": {
+   "ink": "normal",
+   "photos": "on",
+   "columns": "six",
+   "rules": "on"
+  },
+  "signs": {
+   "signs": "four",
+   "rain": "steady",
+   "flicker": "normal",
+   "wall": "brick"
+  },
+  "topo": {
+   "route": "on",
+   "contours": "normal",
+   "refs": "on",
+   "markers": "on"
+  },
+  "sunprint": {
+   "plants": "mixed",
+   "count": "normal",
+   "edges": "soft",
+   "develop": "normal"
+  },
+  "chalk": {
+   "content": "mixed",
+   "wipe": "eraser",
+   "colors": "mixed",
+   "ghosts": "on"
+  }
+ }
+}

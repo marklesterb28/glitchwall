@@ -274,7 +274,7 @@ in them is made up.
 
 ### Make your own
 
-Every theme, background, font and transition is defined once in [`looks.js`](../src/glitchwall/wallpaper/looks.js),
+Every theme, background, font and transition is defined once in [`looks.js`](../wallpaper/looks.js),
 which both the page and the Rust renderer read. A new theme that reuses existing parts is one entry there. A new
-background is a canvas scene in [`index.html`](../src/glitchwall/wallpaper/index.html) plus its port in [`bg.rs`](../renderer/src/bg.rs),
+background is a canvas scene in [`index.html`](../wallpaper/index.html) plus its port in [`bg.rs`](../renderer/src/bg.rs),
 checked side by side. See [CONTRIBUTING.md](../CONTRIBUTING.md).

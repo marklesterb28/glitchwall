@@ -37,7 +37,7 @@ compared side by side.
 ## Themes
 
 Read [docs/THEMES.md](docs/THEMES.md) before adding or changing a look. Every font is bundled in
-`src/glitchwall/wallpaper/fonts/` with its licence in `fonts/licenses/` (OFL preferred), and the font-count
+`wallpaper/fonts/` with its licence in `fonts/licenses/` (OFL preferred), and the font-count
 test updated; themes never lean on system fonts. Exactly four options per background. Our own sign words; real
 brands, games and film props stay out (streams must be safe).
 

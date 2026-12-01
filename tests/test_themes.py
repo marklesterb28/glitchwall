@@ -1,13 +1,22 @@
-"""looks.js is the one list of themes, backgrounds, fonts and transitions; check it holds together with the page."""
+"""looks.js is the one list of themes, backgrounds, fonts and transitions; check it holds together with the page and
+the bundled fonts. (The renderer's own reading of it is tested in Rust: looks.rs, settings.rs.) Standard library only."""
+import json
 import re
 import unittest
 from pathlib import Path
 
-from glitchwall import themes
-
-WP = Path(__file__).resolve().parents[1] / "src" / "glitchwall" / "wallpaper"
+WP = Path(__file__).resolve().parents[1] / "wallpaper"
 PAGE = (WP / "index.html").read_text(encoding="utf-8")
-L = themes.LOOKS
+
+
+def load_looks() -> dict:
+    """looks.js is a script for the page, but what it assigns to window.LOOKS is plain JSON."""
+    text = (WP / "looks.js").read_text(encoding="utf-8")
+    start = text.rindex("window.LOOKS =") + len("window.LOOKS =")
+    return json.loads(text[start:text.rindex(";")])
+
+
+L = load_looks()
 SYSTEM_FONTS = {"lucida", "segoe", "mono"}          # menu options that say they are system fonts
 
 
@@ -53,26 +62,12 @@ class TestLooks(unittest.TestCase):
         for k in L["color_keys"]:
             self.assertTrue(k in fields or k in ("off",), k)
 
-    def test_menus_follow_the_file(self):
-        self.assertEqual(list(themes.THEMES), list(L["themes"]))
-        self.assertEqual(list(themes.RAINS), ["theme", *L["backgrounds"]])
-        self.assertEqual(list(themes.FONTS), ["theme", *L["fonts"]])
-        self.assertEqual(list(themes.TRANSITIONS), ["theme", *L["transitions"]])
-        self.assertEqual(list(themes.PALETTES)[1:], list(themes.THEMES))
-
     def test_bundled_fonts_exist_with_licenses(self):
         for url in re.findall(r"url\('([^']+\.(?:ttf|otf))'\)", PAGE):
             self.assertTrue((WP / url).is_file(), url)
         ttfs = list((WP / "fonts").glob("*.ttf"))
         self.assertEqual(len(ttfs), 15)
         self.assertEqual(len(list((WP / "fonts" / "licenses").glob("OFL-*.txt"))), len(ttfs))
-
-
-class TestLook(unittest.TestCase):
-    def test_defaults_and_cleanup(self):
-        self.assertEqual(themes.look({}), {"theme": "phosphor", "palette": "theme", "rain": "theme", "font": "theme", "transition": "theme"})
-        self.assertEqual(themes.look({"theme": "AMBER", "palette": "neon", "rain": "stars", "font": "<b>", "transition": "stamp"}),
-                         {"theme": "amber", "palette": "neon", "rain": "stars", "font": "theme", "transition": "stamp"})
 
 
 if __name__ == "__main__":

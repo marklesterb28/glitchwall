@@ -27,7 +27,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-Fonts: see src/glitchwall/wallpaper/OFL.txt and src/glitchwall/wallpaper/fonts/licenses/ (SIL Open Font License 1.1).
+Fonts: see wallpaper/OFL.txt and wallpaper/fonts/licenses/ (SIL Open Font License 1.1).
 
 `glitchwall.exe`, the native renderer shipped in the release package, is compiled from glitchwall's own
 Rust code and these libraries (used under their MIT terms; the MIT license text is above, with each project's

@@ -1,18 +1,18 @@
 //! glitchwall: glitchwall's wallpaper drawn natively (Direct2D), one window per screen behind the desktop icons,
-//! fed by glitchwall's own feed. glitchwall starts it (renderer = native); it can also run by hand:
+//! fed by glitchwall's own feed. `glitchwall run` starts it; it can also run by hand:
 //!   GLITCHWALL_KEY=<feed key> glitchwall --port 47833 [--which all|primary] [--wallpaper DIR] [--parent PID] [--scale X] [--peek [--peek-size WxH]]
 //! --wallpaper is the folder with looks.js, index.html and the fonts (default: the one next to this exe).
-//! `glitchwall feed [--port N] [--wallpaper DIR]` runs the feed instead (server.rs and settings.rs; pieces 2a-2b,
-//! not used by glitchwall yet); `glitchwall demo` runs demo.py's made-up feed (piece 2c).
+//! `glitchwall feed [--port N] [--wallpaper DIR]` runs the feed alone (server.rs and settings.rs; pieces 2a-2b);
+//! `glitchwall demo` runs the made-up feed (piece 2c).
 //! `glitchwall host [--wallpaper DIR] [--parent PID] [--which ..]` runs both in one process (piece 3b): the
-//! feed on threads, the windows rebuilt in place when the screens change instead of the process ending; with
-//! --glitchwall JSON (glitchwall's own command, as a list) it has the hot corner and the tray icon too (3c, 3d).
-//! `glitchwall run [host's options]` keeps `host` running with no Python, and hands over to the Python feed
-//! after 3 starts in a minute (supervise.rs, piece 4a).
+//! feed on threads, the windows rebuilt in place when the screens change instead of the process ending, plus the
+//! hot corner and the tray icon (3c, 3d; not with --peek).
+//! `glitchwall run [host's options]` keeps `host` running, and gives up after 3 starts in a minute (supervise.rs,
+//! piece 4a).
 //! `glitchwall install|uninstall` (install.rs, piece 4c) adds or removes autostart (pointing at `run`), the
 //! Start menu shortcut and the desktop right-click entry. `glitchwall doctor [--yes]` checks what glitchwall
 //! needs (doctor.rs, piece 4d); `demo` takes --open to show the page in the browser.
-//! `start|stop|status|pause|resume` (cli.rs, piece 6a) are the lifecycle commands cli.py has.
+//! `start|stop|status|pause|resume` (cli.rs, piece 6a) are the lifecycle commands (piece 6a).
 #![windows_subsystem = "windows"]
 
 mod ambient;
@@ -49,7 +49,7 @@ struct Screen { n: u32, rect: desk::Rect, scale: f32, hwnd: windows::Win32::Foun
 
 fn arg(args: &[String], name: &str) -> Option<String> { args.iter().position(|a| a == name).and_then(|i| args.get(i + 1).cloned()) }
 
-/// glitchwall's state folder (as settings.py has it): where the renderer notes why it stopped
+/// glitchwall's state folder: where the renderer notes why it stopped
 fn log(msg: &str) {
     let dir = std::env::var("GLITCHWALL_HOME").map(PathBuf::from)
         .unwrap_or_else(|_| PathBuf::from(std::env::var("USERPROFILE").unwrap_or_default()).join(".glitchwall"));

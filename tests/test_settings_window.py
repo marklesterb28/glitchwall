@@ -1,7 +1,6 @@
 """Piece 5e: `glitchwall settings` opens the settings window with the right title and size and loads the page
 from the feed with the key. Runs on a throwaway GLITCHWALL_HOME and port (a feed with no wallpaper windows), and
-closes the window itself. Needs GW_FEED_EXE and WebView2Loader.dll beside it. Also: cli.settings_exe picks the Rust
-window only when the exe is new enough and the loader is there.
+closes the window itself. Needs GW_FEED_EXE and WebView2Loader.dll beside it.
 
 The window is looked at in its own process only: found by its owner's pid, drawn into a bitmap with PrintWindow
 (never a screen capture), closed with WM_CLOSE. A test run from a background shell can't take the focus; none is needed."""
@@ -19,7 +18,7 @@ from pathlib import Path
 from unittest import mock
 
 EXE = os.environ.get("GW_FEED_EXE")
-WALLPAPER = Path(__file__).resolve().parent.parent / "src" / "glitchwall" / "wallpaper"
+WALLPAPER = Path(__file__).resolve().parent.parent / "wallpaper"
 WIN = sys.platform == "win32"
 TITLE = "glitchwall settings"
 
@@ -81,7 +80,7 @@ def painted(hwnd: int, w: int, h: int) -> int:
 
 
 def expected_size(hwnd: int) -> tuple[int, int]:
-    """settingswin.Settings.open's rule for the screen the window is on: 560x1050 logical px, shrunk in proportion
+    """the window's rule for the screen the window is on: 560x1050 logical px, shrunk in proportion
     when the screen's work area is shorter than that plus 40, times the screen's scale."""
     u32 = ctypes.windll.user32
     class MI(ctypes.Structure):
@@ -158,31 +157,6 @@ class TestSettingsWindow(unittest.TestCase):
                     p.kill()
                 if p is not None:
                     p.wait()
-
-
-class TestSettingsExe(unittest.TestCase):
-    def make(self, protocol: bytes, loader: bool) -> Path:
-        d = Path(tempfile.mkdtemp(prefix="gw-exe-"))
-        exe = d / "glitchwall.exe"
-        exe.write_bytes(b"MZ.." + b"glitchwall-feed-protocol:" + protocol + b"\x00")
-        if loader:
-            (d / "WebView2Loader.dll").write_bytes(b"MZ")
-        return exe
-
-    def pick(self, exe: Path, env: dict | None = None):
-        from glitchwall import cli, platforms, winhost
-        with mock.patch.object(platforms, "WIN", True), mock.patch.object(winhost, "render_exe", return_value=exe), \
-                mock.patch.dict(os.environ, env or {}):
-            os.environ.pop("GLITCHWALL_PYTHON_SETTINGS", None) if not env else None
-            return cli.settings_exe()
-
-    def test_needs_a_new_exe_and_the_loader(self):
-        self.assertIsNotNone(self.pick(self.make(b"6", True)))
-        self.assertIsNone(self.pick(self.make(b"5", True)))      # an exe from before the window
-        self.assertIsNone(self.pick(self.make(b"6", False)))     # WebView2Loader.dll missing: the Python window
-
-    def test_the_python_window_can_be_asked_for(self):
-        self.assertIsNone(self.pick(self.make(b"6", True), {"GLITCHWALL_PYTHON_SETTINGS": "1"}))
 
 
 if __name__ == "__main__":

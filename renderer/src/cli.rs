@@ -157,7 +157,7 @@ const TUNE_FLAGS: [(&str, &str); 6] = [("type_speed", "--type-speed"), ("linger"
                                         ("intensity", "--intensity"), ("glass", "--glass"), ("grain", "--grain")];
 
 /// `config [--commands-only on|off] [--mask-user ..] [--mask-email ..] [--claude|--gemini|--codex ..] [--label T]
-/// [--port N] [--renderer R] [--mode M] [--theme ..] [--palette ..] [--rain ..] [--font ..] [--transition ..]
+/// [--port N] [--mode M] [--theme ..] [--palette ..] [--rain ..] [--font ..] [--transition ..]
 /// [--type-speed N] ..]`: changes what is given, then lists every setting.
 pub fn config(schema: &Schema, args: &[String]) -> i32 {
     let mut s = load(schema);
@@ -170,7 +170,7 @@ pub fn config(schema: &Schema, args: &[String]) -> i32 {
             changes.push((k.into(), Json::Bool(b)));
         }
     }
-    for k in ["label", "renderer", "mode"] {
+    for k in ["label", "mode"] {
         if let Some(v) = arg(args, &format!("--{k}")) { changes.push((k.into(), Json::Str(v.into()))); }
     }
     for (k, _) in &schema.kinds {
@@ -185,7 +185,7 @@ pub fn config(schema: &Schema, args: &[String]) -> i32 {
         }
     }
     if !changes.is_empty() {
-        let restart = changes.iter().any(|(k, _)| matches!(k.as_str(), "port" | "renderer" | "mask_user" | "mask_email"));
+        let restart = changes.iter().any(|(k, _)| matches!(k.as_str(), "port" | "mask_user" | "mask_email"));
         let refresh = changes.iter().any(|(k, _)| matches!(k.as_str(), "port" | "label" | "mode"));
         let (new, refused) = schema.apply_changes(&s, &Json::Obj(changes));
         if !refused.is_empty() { eprintln!("glitchwall config: not a valid value for {}", refused.join(", ")); return 2; }

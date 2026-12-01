@@ -316,7 +316,7 @@ Pieces, in order; each one is built, tested against the Python version and commi
      the exe, its Cargo package, window class, User-Agent and every message say `glitchwall` (Python fallbacks and tests
      too); `build_release.py` builds `dist\glitchwall-<version>-windows-x64.zip` (exe, DLL and `wallpaper\` at the top,
      fixed file dates, no `config.js`) and prints its size and SHA-256; `install` from an unzipped folder copies exe, DLL
-     and `wallpaper\` into `<home>in`, retrying while a stopped feed lets go of its exe, rebuilds `wallpaper\`, and
+     and `wallpaper\` into `<home>\bin`, retrying while a stopped feed lets go of its exe, rebuilds `wallpaper\`, and
      deletes the 0.5.x `glitchwall-render.exe`; `pypi.yml` is deleted. Deliberate differences: (1) `install` now prints
      an extra line "copied WebView2Loader.dll ..." when the DLL sits beside the exe (the Python install has no such
      step); (2) the Python wheel is no longer built (`build_release.py` makes only the zip), and Python's own
@@ -328,6 +328,36 @@ Pieces, in order; each one is built, tested against the Python version and commi
      fallbacks in supervise/corner/settingswin, `renderer = web` and the GLITCHWALL_PYTHON_* switches; move
      `wallpaper\` out of src/glitchwall; turn the parity tests into fixtures the Rust tests read; trim pyproject to
      dev tools only. Large; the one that needs the most care.
+     Done 2026-11-30 (git tag `python-last` = 307cbc6, local, not pushed): `src/` is gone (feed, tray, corner, settings
+     window, WebView2 host, CLI, install, prereqs, demo, and their tests); `wallpaper\` now lives at the repo root;
+     `pyproject.toml` is dev tools only (name `glitchwall-dev`, no build backend, no pywebview); the Rust program has
+     no Python fallback left. Tests: Rust 66 passed, Python 65 passed (from `.venv`, `GW_FEED_EXE` set). The parity tests
+     became `tests/test_cli.py`, `test_doctor.py`, `test_install.py`, `test_feed.py`, `test_demo.py`, `test_host.py`;
+     what the Python said is saved in `tests/fixtures/cli.json`, `feed.json` and `demo.json` (recorded from the Python
+     program just before it went, minus the `renderer` setting; the fake keys in demo.json carry the U+E000 marker).
+     The Python-only unit tests (logs, redact, server, modes, settings, prereqs, winhost, winexe) went with their
+     modules: their Rust twins already existed (`matches_python` and friends, fed by the older fixtures, which stay).
+     `tests/test_themes.py` stays, on its own: it checks looks.js against the page and the bundled fonts.
+     Deliberate differences: (1) the `renderer` setting is gone: `config` no longer lists it or takes `--renderer`, and
+     an old settings.json that has it is cleaned on its next save; (2) `--glitchwall JSON` (the Python command the
+     corner, tray and install used), `feed --protocol`, `FEED_PROTOCOL` and `feed --asleep` are gone: `host` always has
+     the hot corner and the tray icon (the tray only if its setting is on), except with `--peek`, and they open this
+     exe's own `settings` and `stop`; the feed's `sleep` field is always false (the native windows know for
+     themselves); (3) `run` that cannot keep `host` going (3 starts in a minute) no longer hands over to Python: it
+     forgets feed.pid and ends with "host kept ending ..." in render.log; (4) `install` always copies the package
+     into `<home>\bin`, points autostart, the Start menu shortcut and the right-click entry at that copy, and
+     `uninstall` no longer mentions `uv tool uninstall`; (5) the wallpaper folder is found only next to the exe (a
+     checkout's build still needs `--wallpaper wallpaper`); (6) `stop`, `status` and `start` still treat a process
+     named `python*` in feed.pid as glitchwall's, so the new exe can stop an old `uv tool` install's feed: drop it
+     with the old-install notice in 6d; (7) `tools/build_site.py` no longer builds its made-up session from Python: it
+     reads `tools/site_steps.json` (the same 193 steps, already masked, made from the Python at the tag), and the
+     Pages workflow's paths follow; `showcase.py` (the README GIF recorder) and the four `*_fixtures.py` recorders went
+     (they drove the Python code; they live on at the tag); `record_demo.py`, `screenshots.py`, `theme_gallery.py`
+     run the exe's `demo`; `fixture_text.py` carries its own list of secret shapes. Found on the way: `reset` ends by
+     starting glitchwall again (as Python did), so its test now holds the port itself: before, it only passed because
+     the real wallpaper's port was taken. Left for 6d/6e: README/PRIVACY/AGENTS wording about `uv`, the Python feed and
+     `.NET`; doctor's .NET line; the stale `uv.lock` (git-ignored) and `.venv`'s old packages. gitleaks isn't installed
+     here: the new JSON files were checked against the redactor's secret shapes instead (no unmarked match).
    - **6d. Doctor and install notices.** Drop the .NET and pywebview checks (keep Windows build, WebView2, Claude
      logs); `install` detects an old `uv tool` glitchwall and says how to remove it (never removes it). Small.
    - **6e. Docs and measurements.** README install steps, commands, FAQ, download and installed sizes, third-party

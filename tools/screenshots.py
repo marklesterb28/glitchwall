@@ -21,7 +21,7 @@ import websockets
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from record_demo import browser, stop  # noqa: E402
+from record_demo import browser, demo_cmd, stop  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "shots"
@@ -86,9 +86,8 @@ async def shoot(ws_url: str) -> None:
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    env = dict(os.environ, PYTHONPATH=str(ROOT / "src"), GLITCHWALL_HOME=tempfile.mkdtemp(prefix="gw-home-"))
-    demo = subprocess.Popen([sys.executable, "-m", "glitchwall", "demo", "--port", str(DEMO_PORT), "--pace", "0.3",
-                             "--mode", "ambient"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    env = dict(os.environ, GLITCHWALL_HOME=tempfile.mkdtemp(prefix="gw-home-"))
+    demo = subprocess.Popen(demo_cmd("--port", str(DEMO_PORT), "--pace", "0.3", "--mode", "ambient"), env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     prof = tempfile.mkdtemp(prefix="glitchwall-shots-")
     br = subprocess.Popen([browser(), "--headless=new", f"--remote-debugging-port={CDP_PORT}", f"--user-data-dir={prof}",
                            "--no-first-run", "--hide-scrollbars", f"--window-size={W},{H}", "about:blank"],

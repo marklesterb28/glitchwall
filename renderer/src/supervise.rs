@@ -1,7 +1,7 @@
-//! `glitchwall run [host's options]` (piece 4a): what `glitchwall start` and autostart leave running, with no
-//! Python. It notes its pid where glitchwall's stop and status look (feed.pid), runs `host` as its child (ended with
-//! it, by --parent), starts it again when it closes, and after 3 starts in a minute hands over to the Python feed
-//! (glitchwall's own command + "run", GLITCHWALL_PYTHON_FEED=1) and steps aside, so the wallpaper never just stops.
+//! `glitchwall run [host's options]` (piece 4a): what `glitchwall start` and autostart leave running. It notes its
+//! pid where glitchwall's stop and status look (feed.pid), runs `host` as its child (ended with it, by --parent),
+//! starts it again when it closes, and after 3 starts in a minute gives up (a wallpaper that closes at once, three
+//! times, would only spin): it forgets its pid and ends, and `glitchwall start` tries again.
 use std::os::windows::process::CommandExt;
 use std::path::PathBuf;
 use std::process::Command;
@@ -15,8 +15,6 @@ pub fn gave_up(starts: &[Instant], now: Instant) -> bool {
 }
 
 fn pid_file() -> PathBuf { crate::server::state_dir().join("feed.pid") }
-
-fn arg(args: &[String], name: &str) -> Option<String> { args.iter().position(|a| a == name).and_then(|i| args.get(i + 1).cloned()) }
 
 pub fn run(args: &[String]) -> Result<(), String> {
     let me = std::process::id();
@@ -39,14 +37,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
             Err(_) => std::thread::sleep(Duration::from_secs(1)),
         }
     }
-    // the Python feed and windows instead (server.py's run_feed): it writes its own pid
     if std::fs::read_to_string(pid_file()).is_ok_and(|p| p.trim() == me.to_string()) { let _ = std::fs::remove_file(pid_file()); }
-    let base: Vec<String> = arg(rest, "--glitchwall").and_then(|c| crate::json::Json::parse(&c).ok())
-        .map(|j| j.items().iter().filter_map(|v| v.str().map(String::from)).collect()).unwrap_or_default();
-    if let Some((cmd, more)) = base.split_first() {
-        let _ = Command::new(cmd).args(more).arg("run").env("GLITCHWALL_PYTHON_FEED", "1").creation_flags(DETACHED).spawn();
-    }
-    Ok(())
+    Err("host kept ending (3 starts within a minute): run `glitchwall host` in a terminal to see why".into())
 }
 
 #[cfg(test)]

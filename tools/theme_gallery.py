@@ -23,11 +23,12 @@ import websockets
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from record_demo import browser, stop  # noqa: E402
+from record_demo import browser, demo_cmd, stop  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
-from glitchwall.themes import THEMES  # noqa: E402
+
+_looks = (ROOT / "wallpaper" / "looks.js").read_text(encoding="utf-8")   # what it assigns to window.LOOKS is plain JSON
+THEMES = json.loads(_looks[_looks.rindex("window.LOOKS =") + len("window.LOOKS ="):_looks.rindex(";")])["themes"]
 
 DEMO_PORT, CDP_PORT = 47841, 9334
 W, H = 1280, 720
@@ -73,7 +74,7 @@ def gallery(shots: dict[str, Path]) -> Path:
     rows = -(-len(shots) // cols)
     img = Image.new("RGB", (cols * tw + (cols + 1) * pad, rows * (th + cap) + (rows + 1) * pad), "#0b0b0b")
     d = ImageDraw.Draw(img)
-    font_path = ROOT / "src" / "glitchwall" / "wallpaper" / "DepartureMono-Regular.otf"
+    font_path = ROOT / "wallpaper" / "DepartureMono-Regular.otf"
     font = ImageFont.truetype(str(font_path), 16)
     for i, (name, p) in enumerate(shots.items()):
         x, y = pad + (i % cols) * (tw + pad), pad + (i // cols) * (th + cap + pad)
@@ -87,8 +88,8 @@ def gallery(shots: dict[str, Path]) -> Path:
 def main() -> None:
     outdir = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(tempfile.mkdtemp(prefix="glitchwall-themes-"))
     outdir.mkdir(parents=True, exist_ok=True)
-    env = dict(os.environ, PYTHONPATH=str(ROOT / "src"), GLITCHWALL_HOME=tempfile.mkdtemp(prefix="gw-home-"))
-    demo = subprocess.Popen([sys.executable, "-m", "glitchwall", "demo", "--port", str(DEMO_PORT), "--pace", "0.35"],
+    env = dict(os.environ, GLITCHWALL_HOME=tempfile.mkdtemp(prefix="gw-home-"))
+    demo = subprocess.Popen(demo_cmd("--port", str(DEMO_PORT), "--pace", "0.35"),
                             env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     prof = tempfile.mkdtemp(prefix="glitchwall-gal-")
     br = subprocess.Popen([browser(), "--headless=new", f"--remote-debugging-port={CDP_PORT}", f"--user-data-dir={prof}",

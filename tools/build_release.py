@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 EXE = ROOT / "renderer" / "target" / "release" / "glitchwall.exe"
-WALLPAPER = ROOT / "src" / "glitchwall" / "wallpaper"   # moves with 6c
+WALLPAPER = ROOT / "wallpaper"
 OUT = ROOT / "dist"
 
 

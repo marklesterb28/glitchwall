@@ -62,7 +62,7 @@ mod tests {
     use super::*;
     #[test]
     fn every_theme_font_is_bundled() {
-        let wp = Path::new(env!("CARGO_MANIFEST_DIR")).join("../src/glitchwall/wallpaper");
+        let wp = Path::new(env!("CARGO_MANIFEST_DIR")).join("../wallpaper");
         let f = Fonts::load(&wp).unwrap();
         for fam in ["IBM Plex Mono", "VT323", "Departure Mono", "Chakra Petch", "Doto", "Saira Stencil One", "Instrument Serif",
                     "Gelasio", "Courier Prime", "DM Mono", "Fira Code", "Overpass Mono", "Cascadia Mono", "Inconsolata", "Caveat"] {

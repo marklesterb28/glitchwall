@@ -1,28 +1,25 @@
 """Build the GitHub Pages site into _site/ (or the folder given).
 
-    uv run python tools/build_site.py [OUT]
+    python tools/build_site.py [OUT]
 
 site/ holds the landing page. Next to it this puts:
-- demo/: the real wallpaper page from src/glitchwall/wallpaper, unchanged, with a config.js that plays made-up
-  tool calls (demo.SCRIPT and the ambient episodes) in the visitor's browser. The page asks its feed for events
+- demo/: the real wallpaper page from wallpaper, unchanged, with a config.js that plays made-up
+  tool calls (tools/site_steps.json) in the visitor's browser. The page asks its feed for events
   with fetch(); config.js answers those calls itself, so the site never contacts anything, not even
-  127.0.0.1. Every line goes through glitchwall's own redactor here, at build time, exactly as the feed would.
+  127.0.0.1. Every line in site_steps.json went through glitchwall's own redactor when the file was made (from the last Python
+  version, git tag python-last: the demo script and ambient episodes, seeded, masked as the feed would), so the file
+  holds no unmasked secret and building needs no glitchwall code.
 - img/: the theme screenshots and the settings GIF from docs/.
 """
 from __future__ import annotations
 
 import json
-import random
 import shutil
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "src"))
-
-from glitchwall import ambient, demo  # noqa: E402
-from glitchwall.redact import Redactor  # noqa: E402
-from glitchwall.server import EventStore  # noqa: E402
+STEPS_FILE = Path(__file__).resolve().parent / "site_steps.json"
 
 CSP = ("default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
        "img-src 'self' data:; font-src 'self'; frame-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'")
@@ -63,28 +60,15 @@ window.FEED = { port: 0, key: 'web-demo', label: 'demo: a made-up session' };
 
 
 def steps() -> list[list]:
-    store = EventStore(Redactor(home="", user="", mask_user=False))
-
-    def masked(text: str) -> str:
-        store.add({"text": text, "proj": ""})
-        return store.events[-1]["text"]
-
-    rng = random.Random(7)   # the same site on every build
-    random.seed(7)
-    out = [[k, masked(t), masked(o) if o else "", e, rng.choice(demo.PROJECTS), k == "agent"]
-           for k, t, o, e in demo.SCRIPT]
-    for _ in range(3):
-        for ep in ambient.EPISODES:
-            p = rng.choice(ambient.PROJECTS)
-            out += [[k, masked(t), masked(o) if o else "", e, p, k == "agent"] for k, t, o, e in ep(p)]
-    return out
+    """The made-up session, saved with every line already masked (see STEPS_FILE's note in the module text above)."""
+    return json.loads(STEPS_FILE.read_text(encoding="utf-8"))
 
 
 def build(dest: Path) -> None:
     if dest.exists():
         shutil.rmtree(dest)
     shutil.copytree(ROOT / "site", dest)
-    shutil.copytree(ROOT / "src" / "glitchwall" / "wallpaper", dest / "demo",
+    shutil.copytree(ROOT / "wallpaper", dest / "demo",
                     ignore=shutil.ignore_patterns("config.js", "settings.html", "__pycache__"))
     data = json.dumps(steps(), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     (dest / "demo" / "config.js").write_text(SHIM % data, encoding="utf-8")

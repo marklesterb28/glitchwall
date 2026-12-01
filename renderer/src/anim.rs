@@ -268,7 +268,7 @@ pub fn parse(css: &str, spec: &str) -> Option<Anim> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    fn page() -> String { std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../src/glitchwall/wallpaper/index.html")).unwrap() }
+    fn page() -> String { std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../wallpaper/index.html")).unwrap() }
 
     #[test]
     fn crt_opens_from_a_line() {
@@ -285,7 +285,7 @@ mod tests {
     #[test]
     fn every_transition_parses() {
         let css = page();
-        let looks = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../src/glitchwall/wallpaper/looks.js")).unwrap();
+        let looks = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../wallpaper/looks.js")).unwrap();
         let start = looks.rfind("window.LOOKS =").unwrap() + 14;
         let j = crate::json::Json::parse(&looks[start..looks.rfind(';').unwrap()]).unwrap();
         for (name, t) in j.get("transitions").entries() {

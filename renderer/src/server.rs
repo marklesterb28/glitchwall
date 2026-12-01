@@ -127,8 +127,6 @@ pub struct Feed {
     pub config_js: String,
     /// the demo's own look, mode and label, whatever the settings say
     pub fixed: Option<Fixed>,
-    /// which screens nobody can see (--asleep)
-    pub asleep: Option<Mutex<Asleep>>,
 }
 
 /// What `glitchwall demo` shows: set when it starts (demo.py's run_demo passes look, mode and label to the handler).
@@ -223,7 +221,7 @@ impl Feed {
         let extra = vec![format!("http://127.0.0.1:{port}"), format!("http://localhost:{port}")];
         let schema = live.schema.clone();
         Feed { store: Mutex::new(store), live: Mutex::new(live), key, port, extra, refusals, schema, settings_file, static_dir,
-               saving: Mutex::new(()), editable: true, config_js: CONFIG_JS.into(), fixed: None, asleep: None }
+               saving: Mutex::new(()), editable: true, config_js: CONFIG_JS.into(), fixed: None }
     }
 
     fn host_ok(&self, req: &Req) -> bool {
@@ -313,8 +311,8 @@ impl Feed {
             ("opts".into(), sc.opts(&st)),
             ("corner".into(), Json::Str(cfg::corner(&st))),   // where the hot-corner icon sits
             ("masked".into(), Json::Str(cfg::masked(&st))),   // how masked secrets show
-            // the built-in host's "nobody can see this screen" (it writes the file; the demo has none)
-            ("sleep".into(), Json::Bool(self.asleep.as_ref().is_some_and(|a| a.lock().unwrap().has(&req.q("screen").unwrap_or_default())))),
+            // "nobody can see this screen": the native windows tell that themselves (desk::asleep), so the feed never says it
+            ("sleep".into(), Json::Bool(false)),
         ]);
         self.json(s, origin, &body);
     }
@@ -484,35 +482,10 @@ fn load_key(dir: &Path) -> Option<String> {
     std::fs::read_to_string(dir.join("key")).ok().map(|k| k.trim().to_string()).filter(|k| k.len() >= 32)
 }
 
-/// What glitchwall (Python) looks for in this exe before it hands it the feed: an older exe has no `feed` and would
-/// open wallpaper windows instead, so the file is searched for this text, never run to find out. Raise the number
-/// when the feed's command line changes in a way glitchwall must know about.
-pub const FEED_PROTOCOL: &str = "glitchwall-feed-protocol:6";   // 2: `host` (3b); 4: its hot corner and tray (3c, 3d); 5: `run` (4a); 6: `settings` window (5e)
-
-/// The screens nobody can see right now (covered by a window, the session locked), as glitchwall's desktop host
-/// writes them: a JSON list of screen numbers, read again when the file changes. The page and the native renderer
-/// ask with ?screen=N and stop animating while theirs is in it.
-pub struct Asleep { file: PathBuf, mtime: Option<SystemTime>, screens: Vec<i64> }
-
-impl Asleep {
-    pub fn new(file: PathBuf) -> Asleep { Asleep { file, mtime: None, screens: Vec::new() } }
-
-    pub fn has(&mut self, screen: &str) -> bool {
-        let m = std::fs::metadata(&self.file).and_then(|m| m.modified()).ok();
-        if m != self.mtime {
-            self.mtime = m;
-            self.screens = std::fs::read_to_string(&self.file).ok().and_then(|t| Json::parse(&t).ok())
-                .map(|j| j.items().iter().filter_map(|v| v.num()).map(|n| n as i64).collect()).unwrap_or_default();
-        }
-        !screen.is_empty() && screen.bytes().all(|b| b.is_ascii_digit()) && screen.parse::<i64>().is_ok_and(|n| self.screens.contains(&n))
-    }
-}
-
-/// `glitchwall feed [--port N] [--wallpaper DIR] [--parent PID] [--asleep FILE] [--seed FILE]`: runs until
-/// killed, or until the program with PID ends (glitchwall's desktop host, which starts it). Errors (no key yet, port
+/// `glitchwall feed [--port N] [--wallpaper DIR] [--parent PID] [--seed FILE]`: runs until
+/// killed, or until the program with PID ends (the `run` that started it). Errors (no key yet, port
 /// taken) go back to main's log.
 pub fn run(args: &[String]) -> Result<(), String> {
-    if args.iter().any(|a| a == "--protocol") { println!("{FEED_PROTOCOL}"); return Ok(()); }
     let (listener, feed) = open(args)?;
     serve(&listener, feed);
     Ok(())
@@ -523,20 +496,19 @@ pub fn run(args: &[String]) -> Result<(), String> {
 pub fn start_in_background(args: &[String]) -> Result<(u16, String), String> {
     let (listener, feed) = open(args)?;
     let (port, key) = (feed.port, feed.key.clone());
-    // --glitchwall '["exe", "arg", ..]', glitchwall's own command: the hot corner (piece 3c) and the tray icon (3d)
-    // live here, and use it to open the settings (+ "settings") and to quit (+ "stop")
-    if let Some(cmd) = arg(args, "--glitchwall").and_then(|c| Json::parse(&c).ok()) {
-        let base: Vec<String> = cmd.items().iter().filter_map(|v| v.str().map(String::from)).collect();
-        let settings: Vec<String> = base.iter().cloned().chain(["settings".to_string()]).collect();
+    // the hot corner (piece 3c) and the tray icon (3d) live here, in the same process as the feed. A `--peek` host
+    // (a look at the page in a small window: tests, screenshots) has neither.
+    if !args.iter().any(|a| a == "--peek") {
         let fd = feed.clone();
         let wp = wallpaper_dir(args);
+        let wp2 = wp.clone();
         std::thread::spawn(move || crate::corner::watch(
             || fd.live.lock().map(|mut l| cfg::corner(l.get())).unwrap_or_else(|_| "off".into()),
-            || crate::corner::open_settings(&settings, &wp)));
+            || crate::corner::open_settings(&wp2)));
         let tray_on = feed.live.lock().map(|mut l| cfg::truthy(l.get().get("tray"))).unwrap_or(true);
         if tray_on {   // glitchwall in the notification area, for as long as the feed runs
-            let (fd, icon) = (feed.clone(), wallpaper_dir(args).join("glitchwall.ico"));
-            std::thread::spawn(move || crate::tray::run(&icon, "glitchwall", move || tray_menu(&fd, &base)));
+            let (fd, icon) = (feed.clone(), wp.join("glitchwall.ico"));
+            std::thread::spawn(move || crate::tray::run(&icon, "glitchwall", move || tray_menu(&fd)));
         }
     }
     std::thread::spawn(move || serve(&listener, feed));
@@ -553,8 +525,7 @@ fn open(args: &[String]) -> Result<(TcpListener, Arc<Feed>), String> {
     let port = arg(args, "--port").and_then(|p| p.parse().ok())
         .or_else(|| live.get().get("port").num().map(|p| p as u16)).unwrap_or(cfg::DEFAULT_PORT);
     let key = load_key(&dir).ok_or("no feed key yet: run glitchwall once to make one")?;
-    let mut feed = Feed::new(key, port, live, Store::new(Redactor::for_machine()), Some(dir.join("last-refused.txt")), file, Some(wp));
-    feed.asleep = arg(args, "--asleep").map(|f| Mutex::new(Asleep::new(PathBuf::from(f))));
+    let feed = Feed::new(key, port, live, Store::new(Redactor::for_machine()), Some(dir.join("last-refused.txt")), file, Some(wp));
     let feed = Arc::new(feed);
     let listener = TcpListener::bind(("127.0.0.1", port)).map_err(|e| format!("port {port}: {e}"))?;
     if let Some(pid) = arg(args, "--parent").and_then(|p| p.parse::<u32>().ok()) {
@@ -594,8 +565,8 @@ fn menu_name(v: &str) -> String {
 }
 
 /// The tray's menu, made afresh each time it opens (start_tray's menu): the everyday settings, each current one
-/// ticked, plus pause (stream-safe) and quit. `glitchwall` is glitchwall's own command (settings, stop).
-fn tray_menu(feed: &Arc<Feed>, glitchwall: &[String]) -> Vec<crate::tray::Item> {
+/// ticked, plus pause (stream-safe) and quit. Settings and quit run this exe's own `settings` and `stop`.
+fn tray_menu(feed: &Arc<Feed>) -> Vec<crate::tray::Item> {
     use crate::tray::Item::{self, Act, Sep, Sub};
     let s = feed.live.lock().map(|mut l| l.get().clone()).unwrap_or(Json::Null);
     let change = |k: &str, v: Json| -> crate::tray::Action {
@@ -618,11 +589,10 @@ fn tray_menu(feed: &Arc<Feed>, glitchwall: &[String]) -> Vec<crate::tray::Item> 
     let masked = [("dots", "Dots  ••••"), ("words", "Words  [REDACTED]"), ("blocks", "Blocks  ████"),
                   ("stars", "Stars  ****"), ("noise", "Gibberish  x7#q")];
     let paused = cfg::truthy(s.get("paused"));
-    let settings: Vec<String> = glitchwall.iter().cloned().chain(["settings".to_string()]).collect();
-    let stop: Vec<String> = glitchwall.iter().cloned().chain(["stop".to_string()]).collect();
+    let exe = std::env::current_exe().unwrap_or_default();
     let wp = feed.static_dir.clone().unwrap_or_default();
     vec![
-        Act("Open settings".into(), false, Box::new(move || crate::corner::open_settings(&settings, &wp))),
+        Act("Open settings".into(), false, Box::new(move || crate::corner::open_settings(&wp))),
         Act(if paused { "Resume" } else { "Pause (stream-safe)" }.into(), false, change("paused", Json::Bool(!paused))),
         Sep,
         Sub("Mode".into(), pick("mode", named(&cfg::MODES))),
@@ -635,7 +605,7 @@ fn tray_menu(feed: &Arc<Feed>, glitchwall: &[String]) -> Vec<crate::tray::Item> 
         Sep,
         Act("Quit glitchwall".into(), false, Box::new(move || {
             crate::tray::hide();   // first, or the icon lingers until the mouse passes over it
-            if let Some((exe, rest)) = stop.split_first() { let _ = std::process::Command::new(exe).args(rest).spawn(); }
+            let _ = std::process::Command::new(&exe).arg("stop").spawn();
         })),
     ]
 }
@@ -701,10 +671,9 @@ pub fn run_demo(args: &[String]) -> Result<(), String> {
 /// --wallpaper, or the wallpaper folder next to this exe: the page, looks.js and the fonts.
 pub fn wallpaper_dir(args: &[String]) -> PathBuf {
     arg(args, "--wallpaper").map(PathBuf::from).unwrap_or_else(|| {
-        // next to the exe (standalone), else beside its bin folder (glitchwall\bin\ inside the Python package)
+        // next to the exe (the zip's layout, and the installed copy in <home>\bin)
         let dir = std::env::current_exe().ok().and_then(|e| e.parent().map(Path::to_path_buf)).unwrap_or_default();
-        [dir.join("wallpaper"), dir.parent().map(|p| p.join("wallpaper")).unwrap_or_default()].into_iter()
-            .find(|w| w.join("looks.js").is_file()).unwrap_or_else(|| dir.join("wallpaper"))
+        dir.join("wallpaper")
     })
 }
 
@@ -810,28 +779,12 @@ mod tests {
     }
 
     #[test]
-    fn asleep_screens_from_the_hosts_file() {
-        let f = std::env::temp_dir().join(format!("gw-asleep-{}.json", std::process::id()));
-        let mut a = Asleep::new(f.clone());
-        assert!(!a.has("1"));   // no file: every screen awake
-        std::fs::write(&f, "[1, 3]").unwrap();
-        assert!(a.has("1") && a.has("3") && !a.has("2") && !a.has("") && !a.has("x") && !a.has("-1") && !a.has(" 1"));
-        std::fs::write(&f, "{oops").unwrap();
-        let t = std::fs::File::options().write(true).open(&f).unwrap();
-        t.set_modified(SystemTime::UNIX_EPOCH + Duration::from_secs(5)).unwrap();
-        drop(t);
-        assert!(!a.has("1"));   // unreadable: awake (the safe side is drawing, not a blank screen)
-        let _ = std::fs::remove_file(&f);
-        assert!(FEED_PROTOCOL.starts_with("glitchwall-feed-protocol:"));
-    }
-
-    #[test]
     fn config_js_holds_port_key_label() {
         assert_eq!(cfg::config_js(47834, "k-_1", "é  [demo]"), "window.FEED = {\"port\": 47834, \"key\": \"k-_1\", \"label\": \"\\u00e9  [demo]\"};\n");
     }
 
     fn tray_feed() -> (Arc<Feed>, PathBuf) {
-        let wp = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../src/glitchwall/wallpaper");
+        let wp = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../wallpaper");
         let schema = Arc::new(Schema::from_file(&wp.join("looks.js")).unwrap());
         let dir = std::env::temp_dir().join(format!("gw-tray-{}-{}", std::process::id(), crate::ambient::token_hex(4)));
         std::fs::create_dir_all(&dir).unwrap();
@@ -850,7 +803,7 @@ mod tests {
     fn tray_menu_like_start_tray() {
         assert_eq!((menu_name("bottom-right"), menu_name("neon-street"), menu_name("CRT")), ("Bottom right".into(), "Neon street".into(), "Crt".into()));
         let (feed, _) = tray_feed();
-        let m = tray_menu(&feed, &["gw".into()]);
+        let m = tray_menu(&feed);
         assert_eq!(labels(&m), ["Open settings", "Pause (stream-safe)", "-", "Mode >", "Theme >", "Hot corner >", "Masked secrets >",
                                 "Read logs of >", "Show >", "-", "Quit glitchwall"]);
         let crate::tray::Item::Sub(_, mode) = &m[3] else { panic!() };
@@ -867,7 +820,7 @@ mod tests {
         feed.tray_change("paused", Json::Bool(true));
         let saved = || cfg::read_saved(&file).unwrap();
         assert_eq!(saved().get("paused"), &Json::Bool(true));
-        assert_eq!(labels(&tray_menu(&feed, &[]))[1], "Resume");
+        assert_eq!(labels(&tray_menu(&feed))[1], "Resume");
         let themes: Vec<String> = match cfg::get(&feed.schema.kinds, "theme") { Some(Json::Obj(t)) => t.iter().map(|(k, _)| k.clone()).collect(), _ => vec![] };
         let other = themes.iter().find(|t| Some(t.as_str()) != feed.schema.defaults.iter().find(|(k, _)| k == "theme").and_then(|(_, v)| v.str())).unwrap().clone();
         feed.tray_change("linger", Json::Num(25.0));

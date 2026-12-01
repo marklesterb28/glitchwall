@@ -1,4 +1,4 @@
-//! The hot corner (winhost.py's watch_corner, piece 3c): rest the mouse in the chosen corner of any screen for half
+//! The hot corner (piece 3c; first written as winhost.py's watch_corner): rest the mouse in the chosen corner of any screen for half
 //! a second and the settings open, or come forward if they are open. Never while a fullscreen app is in front (a
 //! game, a video), and once per visit to the corner.
 use crate::desk::{self, Rect};
@@ -68,29 +68,15 @@ pub fn watch(which: impl Fn() -> String, open: impl Fn()) {
     }
 }
 
-/// The settings: brought forward if open, else this exe's own `settings` window (piece 5e). If that can't open (no
-/// WebView2Loader.dll beside the exe, any error) `cmd`, glitchwall's own command for them given when it starts
-/// `host`, opens the Python window instead; GLITCHWALL_PYTHON_SETTINGS stops that command from trying the Rust one
-/// again. `wallpaper` is passed on so a window opened from outside the package finds its files.
-pub fn open_settings(cmd: &[String], wallpaper: &std::path::Path) {
+/// The settings: brought forward if open, else this exe's own `settings` window (piece 5e). `wallpaper` is passed on
+/// so a window opened from outside the package finds its files. A window that can't open (no WebView2Loader.dll
+/// beside the exe, no WebView2 runtime) says why on stderr, which nothing here reads: `glitchwall settings` run in
+/// a terminal shows it, as does `glitchwall doctor`.
+pub fn open_settings(wallpaper: &std::path::Path) {
     if bring_settings_forward() { return; }
-    let python = |cmd: &[String]| {
-        if let Some((exe, rest)) = cmd.split_first() {
-            let _ = std::process::Command::new(exe).args(rest).env("GLITCHWALL_PYTHON_SETTINGS", "1").spawn();
-        }
-    };
-    let own = std::env::current_exe().ok().and_then(|exe| {
-        std::process::Command::new(exe).arg("settings").arg("--wallpaper").arg(wallpaper)
-            .stderr(std::process::Stdio::null()).spawn().ok()
-    });
-    match own {
-        Some(mut child) => {
-            let cmd = cmd.to_vec();
-            std::thread::spawn(move || {   // it ends when the window is closed; a failed start is the fallback's cue
-                if !child.wait().is_ok_and(|s| s.success()) { python(&cmd); }
-            });
-        }
-        None => python(cmd),
+    if let Ok(exe) = std::env::current_exe() {
+        let _ = std::process::Command::new(exe).arg("settings").arg("--wallpaper").arg(wallpaper)
+            .stderr(std::process::Stdio::null()).spawn();
     }
 }
 

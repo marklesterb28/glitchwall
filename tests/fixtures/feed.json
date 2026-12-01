@@ -1,0 +1,3532 @@
+{
+ "feed_cases": [
+  {
+   "settings": {},
+   "expected": {
+    "look": {
+     "theme": "phosphor",
+     "palette": "theme",
+     "rain": "theme",
+     "font": "theme",
+     "transition": "theme"
+    },
+    "mode": "live",
+    "label": "CLAUDE :: live tool feed",
+    "tune": {
+     "typeSpeed": 5,
+     "linger": 7,
+     "cards": 4,
+     "rain": 5,
+     "glass": 58,
+     "grain": 5
+    },
+    "opts": {
+     "pixel": {
+      "density": "normal",
+      "glyphs": "bits",
+      "flow": "down",
+      "trails": "normal"
+     },
+     "code": {
+      "density": "normal",
+      "glyphs": "mixed",
+      "heads": "bright",
+      "speed": "normal"
+     },
+     "stars": {
+      "density": "normal",
+      "speed": "cruise",
+      "streaks": "on",
+      "direction": "in"
+     },
+     "static": {
+      "grain": "fine",
+      "band": "on",
+      "tint": "mono",
+      "flicker": "normal"
+     },
+     "snow": {
+      "amount": "normal",
+      "wind": "sway",
+      "flakes": "mixed",
+      "settle": "off"
+     },
+     "grid": {
+      "sun": "on",
+      "stripes": "on",
+      "scroll": "on",
+      "horizon": "mid"
+     },
+     "draft": {
+      "shapes": "mixed",
+      "dimensions": "on",
+      "grid": "fine",
+      "title": "on"
+     },
+     "halftone": {
+      "dots": "fine",
+      "inks": "two",
+      "drift": "slow",
+      "misprint": "on"
+     },
+     "record": {
+      "spin": "on",
+      "direction": "clockwise",
+      "speed": "33",
+      "place": "corner"
+     },
+     "jukebox": {
+      "place": "corner",
+      "bands": "shifting",
+      "bubbles": "on",
+      "grille": "on"
+     },
+     "starburst": {
+      "shapes": "mixed",
+      "count": "normal",
+      "spin": "slow",
+      "colors": "mixed"
+     },
+     "testcard": {
+      "roll": "on",
+      "snow": "light",
+      "plate": "on",
+      "border": "checker"
+     },
+     "print": {
+      "pattern": "diamonds",
+      "drift": "slow",
+      "scale": "normal",
+      "ink": "dim"
+     },
+     "stop": {
+      "text": "faint",
+      "cursor": "blink",
+      "message": "full",
+      "place": "top"
+     },
+     "notebook": {
+      "paper": "ruled",
+      "margin": "on",
+      "doodles": "pencil",
+      "holes": "on"
+     },
+     "oracle": {
+      "direction": "clockwise",
+      "strokes": "normal",
+      "red": "on",
+      "scales": "on"
+     },
+     "orb": {
+      "spin": "right",
+      "light": "high-left",
+      "glow": "normal",
+      "cage": "on"
+     },
+     "cascade": {
+      "density": "normal",
+      "layers": "three",
+      "glyphs": "mixed",
+      "heads": "white"
+     },
+     "scope": {
+      "signal": "cycle",
+      "afterglow": "normal",
+      "graticule": "on",
+      "sides": "on"
+     },
+     "radar": {
+      "sweep": "clockwise",
+      "contacts": "few",
+      "clutter": "on",
+      "rings": "on"
+     },
+     "textmode": {
+      "clock": "24h",
+      "bars": "on",
+      "shade": "light",
+      "cursor": "on"
+     },
+     "broadsheet": {
+      "ink": "normal",
+      "photos": "on",
+      "columns": "six",
+      "rules": "on"
+     },
+     "signs": {
+      "signs": "four",
+      "rain": "steady",
+      "flicker": "normal",
+      "wall": "brick"
+     },
+     "topo": {
+      "route": "on",
+      "contours": "normal",
+      "refs": "on",
+      "markers": "on"
+     },
+     "sunprint": {
+      "plants": "mixed",
+      "count": "normal",
+      "edges": "soft",
+      "develop": "normal"
+     },
+     "chalk": {
+      "content": "mixed",
+      "wipe": "eraser",
+      "colors": "mixed",
+      "ghosts": "on"
+     }
+    },
+    "corner": "top-left",
+    "masked": "dots",
+    "paused": false
+   }
+  },
+  {
+   "settings": {
+    "theme": "NEON",
+    "palette": "nope",
+    "font": "doto",
+    "linger": 99,
+    "glass": "x",
+    "cards": " 3 ",
+    "intensity": true,
+    "grain": 2.7,
+    "corner": "Bottom-Right",
+    "masked": "words",
+    "orb_spin": "nope"
+   },
+   "expected": {
+    "look": {
+     "theme": "neon",
+     "palette": "theme",
+     "rain": "theme",
+     "font": "doto",
+     "transition": "theme"
+    },
+    "mode": "live",
+    "label": "CLAUDE :: live tool feed",
+    "tune": {
+     "typeSpeed": 5,
+     "linger": 30,
+     "cards": 3,
+     "rain": 1,
+     "glass": 58,
+     "grain": 2
+    },
+    "opts": {
+     "pixel": {
+      "density": "normal",
+      "glyphs": "bits",
+      "flow": "down",
+      "trails": "normal"
+     },
+     "code": {
+      "density": "normal",
+      "glyphs": "mixed",
+      "heads": "bright",
+      "speed": "normal"
+     },
+     "stars": {
+      "density": "normal",
+      "speed": "cruise",
+      "streaks": "on",
+      "direction": "in"
+     },
+     "static": {
+      "grain": "fine",
+      "band": "on",
+      "tint": "mono",
+      "flicker": "normal"
+     },
+     "snow": {
+      "amount": "normal",
+      "wind": "sway",
+      "flakes": "mixed",
+      "settle": "off"
+     },
+     "grid": {
+      "sun": "on",
+      "stripes": "on",
+      "scroll": "on",
+      "horizon": "mid"
+     },
+     "draft": {
+      "shapes": "mixed",
+      "dimensions": "on",
+      "grid": "fine",
+      "title": "on"
+     },
+     "halftone": {
+      "dots": "fine",
+      "inks": "two",
+      "drift": "slow",
+      "misprint": "on"
+     },
+     "record": {
+      "spin": "on",
+      "direction": "clockwise",
+      "speed": "33",
+      "place": "corner"
+     },
+     "jukebox": {
+      "place": "corner",
+      "bands": "shifting",
+      "bubbles": "on",
+      "grille": "on"
+     },
+     "starburst": {
+      "shapes": "mixed",
+      "count": "normal",
+      "spin": "slow",
+      "colors": "mixed"
+     },
+     "testcard": {
+      "roll": "on",
+      "snow": "light",
+      "plate": "on",
+      "border": "checker"
+     },
+     "print": {
+      "pattern": "diamonds",
+      "drift": "slow",
+      "scale": "normal",
+      "ink": "dim"
+     },
+     "stop": {
+      "text": "faint",
+      "cursor": "blink",
+      "message": "full",
+      "place": "top"
+     },
+     "notebook": {
+      "paper": "ruled",
+      "margin": "on",
+      "doodles": "pencil",
+      "holes": "on"
+     },
+     "oracle": {
+      "direction": "clockwise",
+      "strokes": "normal",
+      "red": "on",
+      "scales": "on"
+     },
+     "orb": {
+      "spin": "right",
+      "light": "high-left",
+      "glow": "normal",
+      "cage": "on"
+     },
+     "cascade": {
+      "density": "normal",
+      "layers": "three",
+      "glyphs": "mixed",
+      "heads": "white"
+     },
+     "scope": {
+      "signal": "cycle",
+      "afterglow": "normal",
+      "graticule": "on",
+      "sides": "on"
+     },
+     "radar": {
+      "sweep": "clockwise",
+      "contacts": "few",
+      "clutter": "on",
+      "rings": "on"
+     },
+     "textmode": {
+      "clock": "24h",
+      "bars": "on",
+      "shade": "light",
+      "cursor": "on"
+     },
+     "broadsheet": {
+      "ink": "normal",
+      "photos": "on",
+      "columns": "six",
+      "rules": "on"
+     },
+     "signs": {
+      "signs": "four",
+      "rain": "steady",
+      "flicker": "normal",
+      "wall": "brick"
+     },
+     "topo": {
+      "route": "on",
+      "contours": "normal",
+      "refs": "on",
+      "markers": "on"
+     },
+     "sunprint": {
+      "plants": "mixed",
+      "count": "normal",
+      "edges": "soft",
+      "develop": "normal"
+     },
+     "chalk": {
+      "content": "mixed",
+      "wipe": "eraser",
+      "colors": "mixed",
+      "ghosts": "on"
+     }
+    },
+    "corner": "bottom-right",
+    "masked": "words",
+    "paused": false
+   }
+  },
+  {
+   "settings": {
+    "agent_claude": false,
+    "agent_gemini": true,
+    "agent_codex": true
+   },
+   "expected": {
+    "look": {
+     "theme": "phosphor",
+     "palette": "theme",
+     "rain": "theme",
+     "font": "theme",
+     "transition": "theme"
+    },
+    "mode": "live",
+    "label": "GEMINI + CODEX :: live tool feed",
+    "tune": {
+     "typeSpeed": 5,
+     "linger": 7,
+     "cards": 4,
+     "rain": 5,
+     "glass": 58,
+     "grain": 5
+    },
+    "opts": {
+     "pixel": {
+      "density": "normal",
+      "glyphs": "bits",
+      "flow": "down",
+      "trails": "normal"
+     },
+     "code": {
+      "density": "normal",
+      "glyphs": "mixed",
+      "heads": "bright",
+      "speed": "normal"
+     },
+     "stars": {
+      "density": "normal",
+      "speed": "cruise",
+      "streaks": "on",
+      "direction": "in"
+     },
+     "static": {
+      "grain": "fine",
+      "band": "on",
+      "tint": "mono",
+      "flicker": "normal"
+     },
+     "snow": {
+      "amount": "normal",
+      "wind": "sway",
+      "flakes": "mixed",
+      "settle": "off"
+     },
+     "grid": {
+      "sun": "on",
+      "stripes": "on",
+      "scroll": "on",
+      "horizon": "mid"
+     },
+     "draft": {
+      "shapes": "mixed",
+      "dimensions": "on",
+      "grid": "fine",
+      "title": "on"
+     },
+     "halftone": {
+      "dots": "fine",
+      "inks": "two",
+      "drift": "slow",
+      "misprint": "on"
+     },
+     "record": {
+      "spin": "on",
+      "direction": "clockwise",
+      "speed": "33",
+      "place": "corner"
+     },
+     "jukebox": {
+      "place": "corner",
+      "bands": "shifting",
+      "bubbles": "on",
+      "grille": "on"
+     },
+     "starburst": {
+      "shapes": "mixed",
+      "count": "normal",
+      "spin": "slow",
+      "colors": "mixed"
+     },
+     "testcard": {
+      "roll": "on",
+      "snow": "light",
+      "plate": "on",
+      "border": "checker"
+     },
+     "print": {
+      "pattern": "diamonds",
+      "drift": "slow",
+      "scale": "normal",
+      "ink": "dim"
+     },
+     "stop": {
+      "text": "faint",
+      "cursor": "blink",
+      "message": "full",
+      "place": "top"
+     },
+     "notebook": {
+      "paper": "ruled",
+      "margin": "on",
+      "doodles": "pencil",
+      "holes": "on"
+     },
+     "oracle": {
+      "direction": "clockwise",
+      "strokes": "normal",
+      "red": "on",
+      "scales": "on"
+     },
+     "orb": {
+      "spin": "right",
+      "light": "high-left",
+      "glow": "normal",
+      "cage": "on"
+     },
+     "cascade": {
+      "density": "normal",
+      "layers": "three",
+      "glyphs": "mixed",
+      "heads": "white"
+     },
+     "scope": {
+      "signal": "cycle",
+      "afterglow": "normal",
+      "graticule": "on",
+      "sides": "on"
+     },
+     "radar": {
+      "sweep": "clockwise",
+      "contacts": "few",
+      "clutter": "on",
+      "rings": "on"
+     },
+     "textmode": {
+      "clock": "24h",
+      "bars": "on",
+      "shade": "light",
+      "cursor": "on"
+     },
+     "broadsheet": {
+      "ink": "normal",
+      "photos": "on",
+      "columns": "six",
+      "rules": "on"
+     },
+     "signs": {
+      "signs": "four",
+      "rain": "steady",
+      "flicker": "normal",
+      "wall": "brick"
+     },
+     "topo": {
+      "route": "on",
+      "contours": "normal",
+      "refs": "on",
+      "markers": "on"
+     },
+     "sunprint": {
+      "plants": "mixed",
+      "count": "normal",
+      "edges": "soft",
+      "develop": "normal"
+     },
+     "chalk": {
+      "content": "mixed",
+      "wipe": "eraser",
+      "colors": "mixed",
+      "ghosts": "on"
+     }
+    },
+    "corner": "top-left",
+    "masked": "dots",
+    "paused": false
+   }
+  },
+  {
+   "settings": {
+    "agent_claude": false,
+    "agent_gemini": "yes"
+   },
+   "expected": {
+    "look": {
+     "theme": "phosphor",
+     "palette": "theme",
+     "rain": "theme",
+     "font": "theme",
+     "transition": "theme"
+    },
+    "mode": "live",
+    "label": "LIVE :: no agent turned on (settings > AGENTS)",
+    "tune": {
+     "typeSpeed": 5,
+     "linger": 7,
+     "cards": 4,
+     "rain": 5,
+     "glass": 58,
+     "grain": 5
+    },
+    "opts": {
+     "pixel": {
+      "density": "normal",
+      "glyphs": "bits",
+      "flow": "down",
+      "trails": "normal"
+     },
+     "code": {
+      "density": "normal",
+      "glyphs": "mixed",
+      "heads": "bright",
+      "speed": "normal"
+     },
+     "stars": {
+      "density": "normal",
+      "speed": "cruise",
+      "streaks": "on",
+      "direction": "in"
+     },
+     "static": {
+      "grain": "fine",
+      "band": "on",
+      "tint": "mono",
+      "flicker": "normal"
+     },
+     "snow": {
+      "amount": "normal",
+      "wind": "sway",
+      "flakes": "mixed",
+      "settle": "off"
+     },
+     "grid": {
+      "sun": "on",
+      "stripes": "on",
+      "scroll": "on",
+      "horizon": "mid"
+     },
+     "draft": {
+      "shapes": "mixed",
+      "dimensions": "on",
+      "grid": "fine",
+      "title": "on"
+     },
+     "halftone": {
+      "dots": "fine",
+      "inks": "two",
+      "drift": "slow",
+      "misprint": "on"
+     },
+     "record": {
+      "spin": "on",
+      "direction": "clockwise",
+      "speed": "33",
+      "place": "corner"
+     },
+     "jukebox": {
+      "place": "corner",
+      "bands": "shifting",
+      "bubbles": "on",
+      "grille": "on"
+     },
+     "starburst": {
+      "shapes": "mixed",
+      "count": "normal",
+      "spin": "slow",
+      "colors": "mixed"
+     },
+     "testcard": {
+      "roll": "on",
+      "snow": "light",
+      "plate": "on",
+      "border": "checker"
+     },
+     "print": {
+      "pattern": "diamonds",
+      "drift": "slow",
+      "scale": "normal",
+      "ink": "dim"
+     },
+     "stop": {
+      "text": "faint",
+      "cursor": "blink",
+      "message": "full",
+      "place": "top"
+     },
+     "notebook": {
+      "paper": "ruled",
+      "margin": "on",
+      "doodles": "pencil",
+      "holes": "on"
+     },
+     "oracle": {
+      "direction": "clockwise",
+      "strokes": "normal",
+      "red": "on",
+      "scales": "on"
+     },
+     "orb": {
+      "spin": "right",
+      "light": "high-left",
+      "glow": "normal",
+      "cage": "on"
+     },
+     "cascade": {
+      "density": "normal",
+      "layers": "three",
+      "glyphs": "mixed",
+      "heads": "white"
+     },
+     "scope": {
+      "signal": "cycle",
+      "afterglow": "normal",
+      "graticule": "on",
+      "sides": "on"
+     },
+     "radar": {
+      "sweep": "clockwise",
+      "contacts": "few",
+      "clutter": "on",
+      "rings": "on"
+     },
+     "textmode": {
+      "clock": "24h",
+      "bars": "on",
+      "shade": "light",
+      "cursor": "on"
+     },
+     "broadsheet": {
+      "ink": "normal",
+      "photos": "on",
+      "columns": "six",
+      "rules": "on"
+     },
+     "signs": {
+      "signs": "four",
+      "rain": "steady",
+      "flicker": "normal",
+      "wall": "brick"
+     },
+     "topo": {
+      "route": "on",
+      "contours": "normal",
+      "refs": "on",
+      "markers": "on"
+     },
+     "sunprint": {
+      "plants": "mixed",
+      "count": "normal",
+      "edges": "soft",
+      "develop": "normal"
+     },
+     "chalk": {
+      "content": "mixed",
+      "wipe": "eraser",
+      "colors": "mixed",
+      "ghosts": "on"
+     }
+    },
+    "corner": "top-left",
+    "masked": "dots",
+    "paused": false
+   }
+  },
+  {
+   "settings": {
+    "label": "MINE ☃"
+   },
+   "expected": {
+    "look": {
+     "theme": "phosphor",
+     "palette": "theme",
+     "rain": "theme",
+     "font": "theme",
+     "transition": "theme"
+    },
+    "mode": "live",
+    "label": "MINE ☃",
+    "tune": {
+     "typeSpeed": 5,
+     "linger": 7,
+     "cards": 4,
+     "rain": 5,
+     "glass": 58,
+     "grain": 5
+    },
+    "opts": {
+     "pixel": {
+      "density": "normal",
+      "glyphs": "bits",
+      "flow": "down",
+      "trails": "normal"
+     },
+     "code": {
+      "density": "normal",
+      "glyphs": "mixed",
+      "heads": "bright",
+      "speed": "normal"
+     },
+     "stars": {
+      "density": "normal",
+      "speed": "cruise",
+      "streaks": "on",
+      "direction": "in"
+     },
+     "static": {
+      "grain": "fine",
+      "band": "on",
+      "tint": "mono",
+      "flicker": "normal"
+     },
+     "snow": {
+      "amount": "normal",
+      "wind": "sway",
+      "flakes": "mixed",
+      "settle": "off"
+     },
+     "grid": {
+      "sun": "on",
+      "stripes": "on",
+      "scroll": "on",
+      "horizon": "mid"
+     },
+     "draft": {
+      "shapes": "mixed",
+      "dimensions": "on",
+      "grid": "fine",
+      "title": "on"
+     },
+     "halftone": {
+      "dots": "fine",
+      "inks": "two",
+      "drift": "slow",
+      "misprint": "on"
+     },
+     "record": {
+      "spin": "on",
+      "direction": "clockwise",
+      "speed": "33",
+      "place": "corner"
+     },
+     "jukebox": {
+      "place": "corner",
+      "bands": "shifting",
+      "bubbles": "on",
+      "grille": "on"
+     },
+     "starburst": {
+      "shapes": "mixed",
+      "count": "normal",
+      "spin": "slow",
+      "colors": "mixed"
+     },
+     "testcard": {
+      "roll": "on",
+      "snow": "light",
+      "plate": "on",
+      "border": "checker"
+     },
+     "print": {
+      "pattern": "diamonds",
+      "drift": "slow",
+      "scale": "normal",
+      "ink": "dim"
+     },
+     "stop": {
+      "text": "faint",
+      "cursor": "blink",
+      "message": "full",
+      "place": "top"
+     },
+     "notebook": {
+      "paper": "ruled",
+      "margin": "on",
+      "doodles": "pencil",
+      "holes": "on"
+     },
+     "oracle": {
+      "direction": "clockwise",
+      "strokes": "normal",
+      "red": "on",
+      "scales": "on"
+     },
+     "orb": {
+      "spin": "right",
+      "light": "high-left",
+      "glow": "normal",
+      "cage": "on"
+     },
+     "cascade": {
+      "density": "normal",
+      "layers": "three",
+      "glyphs": "mixed",
+      "heads": "white"
+     },
+     "scope": {
+      "signal": "cycle",
+      "afterglow": "normal",
+      "graticule": "on",
+      "sides": "on"
+     },
+     "radar": {
+      "sweep": "clockwise",
+      "contacts": "few",
+      "clutter": "on",
+      "rings": "on"
+     },
+     "textmode": {
+      "clock": "24h",
+      "bars": "on",
+      "shade": "light",
+      "cursor": "on"
+     },
+     "broadsheet": {
+      "ink": "normal",
+      "photos": "on",
+      "columns": "six",
+      "rules": "on"
+     },
+     "signs": {
+      "signs": "four",
+      "rain": "steady",
+      "flicker": "normal",
+      "wall": "brick"
+     },
+     "topo": {
+      "route": "on",
+      "contours": "normal",
+      "refs": "on",
+      "markers": "on"
+     },
+     "sunprint": {
+      "plants": "mixed",
+      "count": "normal",
+      "edges": "soft",
+      "develop": "normal"
+     },
+     "chalk": {
+      "content": "mixed",
+      "wipe": "eraser",
+      "colors": "mixed",
+      "ghosts": "on"
+     }
+    },
+    "corner": "top-left",
+    "masked": "dots",
+    "paused": false
+   }
+  },
+  {
+   "settings": {
+    "label": ""
+   },
+   "expected": {
+    "look": {
+     "theme": "phosphor",
+     "palette": "theme",
+     "rain": "theme",
+     "font": "theme",
+     "transition": "theme"
+    },
+    "mode": "live",
+    "label": "CLAUDE :: live tool feed",
+    "tune": {
+     "typeSpeed": 5,
+     "linger": 7,
+     "cards": 4,
+     "rain": 5,
+     "glass": 58,
+     "grain": 5
+    },
+    "opts": {
+     "pixel": {
+      "density": "normal",
+      "glyphs": "bits",
+      "flow": "down",
+      "trails": "normal"
+     },
+     "code": {
+      "density": "normal",
+      "glyphs": "mixed",
+      "heads": "bright",
+      "speed": "normal"
+     },
+     "stars": {
+      "density": "normal",
+      "speed": "cruise",
+      "streaks": "on",
+      "direction": "in"
+     },
+     "static": {
+      "grain": "fine",
+      "band": "on",
+      "tint": "mono",
+      "flicker": "normal"
+     },
+     "snow": {
+      "amount": "normal",
+      "wind": "sway",
+      "flakes": "mixed",
+      "settle": "off"
+     },
+     "grid": {
+      "sun": "on",
+      "stripes": "on",
+      "scroll": "on",
+      "horizon": "mid"
+     },
+     "draft": {
+      "shapes": "mixed",
+      "dimensions": "on",
+      "grid": "fine",
+      "title": "on"
+     },
+     "halftone": {
+      "dots": "fine",
+      "inks": "two",
+      "drift": "slow",
+      "misprint": "on"
+     },
+     "record": {
+      "spin": "on",
+      "direction": "clockwise",
+      "speed": "33",
+      "place": "corner"
+     },
+     "jukebox": {
+      "place": "corner",
+      "bands": "shifting",
+      "bubbles": "on",
+      "grille": "on"
+     },
+     "starburst": {
+      "shapes": "mixed",
+      "count": "normal",
+      "spin": "slow",
+      "colors": "mixed"
+     },
+     "testcard": {
+      "roll": "on",
+      "snow": "light",
+      "plate": "on",
+      "border": "checker"
+     },
+     "print": {
+      "pattern": "diamonds",
+      "drift": "slow",
+      "scale": "normal",
+      "ink": "dim"
+     },
+     "stop": {
+      "text": "faint",
+      "cursor": "blink",
+      "message": "full",
+      "place": "top"
+     },
+     "notebook": {
+      "paper": "ruled",
+      "margin": "on",
+      "doodles": "pencil",
+      "holes": "on"
+     },
+     "oracle": {
+      "direction": "clockwise",
+      "strokes": "normal",
+      "red": "on",
+      "scales": "on"
+     },
+     "orb": {
+      "spin": "right",
+      "light": "high-left",
+      "glow": "normal",
+      "cage": "on"
+     },
+     "cascade": {
+      "density": "normal",
+      "layers": "three",
+      "glyphs": "mixed",
+      "heads": "white"
+     },
+     "scope": {
+      "signal": "cycle",
+      "afterglow": "normal",
+      "graticule": "on",
+      "sides": "on"
+     },
+     "radar": {
+      "sweep": "clockwise",
+      "contacts": "few",
+      "clutter": "on",
+      "rings": "on"
+     },
+     "textmode": {
+      "clock": "24h",
+      "bars": "on",
+      "shade": "light",
+      "cursor": "on"
+     },
+     "broadsheet": {
+      "ink": "normal",
+      "photos": "on",
+      "columns": "six",
+      "rules": "on"
+     },
+     "signs": {
+      "signs": "four",
+      "rain": "steady",
+      "flicker": "normal",
+      "wall": "brick"
+     },
+     "topo": {
+      "route": "on",
+      "contours": "normal",
+      "refs": "on",
+      "markers": "on"
+     },
+     "sunprint": {
+      "plants": "mixed",
+      "count": "normal",
+      "edges": "soft",
+      "develop": "normal"
+     },
+     "chalk": {
+      "content": "mixed",
+      "wipe": "eraser",
+      "colors": "mixed",
+      "ghosts": "on"
+     }
+    },
+    "corner": "top-left",
+    "masked": "dots",
+    "paused": false
+   }
+  },
+  {
+   "settings": {
+    "label": 5
+   },
+   "expected": {
+    "look": {
+     "theme": "phosphor",
+     "palette": "theme",
+     "rain": "theme",
+     "font": "theme",
+     "transition": "theme"
+    },
+    "mode": "live",
+    "label": 5,
+    "tune": {
+     "typeSpeed": 5,
+     "linger": 7,
+     "cards": 4,
+     "rain": 5,
+     "glass": 58,
+     "grain": 5
+    },
+    "opts": {
+     "pixel": {
+      "density": "normal",
+      "glyphs": "bits",
+      "flow": "down",
+      "trails": "normal"
+     },
+     "code": {
+      "density": "normal",
+      "glyphs": "mixed",
+      "heads": "bright",
+      "speed": "normal"
+     },
+     "stars": {
+      "density": "normal",
+      "speed": "cruise",
+      "streaks": "on",
+      "direction": "in"
+     },
+     "static": {
+      "grain": "fine",
+      "band": "on",
+      "tint": "mono",
+      "flicker": "normal"
+     },
+     "snow": {
+      "amount": "normal",
+      "wind": "sway",
+      "flakes": "mixed",
+      "settle": "off"
+     },
+     "grid": {
+      "sun": "on",
+      "stripes": "on",
+      "scroll": "on",
+      "horizon": "mid"
+     },
+     "draft": {
+      "shapes": "mixed",
+      "dimensions": "on",
+      "grid": "fine",
+      "title": "on"
+     },
+     "halftone": {
+      "dots": "fine",
+      "inks": "two",
+      "drift": "slow",
+      "misprint": "on"
+     },
+     "record": {
+      "spin": "on",
+      "direction": "clockwise",
+      "speed": "33",
+      "place": "corner"
+     },
+     "jukebox": {
+      "place": "corner",
+      "bands": "shifting",
+      "bubbles": "on",
+      "grille": "on"
+     },
+     "starburst": {
+      "shapes": "mixed",
+      "count": "normal",
+      "spin": "slow",
+      "colors": "mixed"
+     },
+     "testcard": {
+      "roll": "on",
+      "snow": "light",
+      "plate": "on",
+      "border": "checker"
+     },
+     "print": {
+      "pattern": "diamonds",
+      "drift": "slow",
+      "scale": "normal",
+      "ink": "dim"
+     },
+     "stop": {
+      "text": "faint",
+      "cursor": "blink",
+      "message": "full",
+      "place": "top"
+     },
+     "notebook": {
+      "paper": "ruled",
+      "margin": "on",
+      "doodles": "pencil",
+      "holes": "on"
+     },
+     "oracle": {
+      "direction": "clockwise",
+      "strokes": "normal",
+      "red": "on",
+      "scales": "on"
+     },
+     "orb": {
+      "spin": "right",
+      "light": "high-left",
+      "glow": "normal",
+      "cage": "on"
+     },
+     "cascade": {
+      "density": "normal",
+      "layers": "three",
+      "glyphs": "mixed",
+      "heads": "white"
+     },
+     "scope": {
+      "signal": "cycle",
+      "afterglow": "normal",
+      "graticule": "on",
+      "sides": "on"
+     },
+     "radar": {
+      "sweep": "clockwise",
+      "contacts": "few",
+      "clutter": "on",
+      "rings": "on"
+     },
+     "textmode": {
+      "clock": "24h",
+      "bars": "on",
+      "shade": "light",
+      "cursor": "on"
+     },
+     "broadsheet": {
+      "ink": "normal",
+      "photos": "on",
+      "columns": "six",
+      "rules": "on"
+     },
+     "signs": {
+      "signs": "four",
+      "rain": "steady",
+      "flicker": "normal",
+      "wall": "brick"
+     },
+     "topo": {
+      "route": "on",
+      "contours": "normal",
+      "refs": "on",
+      "markers": "on"
+     },
+     "sunprint": {
+      "plants": "mixed",
+      "count": "normal",
+      "edges": "soft",
+      "develop": "normal"
+     },
+     "chalk": {
+      "content": "mixed",
+      "wipe": "eraser",
+      "colors": "mixed",
+      "ghosts": "on"
+     }
+    },
+    "corner": "top-left",
+    "masked": "dots",
+    "paused": false
+   }
+  },
+  {
+   "settings": {
+    "mode": "ambient"
+   },
+   "expected": {
+    "look": {
+     "theme": "phosphor",
+     "palette": "theme",
+     "rain": "theme",
+     "font": "theme",
+     "transition": "theme"
+    },
+    "mode": "ambient",
+    "label": "AMBIENT :: made-up sessions, nothing real",
+    "tune": {
+     "typeSpeed": 5,
+     "linger": 7,
+     "cards": 4,
+     "rain": 5,
+     "glass": 58,
+     "grain": 5
+    },
+    "opts": {
+     "pixel": {
+      "density": "normal",
+      "glyphs": "bits",
+      "flow": "down",
+      "trails": "normal"
+     },
+     "code": {
+      "density": "normal",
+      "glyphs": "mixed",
+      "heads": "bright",
+      "speed": "normal"
+     },
+     "stars": {
+      "density": "normal",
+      "speed": "cruise",
+      "streaks": "on",
+      "direction": "in"
+     },
+     "static": {
+      "grain": "fine",
+      "band": "on",
+      "tint": "mono",
+      "flicker": "normal"
+     },
+     "snow": {
+      "amount": "normal",
+      "wind": "sway",
+      "flakes": "mixed",
+      "settle": "off"
+     },
+     "grid": {
+      "sun": "on",
+      "stripes": "on",
+      "scroll": "on",
+      "horizon": "mid"
+     },
+     "draft": {
+      "shapes": "mixed",
+      "dimensions": "on",
+      "grid": "fine",
+      "title": "on"
+     },
+     "halftone": {
+      "dots": "fine",
+      "inks": "two",
+      "drift": "slow",
+      "misprint": "on"
+     },
+     "record": {
+      "spin": "on",
+      "direction": "clockwise",
+      "speed": "33",
+      "place": "corner"
+     },
+     "jukebox": {
+      "place": "corner",
+      "bands": "shifting",
+      "bubbles": "on",
+      "grille": "on"
+     },
+     "starburst": {
+      "shapes": "mixed",
+      "count": "normal",
+      "spin": "slow",
+      "colors": "mixed"
+     },
+     "testcard": {
+      "roll": "on",
+      "snow": "light",
+      "plate": "on",
+      "border": "checker"
+     },
+     "print": {
+      "pattern": "diamonds",
+      "drift": "slow",
+      "scale": "normal",
+      "ink": "dim"
+     },
+     "stop": {
+      "text": "faint",
+      "cursor": "blink",
+      "message": "full",
+      "place": "top"
+     },
+     "notebook": {
+      "paper": "ruled",
+      "margin": "on",
+      "doodles": "pencil",
+      "holes": "on"
+     },
+     "oracle": {
+      "direction": "clockwise",
+      "strokes": "normal",
+      "red": "on",
+      "scales": "on"
+     },
+     "orb": {
+      "spin": "right",
+      "light": "high-left",
+      "glow": "normal",
+      "cage": "on"
+     },
+     "cascade": {
+      "density": "normal",
+      "layers": "three",
+      "glyphs": "mixed",
+      "heads": "white"
+     },
+     "scope": {
+      "signal": "cycle",
+      "afterglow": "normal",
+      "graticule": "on",
+      "sides": "on"
+     },
+     "radar": {
+      "sweep": "clockwise",
+      "contacts": "few",
+      "clutter": "on",
+      "rings": "on"
+     },
+     "textmode": {
+      "clock": "24h",
+      "bars": "on",
+      "shade": "light",
+      "cursor": "on"
+     },
+     "broadsheet": {
+      "ink": "normal",
+      "photos": "on",
+      "columns": "six",
+      "rules": "on"
+     },
+     "signs": {
+      "signs": "four",
+      "rain": "steady",
+      "flicker": "normal",
+      "wall": "brick"
+     },
+     "topo": {
+      "route": "on",
+      "contours": "normal",
+      "refs": "on",
+      "markers": "on"
+     },
+     "sunprint": {
+      "plants": "mixed",
+      "count": "normal",
+      "edges": "soft",
+      "develop": "normal"
+     },
+     "chalk": {
+      "content": "mixed",
+      "wipe": "eraser",
+      "colors": "mixed",
+      "ghosts": "on"
+     }
+    },
+    "corner": "top-left",
+    "masked": "dots",
+    "paused": false
+   }
+  },
+  {
+   "settings": {
+    "mode": "ART",
+    "corner": "off"
+   },
+   "expected": {
+    "look": {
+     "theme": "phosphor",
+     "palette": "theme",
+     "rain": "theme",
+     "font": "theme",
+     "transition": "theme"
+    },
+    "mode": "art",
+    "label": "",
+    "tune": {
+     "typeSpeed": 5,
+     "linger": 7,
+     "cards": 4,
+     "rain": 5,
+     "glass": 58,
+     "grain": 5
+    },
+    "opts": {
+     "pixel": {
+      "density": "normal",
+      "glyphs": "bits",
+      "flow": "down",
+      "trails": "normal"
+     },
+     "code": {
+      "density": "normal",
+      "glyphs": "mixed",
+      "heads": "bright",
+      "speed": "normal"
+     },
+     "stars": {
+      "density": "normal",
+      "speed": "cruise",
+      "streaks": "on",
+      "direction": "in"
+     },
+     "static": {
+      "grain": "fine",
+      "band": "on",
+      "tint": "mono",
+      "flicker": "normal"
+     },
+     "snow": {
+      "amount": "normal",
+      "wind": "sway",
+      "flakes": "mixed",
+      "settle": "off"
+     },
+     "grid": {
+      "sun": "on",
+      "stripes": "on",
+      "scroll": "on",
+      "horizon": "mid"
+     },
+     "draft": {
+      "shapes": "mixed",
+      "dimensions": "on",
+      "grid": "fine",
+      "title": "on"
+     },
+     "halftone": {
+      "dots": "fine",
+      "inks": "two",
+      "drift": "slow",
+      "misprint": "on"
+     },
+     "record": {
+      "spin": "on",
+      "direction": "clockwise",
+      "speed": "33",
+      "place": "corner"
+     },
+     "jukebox": {
+      "place": "corner",
+      "bands": "shifting",
+      "bubbles": "on",
+      "grille": "on"
+     },
+     "starburst": {
+      "shapes": "mixed",
+      "count": "normal",
+      "spin": "slow",
+      "colors": "mixed"
+     },
+     "testcard": {
+      "roll": "on",
+      "snow": "light",
+      "plate": "on",
+      "border": "checker"
+     },
+     "print": {
+      "pattern": "diamonds",
+      "drift": "slow",
+      "scale": "normal",
+      "ink": "dim"
+     },
+     "stop": {
+      "text": "faint",
+      "cursor": "blink",
+      "message": "full",
+      "place": "top"
+     },
+     "notebook": {
+      "paper": "ruled",
+      "margin": "on",
+      "doodles": "pencil",
+      "holes": "on"
+     },
+     "oracle": {
+      "direction": "clockwise",
+      "strokes": "normal",
+      "red": "on",
+      "scales": "on"
+     },
+     "orb": {
+      "spin": "right",
+      "light": "high-left",
+      "glow": "normal",
+      "cage": "on"
+     },
+     "cascade": {
+      "density": "normal",
+      "layers": "three",
+      "glyphs": "mixed",
+      "heads": "white"
+     },
+     "scope": {
+      "signal": "cycle",
+      "afterglow": "normal",
+      "graticule": "on",
+      "sides": "on"
+     },
+     "radar": {
+      "sweep": "clockwise",
+      "contacts": "few",
+      "clutter": "on",
+      "rings": "on"
+     },
+     "textmode": {
+      "clock": "24h",
+      "bars": "on",
+      "shade": "light",
+      "cursor": "on"
+     },
+     "broadsheet": {
+      "ink": "normal",
+      "photos": "on",
+      "columns": "six",
+      "rules": "on"
+     },
+     "signs": {
+      "signs": "four",
+      "rain": "steady",
+      "flicker": "normal",
+      "wall": "brick"
+     },
+     "topo": {
+      "route": "on",
+      "contours": "normal",
+      "refs": "on",
+      "markers": "on"
+     },
+     "sunprint": {
+      "plants": "mixed",
+      "count": "normal",
+      "edges": "soft",
+      "develop": "normal"
+     },
+     "chalk": {
+      "content": "mixed",
+      "wipe": "eraser",
+      "colors": "mixed",
+      "ghosts": "on"
+     }
+    },
+    "corner": "off",
+    "masked": "dots",
+    "paused": false
+   }
+  },
+  {
+   "settings": {
+    "masked": "Words",
+    "corner": 7,
+    "theme": null
+   },
+   "expected": {
+    "look": {
+     "theme": "phosphor",
+     "palette": "theme",
+     "rain": "theme",
+     "font": "theme",
+     "transition": "theme"
+    },
+    "mode": "live",
+    "label": "CLAUDE :: live tool feed",
+    "tune": {
+     "typeSpeed": 5,
+     "linger": 7,
+     "cards": 4,
+     "rain": 5,
+     "glass": 58,
+     "grain": 5
+    },
+    "opts": {
+     "pixel": {
+      "density": "normal",
+      "glyphs": "bits",
+      "flow": "down",
+      "trails": "normal"
+     },
+     "code": {
+      "density": "normal",
+      "glyphs": "mixed",
+      "heads": "bright",
+      "speed": "normal"
+     },
+     "stars": {
+      "density": "normal",
+      "speed": "cruise",
+      "streaks": "on",
+      "direction": "in"
+     },
+     "static": {
+      "grain": "fine",
+      "band": "on",
+      "tint": "mono",
+      "flicker": "normal"
+     },
+     "snow": {
+      "amount": "normal",
+      "wind": "sway",
+      "flakes": "mixed",
+      "settle": "off"
+     },
+     "grid": {
+      "sun": "on",
+      "stripes": "on",
+      "scroll": "on",
+      "horizon": "mid"
+     },
+     "draft": {
+      "shapes": "mixed",
+      "dimensions": "on",
+      "grid": "fine",
+      "title": "on"
+     },
+     "halftone": {
+      "dots": "fine",
+      "inks": "two",
+      "drift": "slow",
+      "misprint": "on"
+     },
+     "record": {
+      "spin": "on",
+      "direction": "clockwise",
+      "speed": "33",
+      "place": "corner"
+     },
+     "jukebox": {
+      "place": "corner",
+      "bands": "shifting",
+      "bubbles": "on",
+      "grille": "on"
+     },
+     "starburst": {
+      "shapes": "mixed",
+      "count": "normal",
+      "spin": "slow",
+      "colors": "mixed"
+     },
+     "testcard": {
+      "roll": "on",
+      "snow": "light",
+      "plate": "on",
+      "border": "checker"
+     },
+     "print": {
+      "pattern": "diamonds",
+      "drift": "slow",
+      "scale": "normal",
+      "ink": "dim"
+     },
+     "stop": {
+      "text": "faint",
+      "cursor": "blink",
+      "message": "full",
+      "place": "top"
+     },
+     "notebook": {
+      "paper": "ruled",
+      "margin": "on",
+      "doodles": "pencil",
+      "holes": "on"
+     },
+     "oracle": {
+      "direction": "clockwise",
+      "strokes": "normal",
+      "red": "on",
+      "scales": "on"
+     },
+     "orb": {
+      "spin": "right",
+      "light": "high-left",
+      "glow": "normal",
+      "cage": "on"
+     },
+     "cascade": {
+      "density": "normal",
+      "layers": "three",
+      "glyphs": "mixed",
+      "heads": "white"
+     },
+     "scope": {
+      "signal": "cycle",
+      "afterglow": "normal",
+      "graticule": "on",
+      "sides": "on"
+     },
+     "radar": {
+      "sweep": "clockwise",
+      "contacts": "few",
+      "clutter": "on",
+      "rings": "on"
+     },
+     "textmode": {
+      "clock": "24h",
+      "bars": "on",
+      "shade": "light",
+      "cursor": "on"
+     },
+     "broadsheet": {
+      "ink": "normal",
+      "photos": "on",
+      "columns": "six",
+      "rules": "on"
+     },
+     "signs": {
+      "signs": "four",
+      "rain": "steady",
+      "flicker": "normal",
+      "wall": "brick"
+     },
+     "topo": {
+      "route": "on",
+      "contours": "normal",
+      "refs": "on",
+      "markers": "on"
+     },
+     "sunprint": {
+      "plants": "mixed",
+      "count": "normal",
+      "edges": "soft",
+      "develop": "normal"
+     },
+     "chalk": {
+      "content": "mixed",
+      "wipe": "eraser",
+      "colors": "mixed",
+      "ghosts": "on"
+     }
+    },
+    "corner": "top-left",
+    "masked": "dots",
+    "paused": false
+   }
+  }
+ ],
+ "window_static": {
+  "defaults": {
+   "commands_only": false,
+   "paused": false,
+   "mask_user": true,
+   "mask_email": true,
+   "masked": "dots",
+   "label": "CLAUDE :: live tool feed",
+   "mode": "live",
+   "theme": "phosphor",
+   "palette": "theme",
+   "rain": "theme",
+   "font": "theme",
+   "transition": "theme",
+   "type_speed": 5,
+   "linger": 7,
+   "cards": 4,
+   "intensity": 5,
+   "glass": 58,
+   "grain": 5,
+   "corner": "top-left",
+   "tray": true,
+   "agent_claude": true,
+   "agent_gemini": false,
+   "agent_codex": false,
+   "pixel_density": "normal",
+   "pixel_glyphs": "bits",
+   "pixel_flow": "down",
+   "pixel_trails": "normal",
+   "code_density": "normal",
+   "code_glyphs": "mixed",
+   "code_heads": "bright",
+   "code_speed": "normal",
+   "stars_density": "normal",
+   "stars_speed": "cruise",
+   "stars_streaks": "on",
+   "stars_direction": "in",
+   "static_grain": "fine",
+   "static_band": "on",
+   "static_tint": "mono",
+   "static_flicker": "normal",
+   "snow_amount": "normal",
+   "snow_wind": "sway",
+   "snow_flakes": "mixed",
+   "snow_settle": "off",
+   "grid_sun": "on",
+   "grid_stripes": "on",
+   "grid_scroll": "on",
+   "grid_horizon": "mid",
+   "draft_shapes": "mixed",
+   "draft_dimensions": "on",
+   "draft_grid": "fine",
+   "draft_title": "on",
+   "halftone_dots": "fine",
+   "halftone_inks": "two",
+   "halftone_drift": "slow",
+   "halftone_misprint": "on",
+   "record_spin": "on",
+   "record_direction": "clockwise",
+   "record_speed": "33",
+   "record_place": "corner",
+   "jukebox_place": "corner",
+   "jukebox_bands": "shifting",
+   "jukebox_bubbles": "on",
+   "jukebox_grille": "on",
+   "starburst_shapes": "mixed",
+   "starburst_count": "normal",
+   "starburst_spin": "slow",
+   "starburst_colors": "mixed",
+   "testcard_roll": "on",
+   "testcard_snow": "light",
+   "testcard_plate": "on",
+   "testcard_border": "checker",
+   "print_pattern": "diamonds",
+   "print_drift": "slow",
+   "print_scale": "normal",
+   "print_ink": "dim",
+   "stop_text": "faint",
+   "stop_cursor": "blink",
+   "stop_message": "full",
+   "stop_place": "top",
+   "notebook_paper": "ruled",
+   "notebook_margin": "on",
+   "notebook_doodles": "pencil",
+   "notebook_holes": "on",
+   "oracle_direction": "clockwise",
+   "oracle_strokes": "normal",
+   "oracle_red": "on",
+   "oracle_scales": "on",
+   "orb_spin": "right",
+   "orb_light": "high-left",
+   "orb_glow": "normal",
+   "orb_cage": "on",
+   "cascade_density": "normal",
+   "cascade_layers": "three",
+   "cascade_glyphs": "mixed",
+   "cascade_heads": "white",
+   "scope_signal": "cycle",
+   "scope_afterglow": "normal",
+   "scope_graticule": "on",
+   "scope_sides": "on",
+   "radar_sweep": "clockwise",
+   "radar_contacts": "few",
+   "radar_clutter": "on",
+   "radar_rings": "on",
+   "textmode_clock": "24h",
+   "textmode_bars": "on",
+   "textmode_shade": "light",
+   "textmode_cursor": "on",
+   "broadsheet_ink": "normal",
+   "broadsheet_photos": "on",
+   "broadsheet_columns": "six",
+   "broadsheet_rules": "on",
+   "signs_signs": "four",
+   "signs_rain": "steady",
+   "signs_flicker": "normal",
+   "signs_wall": "brick",
+   "topo_route": "on",
+   "topo_contours": "normal",
+   "topo_refs": "on",
+   "topo_markers": "on",
+   "sunprint_plants": "mixed",
+   "sunprint_count": "normal",
+   "sunprint_edges": "soft",
+   "sunprint_develop": "normal",
+   "chalk_content": "mixed",
+   "chalk_wipe": "eraser",
+   "chalk_colors": "mixed",
+   "chalk_ghosts": "on"
+  },
+  "choices": {
+   "theme": {
+    "phosphor": "green phosphor terminal at night: green on black glass, amber for anything live",
+    "drafting": "blueprint: chalk-white linework on cobalt over a drawing grid",
+    "newsprint": "cream newsprint, black ink, hot vermilion, a page setting itself under the cards",
+    "nightprint": "charcoal newsprint, warm off-white ink, the same vermilion and the same page",
+    "neon": "near-black neon: cyan ink, hot pink, dot-matrix titles, signs buzzing in the rain",
+    "fieldops": "field-ops: khaki stock, hot orange, stencil type, a map with a route drawing itself",
+    "duplicator": "risograph: blue and fluorescent pink drums, halftone, printed off true",
+    "sleeve": "record sleeve: sepia paper, brown ink, mustard, a turning record",
+    "matrix": "extra: bright green CRT, katakana falling at three depths",
+    "amber": "extra: amber monochrome, a radar sweep finding contacts",
+    "synthwave": "extra: pink and teal, sunset over a rolling grid",
+    "msdos": "extra: blue DOS boxes with drop shadows on a text-mode desktop",
+    "bsod": "extra: the old blue stop screen, white VGA text, grey title chip",
+    "cyanotype": "extra: a sun print in Prussian blue, fern and leaf silhouettes developing",
+    "notebook": "extra: ruled notebook paper, ballpoint handwriting, pencil doodles",
+    "oracle": "extra: an all-seeing machine's ring of jagged black data on white paper, one signal red (the old dark oracle as a negative, the red kept)",
+    "orb": "extra: the machine itself, a ribbed black sphere studded with red lights, sunk in the floor of a vast, empty data hall",
+    "scope": "extra: a lab oscilloscope, a blue-white beam sweeping a graticule, yellow-green afterglow",
+    "chalkboard": "extra: a blackboard, chalk handwriting, working and diagrams written up and wiped"
+   },
+   "palette": {
+    "theme": "the theme's own colors",
+    "phosphor": "phosphor green on black glass, amber for anything live",
+    "drafting": "chalk white on cobalt blue",
+    "newsprint": "black ink on cream paper, vermilion accents",
+    "nightprint": "warm off-white on charcoal, vermilion accents",
+    "neon": "cyan and hot pink on near-black",
+    "fieldops": "khaki stock, dark ink, hot-orange accents",
+    "duplicator": "riso blue and fluorescent pink on off-white paper",
+    "sleeve": "brown ink and mustard on sepia paper",
+    "matrix": "bright CRT green on black",
+    "amber": "amber on black, one color only",
+    "synthwave": "hot pink and teal on deep purple",
+    "msdos": "white and yellow on DOS blue, grey shadows",
+    "bsod": "white on stop-screen blue, a grey title chip",
+    "cyanotype": "pale lines on Prussian blue",
+    "notebook": "blue ballpoint and a red margin on ruled white paper",
+    "oracle": "black data on white, one signal red",
+    "orb": "black and graphite, studded with red lights",
+    "scope": "a blue-white beam with yellow-green afterglow on black",
+    "chalkboard": "chalk white on a dark board"
+   },
+   "rain": {
+    "theme": "whatever the theme uses",
+    "pixel": "tiny bit-glyphs falling in columns",
+    "code": "katakana and digits, bright heads",
+    "stars": "flying through a starfield",
+    "static": "dead-channel noise",
+    "snow": "drifting flakes",
+    "grid": "synthwave sun and perspective grid",
+    "draft": "drawing grid, shapes drafting and dimensioning themselves",
+    "halftone": "a breathing two-color halftone field",
+    "record": "a record turning in the corner",
+    "jukebox": "a 50s jukebox arch, glowing bands, bubble tubes",
+    "starburst": "atomic-age starbursts, boomerangs and orbits",
+    "testcard": "an old broadcast test card with a slow roll",
+    "print": "mid-century wallpaper: diamonds, dots, stars",
+    "stop": "the old stop screen, faint, with a blinking cursor",
+    "notebook": "ruled paper and red margin, pencil doodles sketching themselves",
+    "oracle": "a great ring of jagged data strokes, slowly turning, always redrawing itself",
+    "orb": "a ribbed black sphere in a vast, dark data hall, rows of racks blinking into the haze, readouts on its parts",
+    "cascade": "katakana falling at three depths, white-hot heads, glyphs changing as they fall",
+    "scope": "an oscilloscope graticule, one beam sweeping it, the trace fading slowly; the signal changes every few sweeps",
+    "radar": "an amber radar screen: a sweep turning, land clutter and slow contacts lit as it passes",
+    "textmode": "a text-mode desktop: shaded backdrop, menu bar with a clock, a block mouse cursor",
+    "broadsheet": "a newspaper page ghosted under the cards, setting itself line by line",
+    "signs": "a rainy street at night: neon signs on a brick wall and hanging off it, lamps, a signal flashing red, all mirrored in rippling puddles",
+    "topo": "a field map: contour lines, grid references, a route drawing itself to an objective",
+    "sunprint": "fern and leaf silhouettes developing pale in a sun print",
+    "chalk": "a blackboard: equations, plots and flowcharts written up in chalk, then wiped",
+    "none": "plain background"
+   },
+   "font": {
+    "theme": "the theme's own pair (title + text)",
+    "departure": "Departure Mono (bundled)",
+    "plex": "IBM Plex Mono (bundled)",
+    "vt323": "VT323 (bundled)",
+    "chakra": "Chakra Petch (bundled)",
+    "doto": "Doto (bundled)",
+    "stencil": "Saira Stencil One (bundled)",
+    "serif": "Instrument Serif (bundled)",
+    "georgia": "Gelasio (bundled; drawn to match Georgia)",
+    "courierprime": "Courier Prime (bundled)",
+    "dmmono": "DM Mono (bundled)",
+    "fira": "Fira Code (bundled)",
+    "overpass": "Overpass Mono (bundled)",
+    "cascadia": "Cascadia Mono (bundled)",
+    "consolas": "Inconsolata (bundled; close to Consolas)",
+    "lucida": "Lucida Console (system font, not bundled)",
+    "courier": "Courier Prime (bundled; same as courierprime)",
+    "segoe": "Segoe UI (system font, not bundled)",
+    "hand": "Caveat handwriting (bundled)",
+    "mono": "the system monospace font"
+   },
+   "transition": {
+    "theme": "whatever the theme uses",
+    "glitch": "torn slices and RGB split in, CRT collapse out",
+    "crt": "the beam opens to a line, then the frame; collapses to a dot",
+    "draft": "ruled in edge first; erased left to right",
+    "press": "set onto the page; lifted off",
+    "neon": "a tube flickering on; a last flicker and dark",
+    "stamp": "stamped down crooked; torn off sideways",
+    "riso": "a second ink lands off true, then settles",
+    "sleeve": "slides up out of a sleeve; back down",
+    "dos": "drawn a few lines at a time; gone at once",
+    "write": "written in left to right; crumpled and tossed",
+    "iris": "opens out from the centre like an aperture; closes to a point",
+    "eclipse": "a curved shadow sweeps off it; another sweeps over it",
+    "trace": "swept in left to right by the beam; fades out like an afterglow",
+    "chalk": "written in a few letters at a time; smudged sideways and wiped",
+    "slide": "slides in from the nearer side of the screen; out across to the other",
+    "fade": "a soft fade in from a blur; out the same way",
+    "dock": "docks beside the last card instead of anywhere; shrinks away",
+    "toast": "slides in from the right onto a pile in the corner, the others moving up",
+    "zoom": "comes up out of the distance; rushes past on the way out"
+   },
+   "pixel_density": {
+    "normal": "a steady fall",
+    "sparse": "a few columns at a time",
+    "dense": "a downpour"
+   },
+   "pixel_glyphs": {
+    "bits": "random 5 x 7 bit patterns",
+    "blocks": "solid blocks",
+    "dots": "dotted lines"
+   },
+   "pixel_flow": {
+    "down": "falling",
+    "up": "rising"
+   },
+   "pixel_trails": {
+    "normal": "trails fade at an even pace",
+    "short": "short trails, crisp",
+    "long": "long trails that linger"
+   },
+   "code_density": {
+    "normal": "a steady rain",
+    "sparse": "a few columns",
+    "dense": "a downpour"
+   },
+   "code_glyphs": {
+    "mixed": "katakana and digits",
+    "katakana": "katakana only",
+    "digits": "digits only"
+   },
+   "code_heads": {
+    "bright": "each column led by a bright glyph",
+    "accent": "led by a glyph in the accent color"
+   },
+   "code_speed": {
+    "normal": "falling at a steady pace",
+    "slow": "falling slowly",
+    "fast": "falling fast"
+   },
+   "stars_density": {
+    "normal": "a field of stars",
+    "sparse": "a few stars, far apart",
+    "dense": "a thick star field"
+   },
+   "stars_speed": {
+    "cruise": "cruising",
+    "drift": "drifting slowly",
+    "warp": "at warp speed"
+   },
+   "stars_streaks": {
+    "on": "each star leaves a short streak",
+    "off": "crisp points, no streaks"
+   },
+   "stars_direction": {
+    "in": "flying into the field",
+    "out": "falling back out of it"
+   },
+   "static_grain": {
+    "fine": "fine snow",
+    "coarse": "coarse, blocky snow"
+   },
+   "static_band": {
+    "on": "a brighter band rolls down",
+    "off": "no rolling band"
+   },
+   "static_tint": {
+    "mono": "one color",
+    "tinted": "flecks of the accent color"
+   },
+   "static_flicker": {
+    "normal": "a lively flicker",
+    "slow": "a slow, lazy flicker"
+   },
+   "snow_amount": {
+    "normal": "a steady snowfall",
+    "light": "a few flakes",
+    "blizzard": "a blizzard"
+   },
+   "snow_wind": {
+    "sway": "flakes sway as they fall",
+    "left": "blown to the left",
+    "right": "blown to the right"
+   },
+   "snow_flakes": {
+    "mixed": "small and large flakes",
+    "fine": "fine powder",
+    "big": "big soft flakes"
+   },
+   "snow_settle": {
+    "off": "flakes fall past the bottom",
+    "on": "snow piles up along the bottom, then melts"
+   },
+   "grid_sun": {
+    "on": "a striped sun sinking behind the horizon",
+    "off": "no sun, just the grid"
+   },
+   "grid_stripes": {
+    "on": "the sun cut by stripes",
+    "off": "a whole sun"
+   },
+   "grid_scroll": {
+    "on": "the grid rolls toward you",
+    "off": "the grid holds still"
+   },
+   "grid_horizon": {
+    "mid": "the horizon a little below the middle",
+    "low": "more sky, the horizon low",
+    "high": "more ground, the horizon high"
+   },
+   "draft_shapes": {
+    "mixed": "lines, circles and boxes",
+    "lines": "lines only",
+    "circles": "circles only",
+    "boxes": "boxes only"
+   },
+   "draft_dimensions": {
+    "on": "each finished shape gets its dimensions",
+    "off": "bare shapes, no dimensions"
+   },
+   "draft_grid": {
+    "fine": "a fine grid with heavier lines every fifth",
+    "coarse": "just the heavier lines",
+    "off": "blank paper"
+   },
+   "draft_title": {
+    "on": "a title block in the corner",
+    "off": "no title block"
+   },
+   "halftone_dots": {
+    "fine": "a fine screen of small dots",
+    "coarse": "a coarse screen of big dots"
+   },
+   "halftone_inks": {
+    "two": "two drums, two colors",
+    "one": "one drum, one color"
+   },
+   "halftone_drift": {
+    "slow": "the field breathes slowly",
+    "still": "the field holds still"
+   },
+   "halftone_misprint": {
+    "on": "the second color printed a little off true",
+    "off": "both colors in register"
+   },
+   "record_spin": {
+    "on": "the record turns",
+    "off": "the record rests"
+   },
+   "record_direction": {
+    "clockwise": "turning clockwise, like a turntable",
+    "anticlockwise": "turning anticlockwise"
+   },
+   "record_speed": {
+    "33": "33⅓ RPM, slow",
+    "45": "45 RPM, a little quicker"
+   },
+   "record_place": {
+    "corner": "bottom left, mostly off the screen",
+    "centre": "bottom middle, rising from the edge"
+   },
+   "jukebox_place": {
+    "corner": "in the bottom-left corner",
+    "centre": "in the middle, rising from the bottom"
+   },
+   "jukebox_bands": {
+    "shifting": "the bands drift between the two accents",
+    "still": "the bands hold their colors"
+   },
+   "jukebox_bubbles": {
+    "on": "bubbles rise in the side tubes",
+    "off": "empty tubes"
+   },
+   "jukebox_grille": {
+    "on": "a speaker grille under the arch",
+    "off": "no grille"
+   },
+   "starburst_shapes": {
+    "mixed": "bursts, boomerangs and atoms",
+    "bursts": "starbursts only",
+    "boomerangs": "boomerangs only",
+    "atoms": "atoms only"
+   },
+   "starburst_count": {
+    "normal": "a scattering",
+    "few": "a few, far apart",
+    "many": "crowded"
+   },
+   "starburst_spin": {
+    "slow": "turning slowly",
+    "still": "holding still",
+    "lively": "spinning briskly"
+   },
+   "starburst_colors": {
+    "mixed": "in all the theme's colors",
+    "one": "all in the accent color"
+   },
+   "testcard_roll": {
+    "on": "a dark bar rolls slowly down",
+    "off": "no roll bar"
+   },
+   "testcard_snow": {
+    "light": "a little snow",
+    "off": "a clean picture",
+    "heavy": "heavy snow"
+   },
+   "testcard_plate": {
+    "on": "the glitchwall name plate",
+    "off": "no name plate"
+   },
+   "testcard_border": {
+    "checker": "a checkered border",
+    "plain": "a plain frame"
+   },
+   "print_pattern": {
+    "diamonds": "diamonds with stars at the corners",
+    "dots": "polka dots",
+    "stars": "four-point stars"
+   },
+   "print_drift": {
+    "slow": "the paper drifts slowly",
+    "still": "the paper holds still"
+   },
+   "print_scale": {
+    "normal": "a medium pattern",
+    "small": "a small pattern",
+    "large": "a large pattern"
+   },
+   "print_ink": {
+    "dim": "printed in a soft ink",
+    "accent": "printed in the accent color"
+   },
+   "stop_text": {
+    "faint": "faint, out of the way of the cards",
+    "bright": "brighter, easier to read"
+   },
+   "stop_cursor": {
+    "blink": "a blinking cursor",
+    "steady": "a cursor that stays lit",
+    "off": "no cursor"
+   },
+   "stop_message": {
+    "full": "the whole message",
+    "short": "just the first two lines"
+   },
+   "stop_place": {
+    "top": "near the top",
+    "centre": "in the middle of the screen"
+   },
+   "notebook_paper": {
+    "ruled": "ruled lines",
+    "grid": "squared paper",
+    "blank": "plain paper"
+   },
+   "notebook_margin": {
+    "on": "a red margin",
+    "off": "no margin"
+   },
+   "notebook_doodles": {
+    "pencil": "doodles in pencil",
+    "ballpoint": "doodles in ballpoint",
+    "off": "no doodles"
+   },
+   "notebook_holes": {
+    "on": "punched holes down the side",
+    "off": "no holes"
+   },
+   "oracle_direction": {
+    "clockwise": "the ring turns clockwise",
+    "anticlockwise": "the ring turns anticlockwise"
+   },
+   "oracle_strokes": {
+    "normal": "jagged strokes",
+    "calm": "calmer, smoother strokes",
+    "wild": "wild, spiking strokes"
+   },
+   "oracle_red": {
+    "on": "now and then a stretch diverges in red",
+    "off": "no divergences, all white"
+   },
+   "oracle_scales": {
+    "on": "turning scales inside and outside the ring",
+    "off": "no scales"
+   },
+   "orb_spin": {
+    "right": "the sphere and its cage turn to the right",
+    "left": "the sphere and its cage turn to the left",
+    "cage": "the cage turns round a sphere that holds still",
+    "still": "nothing turns; the lights still flicker and the racks blink"
+   },
+   "orb_light": {
+    "high-left": "the cage lit from high up to the left",
+    "left": "lit from the left, low and to the side",
+    "top": "lit from straight above",
+    "front": "lit from behind you, the whole face of the cage catching it"
+   },
+   "orb_glow": {
+    "normal": "the cage's edges catch the light",
+    "soft": "a faint sheen on the cage",
+    "bright": "the lit edges shine",
+    "blazing": "the lit edges burn white"
+   },
+   "orb_cage": {
+    "on": "a lattice of struts over the sphere, the lights glowing through",
+    "off": "the bare sphere, its slats and lights in full view"
+   },
+   "cascade_density": {
+    "normal": "a steady rain",
+    "sparse": "a light rain",
+    "dense": "a downpour"
+   },
+   "cascade_layers": {
+    "three": "three depths, far ones small and dim",
+    "one": "one flat layer"
+   },
+   "cascade_glyphs": {
+    "mixed": "katakana, digits and signs",
+    "katakana": "katakana only",
+    "digits": "digits only"
+   },
+   "cascade_heads": {
+    "white": "white-hot heads",
+    "green": "heads the color of the trail"
+   },
+   "scope_signal": {
+    "cycle": "a new signal every few sweeps",
+    "sine": "a sine with a harmonic",
+    "square": "a square wave",
+    "burst": "a burst"
+   },
+   "scope_afterglow": {
+    "normal": "the trace fades in a few seconds",
+    "short": "a short afterglow",
+    "long": "a long afterglow"
+   },
+   "scope_graticule": {
+    "on": "the dotted divisions",
+    "off": "just the frame and the axes"
+   },
+   "scope_sides": {
+    "on": "a spectrum and a second channel either side, where there is room",
+    "off": "just the one screen"
+   },
+   "radar_sweep": {
+    "clockwise": "the beam sweeps clockwise",
+    "anticlockwise": "the beam sweeps anticlockwise"
+   },
+   "radar_contacts": {
+    "few": "six slow contacts",
+    "many": "fourteen contacts"
+   },
+   "radar_clutter": {
+    "on": "patches of land lit as the beam passes",
+    "off": "open sea: no land"
+   },
+   "radar_rings": {
+    "on": "range rings and bearing spokes",
+    "off": "just the rim and its bearings"
+   },
+   "textmode_clock": {
+    "24h": "a 24-hour clock in the menu bar",
+    "12h": "a 12-hour clock",
+    "off": "no clock"
+   },
+   "textmode_bars": {
+    "on": "a menu bar and a status bar",
+    "off": "no bars, just the backdrop"
+   },
+   "textmode_shade": {
+    "light": "a light shade",
+    "medium": "a medium shade",
+    "dark": "a dark shade"
+   },
+   "textmode_cursor": {
+    "on": "a block mouse cursor wandering about",
+    "off": "no mouse cursor"
+   },
+   "broadsheet_ink": {
+    "normal": "ghosted under the cards",
+    "faint": "fainter still",
+    "bold": "darker, easier to see"
+   },
+   "broadsheet_photos": {
+    "on": "a photo or two",
+    "off": "all type, no photos"
+   },
+   "broadsheet_columns": {
+    "six": "six columns (three on a tall screen)",
+    "four": "four columns",
+    "three": "three columns"
+   },
+   "broadsheet_rules": {
+    "on": "rules between the columns",
+    "off": "no column rules"
+   },
+   "signs_signs": {
+    "four": "a street of signs",
+    "two": "a quiet street, a few signs",
+    "five": "a crowded street"
+   },
+   "signs_rain": {
+    "steady": "a steady rain",
+    "heavy": "a downpour",
+    "off": "a dry night"
+   },
+   "signs_flicker": {
+    "normal": "a stutter now and then",
+    "rare": "steady signs, rarely a stutter",
+    "often": "buzzing, flickering signs"
+   },
+   "signs_wall": {
+    "brick": "a brick wall",
+    "plain": "a plain wall"
+   },
+   "topo_route": {
+    "on": "a route draws itself to an objective",
+    "off": "just the map"
+   },
+   "topo_contours": {
+    "normal": "contours at an even interval",
+    "sparse": "fewer contours, open ground",
+    "dense": "close contours, steep ground"
+   },
+   "topo_refs": {
+    "on": "a lettered and numbered grid",
+    "off": "no grid"
+   },
+   "topo_markers": {
+    "on": "north arrow and scale bar",
+    "off": "no north arrow or scale bar"
+   },
+   "sunprint_plants": {
+    "mixed": "fern fronds and leaves",
+    "ferns": "fern fronds only",
+    "leaves": "leaves only"
+   },
+   "sunprint_count": {
+    "normal": "a few of each",
+    "few": "just one or two",
+    "many": "a crowded print"
+   },
+   "sunprint_edges": {
+    "soft": "soft edges, as if lifted a little off the paper",
+    "crisp": "crisp edges, pressed flat"
+   },
+   "sunprint_develop": {
+    "normal": "develops at an even pace",
+    "slow": "develops slowly, holds long",
+    "fast": "develops quickly"
+   },
+   "chalk_content": {
+    "mixed": "equations, plots and flowcharts",
+    "equations": "lines of working only",
+    "plots": "plots only",
+    "flowcharts": "flowcharts only"
+   },
+   "chalk_wipe": {
+    "eraser": "an eraser wipes the full board, band by band",
+    "clean": "the full board clears at once"
+   },
+   "chalk_colors": {
+    "mixed": "white chalk with colored chalk",
+    "white": "white chalk only"
+   },
+   "chalk_ghosts": {
+    "on": "ghosts of old lessons in the board",
+    "off": "a clean board"
+   },
+   "mode": {
+    "live": "your coding agents' real tool calls, as they happen",
+    "ambient": "made-up but realistic coding sessions; reads nothing, no agent needed",
+    "art": "just the themed background: no cards, no label"
+   },
+   "corner": {
+    "off": "no hot corner; open the settings from the right-click menu or the Start menu",
+    "top-left": "rest the mouse in the top-left corner of a screen to open the settings",
+    "top-right": "rest the mouse in the top-right corner of a screen to open the settings",
+    "bottom-left": "rest the mouse in the bottom-left corner of a screen to open the settings",
+    "bottom-right": "rest the mouse in the bottom-right corner of a screen to open the settings"
+   },
+   "masked": {
+    "dots": "a row of dots",
+    "words": "a word in brackets, a different one each time: [REDACTED], [EXPUNGED], [WITHHELD] and so on",
+    "blocks": "solid blocks, like a censor's marker",
+    "stars": "asterisks, like a password box",
+    "noise": "random gibberish, made up fresh, never from the hidden text"
+   }
+  },
+  "options": {
+   "pixel": [
+    "pixel_density",
+    "pixel_glyphs",
+    "pixel_flow",
+    "pixel_trails"
+   ],
+   "code": [
+    "code_density",
+    "code_glyphs",
+    "code_heads",
+    "code_speed"
+   ],
+   "stars": [
+    "stars_density",
+    "stars_speed",
+    "stars_streaks",
+    "stars_direction"
+   ],
+   "static": [
+    "static_grain",
+    "static_band",
+    "static_tint",
+    "static_flicker"
+   ],
+   "snow": [
+    "snow_amount",
+    "snow_wind",
+    "snow_flakes",
+    "snow_settle"
+   ],
+   "grid": [
+    "grid_sun",
+    "grid_stripes",
+    "grid_scroll",
+    "grid_horizon"
+   ],
+   "draft": [
+    "draft_shapes",
+    "draft_dimensions",
+    "draft_grid",
+    "draft_title"
+   ],
+   "halftone": [
+    "halftone_dots",
+    "halftone_inks",
+    "halftone_drift",
+    "halftone_misprint"
+   ],
+   "record": [
+    "record_spin",
+    "record_direction",
+    "record_speed",
+    "record_place"
+   ],
+   "jukebox": [
+    "jukebox_place",
+    "jukebox_bands",
+    "jukebox_bubbles",
+    "jukebox_grille"
+   ],
+   "starburst": [
+    "starburst_shapes",
+    "starburst_count",
+    "starburst_spin",
+    "starburst_colors"
+   ],
+   "testcard": [
+    "testcard_roll",
+    "testcard_snow",
+    "testcard_plate",
+    "testcard_border"
+   ],
+   "print": [
+    "print_pattern",
+    "print_drift",
+    "print_scale",
+    "print_ink"
+   ],
+   "stop": [
+    "stop_text",
+    "stop_cursor",
+    "stop_message",
+    "stop_place"
+   ],
+   "notebook": [
+    "notebook_paper",
+    "notebook_margin",
+    "notebook_doodles",
+    "notebook_holes"
+   ],
+   "oracle": [
+    "oracle_direction",
+    "oracle_strokes",
+    "oracle_red",
+    "oracle_scales"
+   ],
+   "orb": [
+    "orb_spin",
+    "orb_light",
+    "orb_glow",
+    "orb_cage"
+   ],
+   "cascade": [
+    "cascade_density",
+    "cascade_layers",
+    "cascade_glyphs",
+    "cascade_heads"
+   ],
+   "scope": [
+    "scope_signal",
+    "scope_afterglow",
+    "scope_graticule",
+    "scope_sides"
+   ],
+   "radar": [
+    "radar_sweep",
+    "radar_contacts",
+    "radar_clutter",
+    "radar_rings"
+   ],
+   "textmode": [
+    "textmode_clock",
+    "textmode_bars",
+    "textmode_shade",
+    "textmode_cursor"
+   ],
+   "broadsheet": [
+    "broadsheet_ink",
+    "broadsheet_photos",
+    "broadsheet_columns",
+    "broadsheet_rules"
+   ],
+   "signs": [
+    "signs_signs",
+    "signs_rain",
+    "signs_flicker",
+    "signs_wall"
+   ],
+   "topo": [
+    "topo_route",
+    "topo_contours",
+    "topo_refs",
+    "topo_markers"
+   ],
+   "sunprint": [
+    "sunprint_plants",
+    "sunprint_count",
+    "sunprint_edges",
+    "sunprint_develop"
+   ],
+   "chalk": [
+    "chalk_content",
+    "chalk_wipe",
+    "chalk_colors",
+    "chalk_ghosts"
+   ]
+  },
+  "theme_rain": {
+   "phosphor": "pixel",
+   "drafting": "draft",
+   "newsprint": "broadsheet",
+   "nightprint": "broadsheet",
+   "neon": "signs",
+   "fieldops": "topo",
+   "duplicator": "halftone",
+   "sleeve": "record",
+   "matrix": "cascade",
+   "amber": "radar",
+   "synthwave": "grid",
+   "msdos": "textmode",
+   "bsod": "stop",
+   "cyanotype": "sunprint",
+   "notebook": "notebook",
+   "oracle": "oracle",
+   "orb": "orb",
+   "scope": "scope",
+   "chalkboard": "chalk"
+  },
+  "ranges": {
+   "type_speed": [
+    1,
+    20
+   ],
+   "linger": [
+    2,
+    30
+   ],
+   "cards": [
+    1,
+    6
+   ],
+   "intensity": [
+    0,
+    10
+   ],
+   "glass": [
+    20,
+    95
+   ],
+   "grain": [
+    0,
+    10
+   ]
+  }
+ },
+ "window_defaults_all": {
+  "port": 47833,
+  "commands_only": false,
+  "paused": false,
+  "mask_user": true,
+  "mask_email": true,
+  "masked": "dots",
+  "label": "CLAUDE :: live tool feed",
+  "mode": "live",
+  "theme": "phosphor",
+  "palette": "theme",
+  "rain": "theme",
+  "font": "theme",
+  "transition": "theme",
+  "type_speed": 5,
+  "linger": 7,
+  "cards": 4,
+  "intensity": 5,
+  "glass": 58,
+  "grain": 5,
+  "corner": "top-left",
+  "screens": "all",
+  "tray": true,
+  "agent_claude": true,
+  "agent_gemini": false,
+  "agent_codex": false,
+  "pixel_density": "normal",
+  "pixel_glyphs": "bits",
+  "pixel_flow": "down",
+  "pixel_trails": "normal",
+  "code_density": "normal",
+  "code_glyphs": "mixed",
+  "code_heads": "bright",
+  "code_speed": "normal",
+  "stars_density": "normal",
+  "stars_speed": "cruise",
+  "stars_streaks": "on",
+  "stars_direction": "in",
+  "static_grain": "fine",
+  "static_band": "on",
+  "static_tint": "mono",
+  "static_flicker": "normal",
+  "snow_amount": "normal",
+  "snow_wind": "sway",
+  "snow_flakes": "mixed",
+  "snow_settle": "off",
+  "grid_sun": "on",
+  "grid_stripes": "on",
+  "grid_scroll": "on",
+  "grid_horizon": "mid",
+  "draft_shapes": "mixed",
+  "draft_dimensions": "on",
+  "draft_grid": "fine",
+  "draft_title": "on",
+  "halftone_dots": "fine",
+  "halftone_inks": "two",
+  "halftone_drift": "slow",
+  "halftone_misprint": "on",
+  "record_spin": "on",
+  "record_direction": "clockwise",
+  "record_speed": "33",
+  "record_place": "corner",
+  "jukebox_place": "corner",
+  "jukebox_bands": "shifting",
+  "jukebox_bubbles": "on",
+  "jukebox_grille": "on",
+  "starburst_shapes": "mixed",
+  "starburst_count": "normal",
+  "starburst_spin": "slow",
+  "starburst_colors": "mixed",
+  "testcard_roll": "on",
+  "testcard_snow": "light",
+  "testcard_plate": "on",
+  "testcard_border": "checker",
+  "print_pattern": "diamonds",
+  "print_drift": "slow",
+  "print_scale": "normal",
+  "print_ink": "dim",
+  "stop_text": "faint",
+  "stop_cursor": "blink",
+  "stop_message": "full",
+  "stop_place": "top",
+  "notebook_paper": "ruled",
+  "notebook_margin": "on",
+  "notebook_doodles": "pencil",
+  "notebook_holes": "on",
+  "oracle_direction": "clockwise",
+  "oracle_strokes": "normal",
+  "oracle_red": "on",
+  "oracle_scales": "on",
+  "orb_spin": "right",
+  "orb_light": "high-left",
+  "orb_glow": "normal",
+  "orb_cage": "on",
+  "cascade_density": "normal",
+  "cascade_layers": "three",
+  "cascade_glyphs": "mixed",
+  "cascade_heads": "white",
+  "scope_signal": "cycle",
+  "scope_afterglow": "normal",
+  "scope_graticule": "on",
+  "scope_sides": "on",
+  "radar_sweep": "clockwise",
+  "radar_contacts": "few",
+  "radar_clutter": "on",
+  "radar_rings": "on",
+  "textmode_clock": "24h",
+  "textmode_bars": "on",
+  "textmode_shade": "light",
+  "textmode_cursor": "on",
+  "broadsheet_ink": "normal",
+  "broadsheet_photos": "on",
+  "broadsheet_columns": "six",
+  "broadsheet_rules": "on",
+  "signs_signs": "four",
+  "signs_rain": "steady",
+  "signs_flicker": "normal",
+  "signs_wall": "brick",
+  "topo_route": "on",
+  "topo_contours": "normal",
+  "topo_refs": "on",
+  "topo_markers": "on",
+  "sunprint_plants": "mixed",
+  "sunprint_count": "normal",
+  "sunprint_edges": "soft",
+  "sunprint_develop": "normal",
+  "chalk_content": "mixed",
+  "chalk_wipe": "eraser",
+  "chalk_colors": "mixed",
+  "chalk_ghosts": "on"
+ },
+ "window_cases": [
+  {
+   "settings": {},
+   "window_settings": {
+    "port": 47833,
+    "commands_only": false,
+    "paused": false,
+    "mask_user": true,
+    "mask_email": true,
+    "masked": "dots",
+    "label": "CLAUDE :: live tool feed",
+    "mode": "live",
+    "theme": "phosphor",
+    "palette": "theme",
+    "rain": "theme",
+    "font": "theme",
+    "transition": "theme",
+    "type_speed": 5,
+    "linger": 7,
+    "cards": 4,
+    "intensity": 5,
+    "glass": 58,
+    "grain": 5,
+    "corner": "top-left",
+    "screens": "all",
+    "tray": true,
+    "agent_claude": true,
+    "agent_gemini": false,
+    "agent_codex": false,
+    "pixel_density": "normal",
+    "pixel_glyphs": "bits",
+    "pixel_flow": "down",
+    "pixel_trails": "normal",
+    "code_density": "normal",
+    "code_glyphs": "mixed",
+    "code_heads": "bright",
+    "code_speed": "normal",
+    "stars_density": "normal",
+    "stars_speed": "cruise",
+    "stars_streaks": "on",
+    "stars_direction": "in",
+    "static_grain": "fine",
+    "static_band": "on",
+    "static_tint": "mono",
+    "static_flicker": "normal",
+    "snow_amount": "normal",
+    "snow_wind": "sway",
+    "snow_flakes": "mixed",
+    "snow_settle": "off",
+    "grid_sun": "on",
+    "grid_stripes": "on",
+    "grid_scroll": "on",
+    "grid_horizon": "mid",
+    "draft_shapes": "mixed",
+    "draft_dimensions": "on",
+    "draft_grid": "fine",
+    "draft_title": "on",
+    "halftone_dots": "fine",
+    "halftone_inks": "two",
+    "halftone_drift": "slow",
+    "halftone_misprint": "on",
+    "record_spin": "on",
+    "record_direction": "clockwise",
+    "record_speed": "33",
+    "record_place": "corner",
+    "jukebox_place": "corner",
+    "jukebox_bands": "shifting",
+    "jukebox_bubbles": "on",
+    "jukebox_grille": "on",
+    "starburst_shapes": "mixed",
+    "starburst_count": "normal",
+    "starburst_spin": "slow",
+    "starburst_colors": "mixed",
+    "testcard_roll": "on",
+    "testcard_snow": "light",
+    "testcard_plate": "on",
+    "testcard_border": "checker",
+    "print_pattern": "diamonds",
+    "print_drift": "slow",
+    "print_scale": "normal",
+    "print_ink": "dim",
+    "stop_text": "faint",
+    "stop_cursor": "blink",
+    "stop_message": "full",
+    "stop_place": "top",
+    "notebook_paper": "ruled",
+    "notebook_margin": "on",
+    "notebook_doodles": "pencil",
+    "notebook_holes": "on",
+    "oracle_direction": "clockwise",
+    "oracle_strokes": "normal",
+    "oracle_red": "on",
+    "oracle_scales": "on",
+    "orb_spin": "right",
+    "orb_light": "high-left",
+    "orb_glow": "normal",
+    "orb_cage": "on",
+    "cascade_density": "normal",
+    "cascade_layers": "three",
+    "cascade_glyphs": "mixed",
+    "cascade_heads": "white",
+    "scope_signal": "cycle",
+    "scope_afterglow": "normal",
+    "scope_graticule": "on",
+    "scope_sides": "on",
+    "radar_sweep": "clockwise",
+    "radar_contacts": "few",
+    "radar_clutter": "on",
+    "radar_rings": "on",
+    "textmode_clock": "24h",
+    "textmode_bars": "on",
+    "textmode_shade": "light",
+    "textmode_cursor": "on",
+    "broadsheet_ink": "normal",
+    "broadsheet_photos": "on",
+    "broadsheet_columns": "six",
+    "broadsheet_rules": "on",
+    "signs_signs": "four",
+    "signs_rain": "steady",
+    "signs_flicker": "normal",
+    "signs_wall": "brick",
+    "topo_route": "on",
+    "topo_contours": "normal",
+    "topo_refs": "on",
+    "topo_markers": "on",
+    "sunprint_plants": "mixed",
+    "sunprint_count": "normal",
+    "sunprint_edges": "soft",
+    "sunprint_develop": "normal",
+    "chalk_content": "mixed",
+    "chalk_wipe": "eraser",
+    "chalk_colors": "mixed",
+    "chalk_ghosts": "on"
+   }
+  },
+  {
+   "settings": {
+    "theme": "neon",
+    "cards": "x",
+    "orb_spin": "nope",
+    "extra": 1,
+    "label": "é"
+   },
+   "window_settings": {
+    "port": 47833,
+    "commands_only": false,
+    "paused": false,
+    "mask_user": true,
+    "mask_email": true,
+    "masked": "dots",
+    "label": "é",
+    "mode": "live",
+    "theme": "neon",
+    "palette": "theme",
+    "rain": "theme",
+    "font": "theme",
+    "transition": "theme",
+    "type_speed": 5,
+    "linger": 7,
+    "cards": "x",
+    "intensity": 5,
+    "glass": 58,
+    "grain": 5,
+    "corner": "top-left",
+    "screens": "all",
+    "tray": true,
+    "agent_claude": true,
+    "agent_gemini": false,
+    "agent_codex": false,
+    "pixel_density": "normal",
+    "pixel_glyphs": "bits",
+    "pixel_flow": "down",
+    "pixel_trails": "normal",
+    "code_density": "normal",
+    "code_glyphs": "mixed",
+    "code_heads": "bright",
+    "code_speed": "normal",
+    "stars_density": "normal",
+    "stars_speed": "cruise",
+    "stars_streaks": "on",
+    "stars_direction": "in",
+    "static_grain": "fine",
+    "static_band": "on",
+    "static_tint": "mono",
+    "static_flicker": "normal",
+    "snow_amount": "normal",
+    "snow_wind": "sway",
+    "snow_flakes": "mixed",
+    "snow_settle": "off",
+    "grid_sun": "on",
+    "grid_stripes": "on",
+    "grid_scroll": "on",
+    "grid_horizon": "mid",
+    "draft_shapes": "mixed",
+    "draft_dimensions": "on",
+    "draft_grid": "fine",
+    "draft_title": "on",
+    "halftone_dots": "fine",
+    "halftone_inks": "two",
+    "halftone_drift": "slow",
+    "halftone_misprint": "on",
+    "record_spin": "on",
+    "record_direction": "clockwise",
+    "record_speed": "33",
+    "record_place": "corner",
+    "jukebox_place": "corner",
+    "jukebox_bands": "shifting",
+    "jukebox_bubbles": "on",
+    "jukebox_grille": "on",
+    "starburst_shapes": "mixed",
+    "starburst_count": "normal",
+    "starburst_spin": "slow",
+    "starburst_colors": "mixed",
+    "testcard_roll": "on",
+    "testcard_snow": "light",
+    "testcard_plate": "on",
+    "testcard_border": "checker",
+    "print_pattern": "diamonds",
+    "print_drift": "slow",
+    "print_scale": "normal",
+    "print_ink": "dim",
+    "stop_text": "faint",
+    "stop_cursor": "blink",
+    "stop_message": "full",
+    "stop_place": "top",
+    "notebook_paper": "ruled",
+    "notebook_margin": "on",
+    "notebook_doodles": "pencil",
+    "notebook_holes": "on",
+    "oracle_direction": "clockwise",
+    "oracle_strokes": "normal",
+    "oracle_red": "on",
+    "oracle_scales": "on",
+    "orb_spin": "right",
+    "orb_light": "high-left",
+    "orb_glow": "normal",
+    "orb_cage": "on",
+    "cascade_density": "normal",
+    "cascade_layers": "three",
+    "cascade_glyphs": "mixed",
+    "cascade_heads": "white",
+    "scope_signal": "cycle",
+    "scope_afterglow": "normal",
+    "scope_graticule": "on",
+    "scope_sides": "on",
+    "radar_sweep": "clockwise",
+    "radar_contacts": "few",
+    "radar_clutter": "on",
+    "radar_rings": "on",
+    "textmode_clock": "24h",
+    "textmode_bars": "on",
+    "textmode_shade": "light",
+    "textmode_cursor": "on",
+    "broadsheet_ink": "normal",
+    "broadsheet_photos": "on",
+    "broadsheet_columns": "six",
+    "broadsheet_rules": "on",
+    "signs_signs": "four",
+    "signs_rain": "steady",
+    "signs_flicker": "normal",
+    "signs_wall": "brick",
+    "topo_route": "on",
+    "topo_contours": "normal",
+    "topo_refs": "on",
+    "topo_markers": "on",
+    "sunprint_plants": "mixed",
+    "sunprint_count": "normal",
+    "sunprint_edges": "soft",
+    "sunprint_develop": "normal",
+    "chalk_content": "mixed",
+    "chalk_wipe": "eraser",
+    "chalk_colors": "mixed",
+    "chalk_ghosts": "on"
+   }
+  }
+ ],
+ "post_change": {
+  "body": {
+   "cards": 2,
+   "mask_email": false,
+   "port": 1,
+   "label": "héllo ☃",
+   "glass": 5,
+   "theme": "neon",
+   "orb_spin": "nope",
+   "linger": true
+  },
+  "settings": {
+   "port": 47833,
+   "commands_only": false,
+   "paused": false,
+   "mask_user": true,
+   "mask_email": false,
+   "masked": "dots",
+   "label": "héllo ☃",
+   "mode": "live",
+   "theme": "neon",
+   "palette": "theme",
+   "rain": "theme",
+   "font": "theme",
+   "transition": "theme",
+   "type_speed": 5,
+   "linger": 7,
+   "cards": 2,
+   "intensity": 5,
+   "glass": 58,
+   "grain": 5,
+   "corner": "top-left",
+   "screens": "all",
+   "tray": true,
+   "agent_claude": true,
+   "agent_gemini": false,
+   "agent_codex": false,
+   "pixel_density": "normal",
+   "pixel_glyphs": "bits",
+   "pixel_flow": "down",
+   "pixel_trails": "normal",
+   "code_density": "normal",
+   "code_glyphs": "mixed",
+   "code_heads": "bright",
+   "code_speed": "normal",
+   "stars_density": "normal",
+   "stars_speed": "cruise",
+   "stars_streaks": "on",
+   "stars_direction": "in",
+   "static_grain": "fine",
+   "static_band": "on",
+   "static_tint": "mono",
+   "static_flicker": "normal",
+   "snow_amount": "normal",
+   "snow_wind": "sway",
+   "snow_flakes": "mixed",
+   "snow_settle": "off",
+   "grid_sun": "on",
+   "grid_stripes": "on",
+   "grid_scroll": "on",
+   "grid_horizon": "mid",
+   "draft_shapes": "mixed",
+   "draft_dimensions": "on",
+   "draft_grid": "fine",
+   "draft_title": "on",
+   "halftone_dots": "fine",
+   "halftone_inks": "two",
+   "halftone_drift": "slow",
+   "halftone_misprint": "on",
+   "record_spin": "on",
+   "record_direction": "clockwise",
+   "record_speed": "33",
+   "record_place": "corner",
+   "jukebox_place": "corner",
+   "jukebox_bands": "shifting",
+   "jukebox_bubbles": "on",
+   "jukebox_grille": "on",
+   "starburst_shapes": "mixed",
+   "starburst_count": "normal",
+   "starburst_spin": "slow",
+   "starburst_colors": "mixed",
+   "testcard_roll": "on",
+   "testcard_snow": "light",
+   "testcard_plate": "on",
+   "testcard_border": "checker",
+   "print_pattern": "diamonds",
+   "print_drift": "slow",
+   "print_scale": "normal",
+   "print_ink": "dim",
+   "stop_text": "faint",
+   "stop_cursor": "blink",
+   "stop_message": "full",
+   "stop_place": "top",
+   "notebook_paper": "ruled",
+   "notebook_margin": "on",
+   "notebook_doodles": "pencil",
+   "notebook_holes": "on",
+   "oracle_direction": "clockwise",
+   "oracle_strokes": "normal",
+   "oracle_red": "on",
+   "oracle_scales": "on",
+   "orb_spin": "right",
+   "orb_light": "high-left",
+   "orb_glow": "normal",
+   "orb_cage": "on",
+   "cascade_density": "normal",
+   "cascade_layers": "three",
+   "cascade_glyphs": "mixed",
+   "cascade_heads": "white",
+   "scope_signal": "cycle",
+   "scope_afterglow": "normal",
+   "scope_graticule": "on",
+   "scope_sides": "on",
+   "radar_sweep": "clockwise",
+   "radar_contacts": "few",
+   "radar_clutter": "on",
+   "radar_rings": "on",
+   "textmode_clock": "24h",
+   "textmode_bars": "on",
+   "textmode_shade": "light",
+   "textmode_cursor": "on",
+   "broadsheet_ink": "normal",
+   "broadsheet_photos": "on",
+   "broadsheet_columns": "six",
+   "broadsheet_rules": "on",
+   "signs_signs": "four",
+   "signs_rain": "steady",
+   "signs_flicker": "normal",
+   "signs_wall": "brick",
+   "topo_route": "on",
+   "topo_contours": "normal",
+   "topo_refs": "on",
+   "topo_markers": "on",
+   "sunprint_plants": "mixed",
+   "sunprint_count": "normal",
+   "sunprint_edges": "soft",
+   "sunprint_develop": "normal",
+   "chalk_content": "mixed",
+   "chalk_wipe": "eraser",
+   "chalk_colors": "mixed",
+   "chalk_ghosts": "on"
+  },
+  "refused": [
+   "port",
+   "glass",
+   "orb_spin",
+   "linger"
+  ],
+  "file_text": "{\n  \"port\": 47833,\n  \"commands_only\": false,\n  \"paused\": false,\n  \"mask_user\": true,\n  \"mask_email\": false,\n  \"masked\": \"dots\",\n  \"label\": \"h\\u00e9llo \\u2603\",\n  \"mode\": \"live\",\n  \"theme\": \"neon\",\n  \"palette\": \"theme\",\n  \"rain\": \"theme\",\n  \"font\": \"theme\",\n  \"transition\": \"theme\",\n  \"type_speed\": 5,\n  \"linger\": 7,\n  \"cards\": 2,\n  \"intensity\": 5,\n  \"glass\": 58,\n  \"grain\": 5,\n  \"corner\": \"top-left\",\n  \"screens\": \"all\",\n  \"tray\": true,\n  \"agent_claude\": true,\n  \"agent_gemini\": false,\n  \"agent_codex\": false,\n  \"pixel_density\": \"normal\",\n  \"pixel_glyphs\": \"bits\",\n  \"pixel_flow\": \"down\",\n  \"pixel_trails\": \"normal\",\n  \"code_density\": \"normal\",\n  \"code_glyphs\": \"mixed\",\n  \"code_heads\": \"bright\",\n  \"code_speed\": \"normal\",\n  \"stars_density\": \"normal\",\n  \"stars_speed\": \"cruise\",\n  \"stars_streaks\": \"on\",\n  \"stars_direction\": \"in\",\n  \"static_grain\": \"fine\",\n  \"static_band\": \"on\",\n  \"static_tint\": \"mono\",\n  \"static_flicker\": \"normal\",\n  \"snow_amount\": \"normal\",\n  \"snow_wind\": \"sway\",\n  \"snow_flakes\": \"mixed\",\n  \"snow_settle\": \"off\",\n  \"grid_sun\": \"on\",\n  \"grid_stripes\": \"on\",\n  \"grid_scroll\": \"on\",\n  \"grid_horizon\": \"mid\",\n  \"draft_shapes\": \"mixed\",\n  \"draft_dimensions\": \"on\",\n  \"draft_grid\": \"fine\",\n  \"draft_title\": \"on\",\n  \"halftone_dots\": \"fine\",\n  \"halftone_inks\": \"two\",\n  \"halftone_drift\": \"slow\",\n  \"halftone_misprint\": \"on\",\n  \"record_spin\": \"on\",\n  \"record_direction\": \"clockwise\",\n  \"record_speed\": \"33\",\n  \"record_place\": \"corner\",\n  \"jukebox_place\": \"corner\",\n  \"jukebox_bands\": \"shifting\",\n  \"jukebox_bubbles\": \"on\",\n  \"jukebox_grille\": \"on\",\n  \"starburst_shapes\": \"mixed\",\n  \"starburst_count\": \"normal\",\n  \"starburst_spin\": \"slow\",\n  \"starburst_colors\": \"mixed\",\n  \"testcard_roll\": \"on\",\n  \"testcard_snow\": \"light\",\n  \"testcard_plate\": \"on\",\n  \"testcard_border\": \"checker\",\n  \"print_pattern\": \"diamonds\",\n  \"print_drift\": \"slow\",\n  \"print_scale\": \"normal\",\n  \"print_ink\": \"dim\",\n  \"stop_text\": \"faint\",\n  \"stop_cursor\": \"blink\",\n  \"stop_message\": \"full\",\n  \"stop_place\": \"top\",\n  \"notebook_paper\": \"ruled\",\n  \"notebook_margin\": \"on\",\n  \"notebook_doodles\": \"pencil\",\n  \"notebook_holes\": \"on\",\n  \"oracle_direction\": \"clockwise\",\n  \"oracle_strokes\": \"normal\",\n  \"oracle_red\": \"on\",\n  \"oracle_scales\": \"on\",\n  \"orb_spin\": \"right\",\n  \"orb_light\": \"high-left\",\n  \"orb_glow\": \"normal\",\n  \"orb_cage\": \"on\",\n  \"cascade_density\": \"normal\",\n  \"cascade_layers\": \"three\",\n  \"cascade_glyphs\": \"mixed\",\n  \"cascade_heads\": \"white\",\n  \"scope_signal\": \"cycle\",\n  \"scope_afterglow\": \"normal\",\n  \"scope_graticule\": \"on\",\n  \"scope_sides\": \"on\",\n  \"radar_sweep\": \"clockwise\",\n  \"radar_contacts\": \"few\",\n  \"radar_clutter\": \"on\",\n  \"radar_rings\": \"on\",\n  \"textmode_clock\": \"24h\",\n  \"textmode_bars\": \"on\",\n  \"textmode_shade\": \"light\",\n  \"textmode_cursor\": \"on\",\n  \"broadsheet_ink\": \"normal\",\n  \"broadsheet_photos\": \"on\",\n  \"broadsheet_columns\": \"six\",\n  \"broadsheet_rules\": \"on\",\n  \"signs_signs\": \"four\",\n  \"signs_rain\": \"steady\",\n  \"signs_flicker\": \"normal\",\n  \"signs_wall\": \"brick\",\n  \"topo_route\": \"on\",\n  \"topo_contours\": \"normal\",\n  \"topo_refs\": \"on\",\n  \"topo_markers\": \"on\",\n  \"sunprint_plants\": \"mixed\",\n  \"sunprint_count\": \"normal\",\n  \"sunprint_edges\": \"soft\",\n  \"sunprint_develop\": \"normal\",\n  \"chalk_content\": \"mixed\",\n  \"chalk_wipe\": \"eraser\",\n  \"chalk_colors\": \"mixed\",\n  \"chalk_ghosts\": \"on\"\n}\n",
+  "feed": {
+   "tune": {
+    "typeSpeed": 5,
+    "linger": 7,
+    "cards": 2,
+    "rain": 5,
+    "glass": 58,
+    "grain": 5
+   },
+   "look": {
+    "theme": "neon",
+    "palette": "theme",
+    "rain": "theme",
+    "font": "theme",
+    "transition": "theme"
+   },
+   "label": "héllo ☃"
+  }
+ },
+ "post_reset": {
+  "settings": {
+   "port": 47833,
+   "commands_only": false,
+   "paused": true,
+   "mask_user": true,
+   "mask_email": true,
+   "masked": "dots",
+   "label": "CLAUDE :: live tool feed",
+   "mode": "ambient",
+   "theme": "phosphor",
+   "palette": "theme",
+   "rain": "theme",
+   "font": "theme",
+   "transition": "theme",
+   "type_speed": 5,
+   "linger": 7,
+   "cards": 4,
+   "intensity": 5,
+   "glass": 30,
+   "grain": 5,
+   "corner": "top-left",
+   "screens": "all",
+   "tray": true,
+   "agent_claude": true,
+   "agent_gemini": false,
+   "agent_codex": false,
+   "pixel_density": "normal",
+   "pixel_glyphs": "bits",
+   "pixel_flow": "down",
+   "pixel_trails": "normal",
+   "code_density": "normal",
+   "code_glyphs": "mixed",
+   "code_heads": "bright",
+   "code_speed": "normal",
+   "stars_density": "normal",
+   "stars_speed": "cruise",
+   "stars_streaks": "on",
+   "stars_direction": "in",
+   "static_grain": "fine",
+   "static_band": "on",
+   "static_tint": "mono",
+   "static_flicker": "normal",
+   "snow_amount": "normal",
+   "snow_wind": "sway",
+   "snow_flakes": "mixed",
+   "snow_settle": "off",
+   "grid_sun": "on",
+   "grid_stripes": "on",
+   "grid_scroll": "on",
+   "grid_horizon": "mid",
+   "draft_shapes": "mixed",
+   "draft_dimensions": "on",
+   "draft_grid": "fine",
+   "draft_title": "on",
+   "halftone_dots": "fine",
+   "halftone_inks": "two",
+   "halftone_drift": "slow",
+   "halftone_misprint": "on",
+   "record_spin": "on",
+   "record_direction": "clockwise",
+   "record_speed": "33",
+   "record_place": "corner",
+   "jukebox_place": "corner",
+   "jukebox_bands": "shifting",
+   "jukebox_bubbles": "on",
+   "jukebox_grille": "on",
+   "starburst_shapes": "mixed",
+   "starburst_count": "normal",
+   "starburst_spin": "slow",
+   "starburst_colors": "mixed",
+   "testcard_roll": "on",
+   "testcard_snow": "light",
+   "testcard_plate": "on",
+   "testcard_border": "checker",
+   "print_pattern": "diamonds",
+   "print_drift": "slow",
+   "print_scale": "normal",
+   "print_ink": "dim",
+   "stop_text": "faint",
+   "stop_cursor": "blink",
+   "stop_message": "full",
+   "stop_place": "top",
+   "notebook_paper": "ruled",
+   "notebook_margin": "on",
+   "notebook_doodles": "pencil",
+   "notebook_holes": "on",
+   "oracle_direction": "clockwise",
+   "oracle_strokes": "normal",
+   "oracle_red": "on",
+   "oracle_scales": "on",
+   "orb_spin": "right",
+   "orb_light": "high-left",
+   "orb_glow": "normal",
+   "orb_cage": "on",
+   "cascade_density": "normal",
+   "cascade_layers": "three",
+   "cascade_glyphs": "mixed",
+   "cascade_heads": "white",
+   "scope_signal": "cycle",
+   "scope_afterglow": "normal",
+   "scope_graticule": "on",
+   "scope_sides": "on",
+   "radar_sweep": "clockwise",
+   "radar_contacts": "few",
+   "radar_clutter": "on",
+   "radar_rings": "on",
+   "textmode_clock": "24h",
+   "textmode_bars": "on",
+   "textmode_shade": "light",
+   "textmode_cursor": "on",
+   "broadsheet_ink": "normal",
+   "broadsheet_photos": "on",
+   "broadsheet_columns": "six",
+   "broadsheet_rules": "on",
+   "signs_signs": "four",
+   "signs_rain": "steady",
+   "signs_flicker": "normal",
+   "signs_wall": "brick",
+   "topo_route": "on",
+   "topo_contours": "normal",
+   "topo_refs": "on",
+   "topo_markers": "on",
+   "sunprint_plants": "mixed",
+   "sunprint_count": "normal",
+   "sunprint_edges": "soft",
+   "sunprint_develop": "normal",
+   "chalk_content": "mixed",
+   "chalk_wipe": "eraser",
+   "chalk_colors": "mixed",
+   "chalk_ghosts": "on"
+  },
+  "refused": [
+   "linger"
+  ]
+ },
+ "ambient_label": "AMBIENT :: made-up sessions, nothing real",
+ "ambient_projects": [
+  "orbit",
+  "lantern",
+  "mossgate",
+  "tidepool",
+  "quill",
+  "ferrous",
+  "nimbus",
+  "kestrel",
+  "driftwood",
+  "parcel"
+ ]
+}
