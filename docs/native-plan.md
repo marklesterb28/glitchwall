@@ -286,7 +286,33 @@ Pieces, in order; each one is built, tested against the Python version and commi
      opens with the right title and size and loads the page from the feed with the key (run on a throwaway
      GLITCHWALL_HOME and port, closed by the test); docking by a scripted drag, as the security pass did.
 
-Then: package one exe (zip or installer), update the README's install steps and the measurements.
+6. **One exe, no Python** (planned 2026-11-30; decisions in [docs/adr/0001](adr/0001-one-exe-zip-no-python.md)).
+   Agreed with Lester: a zip on GitHub (`glitchwall.exe` + `WebView2Loader.dll` + `wallpaper\`, no installer); PyPI frozen
+   at 0.5.1; Python runtime code removed with a git tag marking its last version; manual updates (new zip, run
+   `install`, no update check); `.NET` and pywebview leave doctor, WebView2 stays. Found in the code: the Python
+   `glitchwall` command is still the entry point, and the exe lacks only start, stop, status, pause and resume; the rest
+   of Python is fallback (feed, tray and corner, settings window, `renderer = web`).
+   Tickets, each one fresh session, in order (each built, tested, committed on its own; commits ask Lester first):
+   - **6a. Lifecycle commands in Rust.** `start`, `stop`, `status`, `pause`, `resume` in the exe, matching cli.py's
+     output and effects (feed.pid, run-args.json, settings.json); parity tests as in 4b. Small to medium.
+   - **6b. The exe is `glitchwall.exe`, and the zip.** Rename the binary (install paths, autostart value, Start menu
+     and right-click entries, find-by-name code, tests); `tools/build_release.py` makes the zip and prints its SHA-256
+     instead of the wheel; `install` run from an unzipped folder copies exe, DLL and `wallpaper\` into place and
+     replaces an older copy. Retire pypi.yml. Medium.
+   - **6c. Remove Python.** Tag the last Python commit (e.g. `python-last`); delete src/glitchwall/*.py, the Python
+     fallbacks in supervise/corner/settingswin, `renderer = web` and the GLITCHWALL_PYTHON_* switches; move
+     `wallpaper\` out of src/glitchwall; turn the parity tests into fixtures the Rust tests read; trim pyproject to
+     dev tools only. Large; the one that needs the most care.
+   - **6d. Doctor and install notices.** Drop the .NET and pywebview checks (keep Windows build, WebView2, Claude
+     logs); `install` detects an old `uv tool` glitchwall and says how to remove it (never removes it). Small.
+   - **6e. Docs and measurements.** README install steps, commands, FAQ, download and installed sizes, third-party
+     notices (pywebview and pythonnet leave), CONTRIBUTING, AGENTS.md, the site's `uvx` line, PERFORMANCE.md and the
+     README numbers re-measured on the one exe. Small to medium.
+   - **6f. Dress rehearsal.** Build the zip, install it on a clean state (scratch home, and an upgrade over the
+     current uv tool install), run, update, uninstall; then, only with Lester's explicit yes, the version bump and
+     GitHub release (notes with the zip's SHA-256). Small.
+   Order: 6a, 6b, 6c, then 6d and 6e (independent), then 6f. Issues are not on Forgejo yet (`tea` isn't installed), so
+   this list is the ticket list.
 
 ### Piece 2, the feed: how it is split (2026-11-23)
 

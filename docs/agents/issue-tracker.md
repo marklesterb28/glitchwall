@@ -9,9 +9,15 @@ Read them with `gh issue list --repo marklesterb28/glitchwall` when triaging; wo
 
 ## Setup (once)
 
-`tea` is not installed yet. When a skill first needs the tracker: offer the install (name, source, size) and wait
-for a yes; Lester signs in himself (`tea login add`, his token, typed in his own terminal). Check each command's
-flags with `tea <command> --help` before the first use: they vary between tea versions.
+`tea` 0.16.0 is installed (winget Gitea.tea) and signed in to Forgejo (2026-11-30) with a token named `tea` limited to
+this repo (issue read/write, repository read; a repo-limited token can't read the user, so `tea login add` refuses it
+and the login is a hand-written config). Two quirks:
+
+- Claude Desktop's shell sees a private copy of AppData, so the config lives in `~\.config	ea\config.yml` and every
+  command needs `$env:XDG_CONFIG_HOME = "$env:USERPROFILE\.config"` first (also refresh PATH from the registry).
+- Check each command's flags with `tea <command> --help` before first use: they vary between tea versions.
+
+Labels (the five in triage-labels.md) exist on the repo. Issues #1-#6 are piece 6's tickets (6a-6f).
 
 ## Conventions
 
