@@ -38,6 +38,7 @@ mod settings;
 mod settingsctl;
 mod settingsface;
 mod settingsmodel;
+mod settingssound;
 mod settingswin;
 mod supervise;
 mod tray;
@@ -103,6 +104,7 @@ fn run() -> Result<()> {
     if args.get(1).map(String::as_str) == Some("settings") {   // piece 5 (5a: the spike)
         cli::attach_console();
         let fail = |e: String| { eprintln!("glitchwall settings: {e}"); Error::new(HRESULT(-1), e.as_str()) };
+        if let Some(dir) = arg(&args, "--sounds") { return settingssound::write_all(std::path::Path::new(&dir)).map_err(fail); }   // piece 7f: the sounds as WAV files
         if let Some(file) = arg(&args, "--shot") { return settingsface::shot(&args, &file).map_err(fail); }   // piece 7c: one frame to a PNG
         if args.iter().any(|a| a == "--native") { return settingsface::run_window(&args).map_err(fail); }      // piece 7c: the frame in a window
         return settingswin::run(&args).map_err(fail);

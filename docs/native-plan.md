@@ -495,6 +495,18 @@ Pieces, in order; each one is built, tested against the Python version and commi
      Known gaps: the slide and blink were checked by unit tests and timers, not by eye in the live window; the label box
      has no IME or selection; feed calls still block the UI thread; backdrop stills still a placeholder; sound is 7f.
    - **7f. Sound.** Medium-small.
+     **Done 2026-12-02** (`settingssound.rs`, wiring in `settingsctl.rs`, `settingsface.rs`): the seven sounds (tick, click,
+     drum, clack, thunk, off-air, on-air) are built in code from the page's own recipes (decaying noise through filters,
+     bent tones), as 22 kHz mono recordings made once and played with Windows' `PlaySoundW` from memory. No audio files,
+     no new crates (one extra `windows` feature, `Win32_Media_Audio`). The Sound switch mutes and unmutes and plays a
+     clack when turning on; the choice is saved in `settings-sound` in the state folder ("off" = silent; the page used
+     browser storage). Ticks are thinned to one per 35 ms as on the page. Like the page, sound ignores reduced motion.
+     `settings --sounds DIR` writes the seven WAVs; `tests/test_settings_sound.py` checks length, loudness, no clipping and
+     identical bytes between runs, and cargo tests cover the recipes, WAV header and mute parsing.
+     Working set with a live feed: **36.2 MB, 17.2 MB private** (7e 36.3/17.3).
+     Known gaps: not checked by ear; sounds do not overlap (a new one cuts the last); similar to, not identical with,
+     the Web Audio versions; no volume control (the page had none). `test_cli.py` status tests fail only while another
+     glitchwall wallpaper is running on the machine.
    - **7g. Switch over and removal.** Delete the WebView2 code, the loader DLL, settings.html and the bridge; doctor
      drops the WebView2 check; install, build_release.py, README, THIRD_PARTY_NOTICES, PRIVACY, AGENTS.md, site;
      `tests/test_settings_window.py` (opens, title, size, draws a non-blank frame via the window and via `--shot`,

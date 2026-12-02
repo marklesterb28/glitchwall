@@ -513,7 +513,7 @@ fn press(m: &mut Model, id: &Id, now: f64) -> Act {
     match id {
         Id::ResetAll => Act::ResetAll,
         Id::Feedback => Act::Feedback,
-        Id::Sound => { m.muted = !m.muted; Act::Redraw }
+        Id::Sound => { m.muted = !m.muted; m.play(crate::settingsmodel::Sound::Clack); Act::Redraw }
         Id::Pause => { let p = m.paused(); m.set("paused", Json::Bool(!p), true, now); Act::Redraw }
         Id::Switch(i) => { flip(m, *i, now); Act::Redraw }
         Id::Knob(k) => { turn_knob(m, k, 1, true, now); Act::Redraw }

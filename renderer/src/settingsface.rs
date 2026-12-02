@@ -557,6 +557,13 @@ fn first_load(model: &mut Model, api: &mut FeedClient, now: f64) {
 }
 
 /// what the controls asked of the window; then repaint
+/// Play what the model queued (the last one wins, since a new sound cuts the old) and keep the on/off choice saved.
+fn flush_sound(model: &mut Model) {
+    thread_local! { static SAVED: Cell<Option<bool>> = const { Cell::new(None) }; }
+    if let Some(s) = model.take_sounds().pop() { crate::settingssound::play(s); }
+    if SAVED.with(|c| c.replace(Some(model.muted))).is_some_and(|was| was != model.muted) { crate::settingssound::save_muted(model.muted); }
+}
+
 unsafe fn after(h: HWND, act: crate::settingsctl::Act, model: &mut Model) {
     use crate::settingsctl::{Act, Peek, take_peek};
     match act {
@@ -564,6 +571,7 @@ unsafe fn after(h: HWND, act: crate::settingsctl::Act, model: &mut Model) {
         Act::Feedback => crate::settingswin::feedback(),
         _ => {}
     }
+    flush_sound(model);
     unsafe {
         if act != Act::None { let _ = InvalidateRect(h, None, false); }
         if let Some(p) = take_peek() {
@@ -687,7 +695,7 @@ unsafe extern "system" fn wndproc(h: HWND, m: u32, w: WPARAM, l: LPARAM) -> LRES
                     TIMER_CLOCK => WIN.with(|s| {
                         if let Some((_, _, _, model)) = s.borrow_mut().as_mut() {
                             NET.with(|n| { if let Some((api, t)) = n.borrow_mut().as_mut() { model.tick(t.elapsed().as_secs_f64() * 1000.0, api); } });
-                            let _ = model.take_sounds();   // sound comes in 7f
+                            flush_sound(model);
                             let _ = InvalidateRect(h, None, false);
                         }
                     }),
@@ -728,7 +736,7 @@ pub fn run_window(args: &[String]) -> std::result::Result<(), String> {
         let mut rc = RECT::default();
         let _ = GetClientRect(hwnd, &mut rc);
         let sf = soft((rc.right - rc.left) as u32, (rc.bottom - rc.top) as u32, scale).map_err(e)?;
-        WIN.with(|s| *s.borrow_mut() = Some((sf, fonts, p, start_model(args))));
+        WIN.with(|s| *s.borrow_mut() = Some((sf, fonts, p, { let mut m = start_model(args); m.muted = crate::settingssound::load_muted(); m })));
         let _ = SetLayeredWindowAttributes(hwnd, COLORREF(0), 255, LWA_ALPHA);   // for hold-to-peek
         // the real feed, unless this is a test run (`--loaded` shows a canned model)
         if !args.iter().any(|a| a == "--loaded") {

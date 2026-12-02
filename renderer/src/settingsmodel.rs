@@ -372,7 +372,7 @@ impl Model {
         else if self.is_knob(k) { Some(Sound::Click) }
         else { None }
     }
-    fn play(&mut self, s: Sound) { if !self.muted { self.sounds.push(s); } }
+    pub fn play(&mut self, s: Sound) { if !self.muted { self.sounds.push(s); } }
     /// Take the sounds waiting to play.
     pub fn take_sounds(&mut self) -> Vec<Sound> { std::mem::take(&mut self.sounds) }
 
