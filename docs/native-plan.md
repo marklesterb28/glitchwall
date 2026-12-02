@@ -484,6 +484,16 @@ Pieces, in order; each one is built, tested against the Python version and commi
      (real stills are a follow-up); drum animation, glow and the label editor are 7e; sound is 7f.
    - **7e. The label box, glow and polish.** Hand-built editor, caret blink, the text glow and scanlines, drum
      animation (220 ms), reduced-motion respected. Medium.
+     **Done 2026-12-02** (`settingsctl.rs`, `settingsface.rs`): the label box is a hand-built editor (typing, paste with
+     Ctrl+V, arrows, Home/End, Backspace/Delete, Enter, click to place the caret, 80 characters, no IME; hostile pastes are
+     capped and stripped of control characters, unit-tested) with a 550 ms blinking caret that stays solid while typing.
+     Text glow and the brand halo are drawn as offset copies, dark themes only; light themes have none. The drum slides
+     in 220 ms (ease-out, retargets mid-slide, shortest way round) and keeps 7d's dimmer side items. Reduced motion
+     (Windows "animation effects" off) means no blink and no slide. Shots draw a still frame (solid cursor, no slide), so
+     the 7c and 7d band checks stay as they were; `tests/test_settings_controls.py` adds label focus, glow and scan lines.
+     Working set with a live feed: **36.3 MB, 17.3 MB private** (7d 35.8/18.4).
+     Known gaps: the slide and blink were checked by unit tests and timers, not by eye in the live window; the label box
+     has no IME or selection; feed calls still block the UI thread; backdrop stills still a placeholder; sound is 7f.
    - **7f. Sound.** Medium-small.
    - **7g. Switch over and removal.** Delete the WebView2 code, the loader DLL, settings.html and the bridge; doctor
      drops the WebView2 check; install, build_release.py, README, THIRD_PARTY_NOTICES, PRIVACY, AGENTS.md, site;

@@ -230,10 +230,24 @@ fn header(c: &Ctx, m: &Model, w: f32) -> f32 {
     let (bw, cur_w);
     if let Ok(l) = layout(c.fonts, &brand, "GLITCHWALL") {
         bw = width(&l);
+        // the page's `0 0 16px` second shadow: a wide, faint halo under the usual glow
+        if let (Some(g), Ok(hb)) = (p.glow, c.brush(with_alpha(p.glow.unwrap_or_default(), 0.05))) {
+            let _ = g;
+            for (dx, dy) in [(-4.0f32, 0.0f32), (4.0, 0.0), (0.0, -4.0), (0.0, 4.0), (-3.0, -3.0), (3.0, -3.0), (-3.0, 3.0), (3.0, 3.0)] {
+                unsafe { c.rt.DrawTextLayout(D2D_POINT_2F { x: 14.0 + dx, y: 10.0 + dy }, &l, &hb, D2D1_DRAW_TEXT_OPTIONS_NONE); }
+            }
+        }
         c.put(&l, 14.0, 10.0, p.ph, true);
         cur_w = 0.55 * 21.0;
         let cx = 14.0 + bw + 0.1 * 21.0;
-        c.line(cx, 11.1, cur_w, 18.9, p.ph);
+        if crate::settingsctl::blink_on() {   // the block blinks every 550 ms, solid when motion is reduced
+            if let Some(g) = p.glow {
+                if let Ok(gb) = c.brush(with_alpha(g, 0.12)) {
+                    for k in [5.0f32, 3.0, 1.5] { unsafe { c.rt.FillRectangle(&rect(cx - k, 11.1 - k, cur_w + 2.0 * k, 18.9 + 2.0 * k), &gb); } }
+                }
+            }
+            c.line(cx, 11.1, cur_w, 18.9, p.ph);
+        }
     } else { bw = 200.0; }
     let small = Run { size: 9.0, ls: 9.0 * 0.3, lh: 12.6, ..brand };
     if let Ok(l) = layout(c.fonts, &small, "SETTINGS TERMINAL") { c.put(&l, 14.0, 10.0 + 21.0 + 5.0, p.ph_dim, false); }
@@ -458,7 +472,7 @@ fn id_of(s: &str) -> Option<Id> {
     let (k, v) = s.split_once(':').unwrap_or((s, ""));
     Some(match k {
         "resetall" => Id::ResetAll, "feedback" => Id::Feedback, "sound" => Id::Sound, "pause" => Id::Pause, "drum" => Id::Drum,
-        "knob" => Id::Knob(v.into()), "fader" => Id::Fader(v.parse().ok()?), "switch" => Id::Switch(v.parse().ok()?),
+        "label" => Id::Label, "knob" => Id::Knob(v.into()), "fader" => Id::Fader(v.parse().ok()?), "switch" => Id::Switch(v.parse().ok()?),
         _ => return None,
     })
 }
@@ -472,6 +486,7 @@ pub fn shot(args: &[String], path: &str) -> std::result::Result<(), String> {
     let (fonts, p) = palette(args)?;
     let sf = soft(pw, ph, scale).map_err(e)?;
     crate::settingsctl::preview(crate::arg(args, "--hover").and_then(|s| id_of(&s)), crate::arg(args, "--focus").and_then(|s| id_of(&s)));
+    crate::settingsctl::set_env(0.0, false);   // a still frame: the cursor solid, no slide
     paint(&sf, &fonts, &p, &start_model(args)).map_err(e)?;
     save_png(&sf, path).map_err(e)
 }
@@ -489,7 +504,45 @@ thread_local! {
 const TIMER_END: usize = 1;
 const TIMER_CLOCK: usize = 2;
 const TIMER_PEEK: usize = 3;
+const TIMER_BLINK: usize = 4;
+const TIMER_ANIM: usize = 5;
 const PEEK_LOW: f32 = 0.12;
+
+/// the window's own clock for blinking and sliding (the model's clock stands still in a test run)
+fn clock_ms() -> f64 {
+    static T0: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
+    T0.get_or_init(std::time::Instant::now).elapsed().as_secs_f64() * 1000.0
+}
+
+/// Windows' "show animations" switch (Settings, Accessibility, Visual effects): off means reduced motion
+fn reduced_motion() -> bool {
+    use windows::Win32::UI::WindowsAndMessaging::{SystemParametersInfoW, SPI_GETCLIENTAREAANIMATION, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS};
+    let mut on = BOOL(1);
+    unsafe { let _ = SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, Some(&mut on as *mut BOOL as *mut _), SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS(0)); }
+    !on.as_bool()
+}
+
+/// the text on the clipboard, capped (the label box takes 80 characters, so a few thousand is plenty to read)
+fn clipboard_text(h: HWND) -> Option<String> {
+    use windows::Win32::System::DataExchange::{CloseClipboard, GetClipboardData, OpenClipboard};
+    use windows::Win32::System::Memory::{GlobalLock, GlobalUnlock};
+    unsafe {
+        OpenClipboard(h).ok()?;
+        let mut out = None;
+        if let Ok(hd) = GetClipboardData(13) {   // CF_UNICODETEXT
+            let g = windows::Win32::Foundation::HGLOBAL(hd.0);
+            let p = GlobalLock(g) as *const u16;
+            if !p.is_null() {
+                let mut n = 0;
+                while n < 4096 && *p.add(n) != 0 { n += 1; }
+                out = Some(String::from_utf16_lossy(std::slice::from_raw_parts(p, n)));
+                let _ = GlobalUnlock(g);
+            }
+        }
+        let _ = CloseClipboard();
+        out
+    }
+}
 
 fn now_ms() -> f64 { NET.with(|n| n.borrow().as_ref().map(|(_, t)| t.elapsed().as_secs_f64() * 1000.0).unwrap_or(0.0)) }
 
@@ -554,6 +607,7 @@ unsafe extern "system" fn wndproc(h: HWND, m: u32, w: WPARAM, l: LPARAM) -> LRES
                 let hdc = BeginPaint(h, &mut ps);
                 WIN.with(|s| {
                     if let Some((sf, fonts, p, model)) = s.borrow().as_ref() {
+                        crate::settingsctl::set_env(clock_ms(), reduced_motion());
                         let _ = paint(sf, fonts, p, model);
                         let area = WICRect { X: 0, Y: 0, Width: sf.pw as i32, Height: sf.ph as i32 };
                         if let Ok(lock) = sf.bmp.Lock(&area, WICBitmapLockRead.0 as u32) {
@@ -568,6 +622,8 @@ unsafe extern "system" fn wndproc(h: HWND, m: u32, w: WPARAM, l: LPARAM) -> LRES
                     }
                 });
                 let _ = EndPaint(h, &ps);
+                // a slide in progress repaints every 16 ms until it lands
+                if ctl::animating() { SetTimer(h, TIMER_ANIM, 16, None); } else { let _ = KillTimer(h, TIMER_ANIM); }
                 LRESULT(0)
             }
             WM_ERASEBKGND => LRESULT(1),
@@ -617,7 +673,9 @@ unsafe extern "system" fn wndproc(h: HWND, m: u32, w: WPARAM, l: LPARAM) -> LRES
                 LRESULT(0)
             }
             WM_CHAR => {
-                if let Some(ch) = char::from_u32(w.0 as u32) { with_model(h, |m, _| ctl::on_char(m, ch, now_ms())); }
+                if w.0 == 0x16 {   // Ctrl+V
+                    if ctl::label_focused() { if let Some(t) = clipboard_text(h) { with_model(h, |m, _| ctl::on_paste(m, &t, now_ms())); } }
+                } else if let Some(ch) = char::from_u32(w.0 as u32) { with_model(h, |m, _| ctl::on_char(m, ch, now_ms())); }
                 LRESULT(0)
             }
             WM_KILLFOCUS => {
@@ -634,6 +692,8 @@ unsafe extern "system" fn wndproc(h: HWND, m: u32, w: WPARAM, l: LPARAM) -> LRES
                         }
                     }),
                     TIMER_PEEK => peek_step(h),
+                    TIMER_BLINK => { if !IsIconic(h).as_bool() { let _ = InvalidateRect(h, None, false); } }
+                    TIMER_ANIM => { let _ = InvalidateRect(h, None, false); }
                     TIMER_END => PostQuitMessage(0),
                     _ => {}
                 }
@@ -683,6 +743,7 @@ pub fn run_window(args: &[String]) -> std::result::Result<(), String> {
             NET.with(|n| *n.borrow_mut() = Some((api, t0)));
             SetTimer(hwnd, TIMER_CLOCK, 100, None);
         }
+        if !reduced_motion() { SetTimer(hwnd, TIMER_BLINK, 550, None); }   // the cursors blink; with reduced motion they stay solid
         let _ = ShowWindow(hwnd, SW_SHOW);
         let _ = UpdateWindow(hwnd);
         if seconds > 0 { SetTimer(hwnd, TIMER_END, seconds * 1000, None); }

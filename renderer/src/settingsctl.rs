@@ -37,6 +37,18 @@ struct Ui {
     drag: Option<Drag>,
     swatches: Vec<(String, Palette)>,
     peek: Option<Peek>,
+    /// the animation clock (ms) and whether the system asks for less motion; set before each paint
+    clock: f64,
+    reduced: bool,
+    /// label box: caret (in chars), when the last key was typed, and where each caret position sits (x from the text's start)
+    caret: usize,
+    caret_t: f64,
+    label_x: Vec<f32>,
+    label_left: f32,
+    /// drum: the selected item last drawn, how far the strip still has to slide at `shift_t0`
+    drum_si: Option<usize>,
+    shift0: f32,
+    shift_t0: f64,
 }
 
 thread_local! { static UI: RefCell<Ui> = RefCell::new(Ui::default()); }
@@ -90,11 +102,113 @@ pub(crate) fn fader_at(x: f32, left: f32, w: f32, lo: f64, hi: f64) -> f64 {
 pub(crate) fn fader_page(lo: f64, hi: f64) -> f64 { (((hi - lo) / 5.0).round()).max(1.0) }
 
 /// Where drum item `j` sits relative to the selected one `si`, the short way round.
+#[cfg(test)]
 pub(crate) fn drum_offset(j: usize, si: usize, n: usize) -> i32 {
     let n = n as i32;
     let mut d = ((j as i32 - si as i32) % n + n) % n;
     if d > n / 2 { d -= n; }
     d
+}
+
+// ---------------------------------------------------------------- time, blink, motion
+
+pub(crate) const BLINK_MS: f64 = 550.0;
+pub(crate) const SLIDE_MS: f64 = 220.0;
+
+/// Tell the controls what time it is and whether motion is allowed (before each paint).
+pub(crate) fn set_env(clock_ms: f64, reduced: bool) { UI.with(|u| { let mut u = u.borrow_mut(); u.clock = clock_ms; u.reduced = reduced; }); }
+
+/// the cursor blocks' phase: lit for 550 ms, dark for 550 ms, always lit when motion is reduced
+pub(crate) fn blink_phase(clock: f64, reduced: bool) -> bool { reduced || ((clock / BLINK_MS) as u64) % 2 == 0 }
+pub(crate) fn blink_on() -> bool { UI.with(|u| { let u = u.borrow(); blink_phase(u.clock, u.reduced) }) }
+/// the label's caret stays solid while typing, then blinks with the brand cursor
+fn caret_on() -> bool { UI.with(|u| { let u = u.borrow(); u.reduced || u.clock - u.caret_t < BLINK_MS || blink_phase(u.clock, false) }) }
+fn typed() { UI.with(|u| { let mut u = u.borrow_mut(); u.caret_t = u.clock; }); }
+
+/// Is the drum still sliding? (the window keeps a fast timer running while so)
+pub(crate) fn animating() -> bool { UI.with(|u| { let u = u.borrow(); u.shift0 != 0.0 && u.clock - u.shift_t0 < SLIDE_MS }) }
+
+pub(crate) fn ease_out(t: f64) -> f64 { let t = t.clamp(0.0, 1.0); 1.0 - (1.0 - t).powi(3) }
+
+/// Where an item sits, in drum steps from the middle, when the strip still has `shift` steps to slide (wraps to -n/2..n/2).
+pub(crate) fn drum_rel(j: usize, si: usize, n: usize, shift: f32) -> f32 {
+    let n = n as f32;
+    (j as f32 - si as f32 + shift + n / 2.0).rem_euclid(n) - n / 2.0
+}
+
+/// The shift to start from when the selection moves `old` -> `new`, given the shift still left over from before.
+pub(crate) fn drum_retarget(old: usize, new: usize, cur: f32) -> f32 { new as f32 - old as f32 + cur }
+
+/// scale and opacity of an item `a` steps from the middle: 0.85 / 0.5 / 0.28 on the steps, fading out past two
+pub(crate) fn drum_look(a: f32) -> (f32, f32) {
+    let a = a.abs();
+    let alpha = if a <= 1.0 { 0.85 + (0.5 - 0.85) * a } else if a <= 2.0 { 0.5 + (0.28 - 0.5) * (a - 1.0) } else { (0.28 * (1.0 - (a - 2.0) / 0.6)).max(0.0) };
+    (1.0 - a.min(3.0) * 0.1, alpha)
+}
+
+// ---------------------------------------------------------------- the label's text editor
+
+pub(crate) const LABEL_MAX: usize = 80;
+
+/// Clean typed or pasted text for the label: no control characters (a newline ends a paste), never more than `room` characters.
+pub(crate) fn clean_label_input(s: &str, room: usize) -> String {
+    s.chars().take_while(|c| *c != '\n' && *c != '\r').filter(|c| !c.is_control()).take(room).collect()
+}
+
+/// A label being edited: `t` and a caret between characters (an index in 0..=len).
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct LabelEdit { pub t: Vec<char>, pub caret: usize }
+
+impl LabelEdit {
+    pub fn new(s: &str, caret: usize) -> Self {
+        let t: Vec<char> = s.chars().filter(|c| !c.is_control()).take(LABEL_MAX).collect();
+        let caret = caret.min(t.len());
+        LabelEdit { t, caret }
+    }
+    pub fn text(&self) -> String { self.t.iter().collect() }
+    /// returns whether anything changed
+    pub fn insert(&mut self, s: &str) -> bool {
+        let add: Vec<char> = clean_label_input(s, LABEL_MAX.saturating_sub(self.t.len())).chars().collect();
+        if add.is_empty() { return false; }
+        let n = add.len();
+        self.t.splice(self.caret..self.caret, add);
+        self.caret += n;
+        true
+    }
+    pub fn backspace(&mut self) -> bool { if self.caret == 0 { return false; } self.caret -= 1; self.t.remove(self.caret); true }
+    pub fn delete(&mut self) -> bool { if self.caret >= self.t.len() { return false; } self.t.remove(self.caret); true }
+    pub fn left(&mut self) { self.caret = self.caret.saturating_sub(1); }
+    pub fn right(&mut self) { self.caret = (self.caret + 1).min(self.t.len()); }
+    pub fn home(&mut self) { self.caret = 0; }
+    pub fn end(&mut self) { self.caret = self.t.len(); }
+}
+
+/// the caret position nearest to a click `x` px from the text's start, given where each position sits
+pub(crate) fn caret_at(xs: &[f32], x: f32) -> usize {
+    let mut best = (0usize, f32::MAX);
+    for (i, px) in xs.iter().enumerate() { let d = (px - x).abs(); if d < best.1 { best = (i, d); } }
+    best.0
+}
+
+/// UTF-16 length of the first `n` characters (DirectWrite counts in UTF-16 units)
+pub(crate) fn utf16_len(t: &str, n: usize) -> u32 { t.chars().take(n).map(|c| c.len_utf16() as u32).sum() }
+
+/// x of the caret before UTF-16 unit `pos` in a layout
+fn caret_x(l: &windows::Win32::Graphics::DirectWrite::IDWriteTextLayout, pos: u32) -> f32 {
+    let (mut x, mut y, mut m) = (0.0f32, 0.0f32, Default::default());
+    unsafe { let _ = l.HitTestTextPosition(pos, false, &mut x, &mut y, &mut m); }
+    x
+}
+
+fn label_edit(m: &Model) -> LabelEdit {
+    let caret = UI.with(|u| u.borrow().caret);
+    LabelEdit::new(m.text_of("label").unwrap_or(""), caret)
+}
+fn label_store(m: &mut Model, e: &LabelEdit, now: f64, flush: bool) {
+    UI.with(|u| u.borrow_mut().caret = e.caret);
+    typed();
+    let t = e.text();
+    if m.text_of("label") != Some(t.as_str()) { m.set("label", Json::Str(t), flush, now); }
 }
 
 // ---------------------------------------------------------------- drawing
@@ -144,15 +258,25 @@ fn theme_module(c: &Ctx, m: &Model, top: f32, w: f32) -> f32 {
     let n = names.len();
     let si = m.text_of("theme").and_then(|t| names.iter().position(|x| x == t)).unwrap_or(0);
     let cx = x + dw / 2.0;
+    // the strip slides to a new selection over 220 ms (the first placement and reduced motion just snap)
+    let shift = UI.with(|u| {
+        let mut u = u.borrow_mut();
+        if let Some(old) = u.drum_si.filter(|o| *o != si && n > 0) {
+            let cur = u.shift0 * (1.0 - ease_out((u.clock - u.shift_t0) / SLIDE_MS) as f32);
+            u.shift0 = if u.reduced { 0.0 } else { drum_retarget(old, si, cur) };
+            u.shift_t0 = u.clock;
+        }
+        u.drum_si = Some(si);
+        if u.shift0 == 0.0 { 0.0 } else { u.shift0 * (1.0 - ease_out((u.clock - u.shift_t0) / SLIDE_MS) as f32) }
+    });
     unsafe { c.rt.PushAxisAlignedClip(&D2D_RECT_F { left: x + 1.0, top: y + 1.0, right: x + dw - 1.0, bottom: y + 53.0 }, D2D1_ANTIALIAS_MODE_ALIASED); }
     for (j, name) in names.iter().enumerate() {
-        let d = drum_offset(j, si, n);
-        let a = d.abs();
-        if a > 2 { continue; }
-        let scale = 1.0 - (a.min(3) as f32) * 0.1;
-        let alpha = match a { 0 => 0.85, 1 => 0.5, _ => 0.28 };
+        let rel = drum_rel(j, si, n, shift);
+        let a = rel.abs();
+        if a > 2.6 { continue; }
+        let (scale, alpha) = drum_look(a);
         let (iw, ih) = (124.0 * scale, 36.0 * scale);
-        let (ix, iy) = (cx + d as f32 * 118.0 - iw / 2.0, y + 9.0 + (36.0 - ih) / 2.0);
+        let (ix, iy) = (cx + rel * 118.0 - iw / 2.0, y + 9.0 + (36.0 - ih) / 2.0);
         let sw = UI.with(|u| u.borrow().swatches.iter().find(|(n, _)| n == name).map(|(_, p)| p.clone()));
         let (fill, edge, fam, weight) = match &sw {
             Some(s) => (s.bg, s.ph_line, s.display.0.clone(), s.display.1),
@@ -160,7 +284,7 @@ fn theme_module(c: &Ctx, m: &Model, top: f32, w: f32) -> f32 {
         };
         reg(c, Id::DrumItem(j), ix, iy, iw, ih, 0.0);
         c.boxed(ix, iy, iw, ih, 2.0, with_alpha(edge, alpha), Some(with_alpha(fill, alpha)), None);
-        let sel = d == 0;
+        let sel = a < 0.5;
         let ink = match &sw { Some(s) => if sel { s.ph } else { s.ph_dim }, None => if sel { p.ph } else { p.ph_dim } };
         let size = 22.0 * scale;
         let run = Run { fam: &fam, weight, size, adjust: Adjust::Cap(0.56), ls: size * 0.06, lh: size * 1.2, maxw: 4000.0, wrap: false, ellipsis: false };
@@ -291,13 +415,21 @@ fn feed_module(c: &Ctx, m: &Model, top: f32, w: f32) -> f32 {
     reg(c, id, fx, ry, fw, 27.0, 3.0);
     c.boxed(fx, ry, fw, 27.0, 2.0, if focus { p.ph } else { p.ph_line }, Some(p.glass), if focus { p.glow } else { None });
     let t = m.text_of("label").unwrap_or("").to_string();
-    let run = Run { maxw: fw - 16.0, ..disp(c, 19.0, 0.06) };
-    let mut tx = fx + 8.0;
+    let run = disp(c, 19.0, 0.06);
+    let tx = fx + 8.0;
+    let inner = fw - 16.0;
     if let Ok(l) = layout(c.fonts, &run, &t) {
-        c.put(&l, tx, ry + (27.0 - run.lh) / 2.0, p.ph, true);
-        tx += width(&l);
+        let (n, caret) = (t.chars().count(), UI.with(|u| u.borrow().caret).min(t.chars().count()));
+        // where each caret position sits, for clicks and the caret itself
+        let xs: Vec<f32> = (0..=n).map(|i| caret_x(&l, utf16_len(&t, i))).collect();
+        let cx = xs[caret];
+        let scroll = if focus { (cx + 2.0 - inner).max(0.0) } else { 0.0 };
+        UI.with(|u| { let mut u = u.borrow_mut(); u.label_x = xs; u.label_left = tx - scroll; });
+        unsafe { c.rt.PushAxisAlignedClip(&D2D_RECT_F { left: fx + 6.0, top: ry + 1.0, right: fx + fw - 6.0, bottom: ry + 26.0 }, D2D1_ANTIALIAS_MODE_ALIASED); }
+        c.put(&l, tx - scroll, ry + (27.0 - run.lh) / 2.0, p.ph, true);
+        if focus && caret_on() { c.line(tx - scroll + cx + 1.0, ry + 5.0, 2.0, 17.0, p.ph); }
+        unsafe { c.rt.PopAxisAlignedClip(); }
     }
-    if focus { c.line(tx + 1.0, ry + 5.0, 2.0, 17.0, p.ph); }
     top + h
 }
 
@@ -434,6 +566,12 @@ pub(crate) fn on_down(m: &mut Model, x: f32, y: f32, now: f64) -> Act {
         }
         Id::Knob(k) => { peek(180); UI.with(|u| u.borrow_mut().drag = Some(Drag::Knob(k.clone(), y, 0))); }
         Id::Drum => peek(180),
+        Id::Label => {
+            let px = UI.with(|u| x - u.borrow().label_left);
+            let at = UI.with(|u| caret_at(&u.borrow().label_x, px));
+            UI.with(|u| { let mut u = u.borrow_mut(); u.caret = at; });
+            typed();
+        }
         Id::DrumItem(j) => {
             peek(180);
             if let Some(name) = m.choices("theme").get(*j).cloned() { m.set("theme", Json::Str(name), true, now); }
@@ -487,7 +625,7 @@ fn tab_order() -> Vec<Id> {
 pub(crate) fn on_key(m: &mut Model, vk: u32, shift: bool, now: f64) -> Act {
     const BACK: u32 = 8; const TAB: u32 = 9; const RET: u32 = 13; const ESC: u32 = 27; const SPACE: u32 = 32;
     const PGUP: u32 = 33; const PGDN: u32 = 34; const END: u32 = 35; const HOME: u32 = 36;
-    const LEFT: u32 = 37; const UP: u32 = 38; const RIGHT: u32 = 39; const DOWN: u32 = 40;
+    const DEL: u32 = 46; const LEFT: u32 = 37; const UP: u32 = 38; const RIGHT: u32 = 39; const DOWN: u32 = 40;
     let focus = UI.with(|u| u.borrow().focus.clone());
     UI.with(|u| u.borrow_mut().focus_visible = true);
     if vk == TAB {
@@ -496,17 +634,30 @@ pub(crate) fn on_key(m: &mut Model, vk: u32, shift: bool, now: f64) -> Act {
         let n = order.len();
         let cur = focus.and_then(|f| order.iter().position(|o| *o == f));
         let next = match (cur, shift) { (None, false) => 0, (None, true) => n - 1, (Some(i), false) => (i + 1) % n, (Some(i), true) => (i + n - 1) % n };
-        UI.with(|u| u.borrow_mut().focus = Some(order[next].clone()));
+        UI.with(|u| { let mut u = u.borrow_mut(); u.focus = Some(order[next].clone()); if order[next] == Id::Label { u.caret = usize::MAX; } });
         show_help(m, &order[next]);
         return Act::Redraw;
     }
     if vk == ESC { UI.with(|u| { let mut u = u.borrow_mut(); u.focus = None; u.focus_visible = false; u.peek = Some(Peek::End); }); return Act::Redraw; }
     if matches!(focus, Some(Id::Label)) {
-        if vk == BACK {
-            let mut t = m.text_of("label").unwrap_or("").to_string();
-            t.pop();
-            m.set("label", Json::Str(t), false, now);
-        } else if vk == RET { UI.with(|u| { let mut u = u.borrow_mut(); u.focus = None; u.focus_visible = false; }); }
+        let mut e = label_edit(m);
+        let was = e.clone();
+        let changed = match vk {
+            BACK => e.backspace(),
+            DEL => e.delete(),
+            LEFT => { e.left(); false }
+            RIGHT => { e.right(); false }
+            HOME => { e.home(); false }
+            END => { e.end(); false }
+            RET => {
+                UI.with(|u| { let mut u = u.borrow_mut(); u.focus = None; u.focus_visible = false; });
+                let t = e.text();
+                m.set("label", Json::Str(t), true, now);
+                return Act::Redraw;
+            }
+            _ => false,
+        };
+        if changed || e != was { label_store(m, &e, now, false); }
         return Act::Redraw;
     }
     // the keys that work wherever the focus is
@@ -548,13 +699,19 @@ pub(crate) fn on_key(m: &mut Model, vk: u32, shift: bool, now: f64) -> Act {
 
 /// A typed character, for the label field.
 pub(crate) fn on_char(m: &mut Model, ch: char, now: f64) -> Act {
-    if !matches!(UI.with(|u| u.borrow().focus.clone()), Some(Id::Label)) || ch.is_control() { return Act::None; }
-    let mut t = m.text_of("label").unwrap_or("").to_string();
-    if t.chars().count() >= 80 { return Act::None; }
-    t.push(ch);
-    m.set("label", Json::Str(t), false, now);
-    Act::Redraw
+    if ch.is_control() { return Act::None; }
+    on_paste(m, &ch.to_string(), now)
 }
+
+/// Pasted text (Ctrl+V), for the label field: one line, no control characters, cut to the 80-character limit.
+pub(crate) fn on_paste(m: &mut Model, s: &str, now: f64) -> Act {
+    if !matches!(UI.with(|u| u.borrow().focus.clone()), Some(Id::Label)) { return Act::None; }
+    let mut e = label_edit(m);
+    if e.insert(s) { label_store(m, &e, now, false); Act::Redraw } else { Act::None }
+}
+
+/// Is the label box the one being typed into? (the window asks before reading the clipboard)
+pub(crate) fn label_focused() -> bool { matches!(UI.with(|u| u.borrow().focus.clone()), Some(Id::Label)) }
 
 pub(crate) fn on_leave() -> Act {
     UI.with(|u| { let mut u = u.borrow_mut(); let c = u.hover.is_some(); u.hover = None; if c { Act::Redraw } else { Act::None } })
@@ -623,5 +780,71 @@ mod tests {
             for id in [Id::Drum, Id::DrumItem(0), Id::Default("look".into()), Id::Knob("palette".into()), Id::Switch(0)] { u.hits.push((id, [0.0; 4])); } });
         assert_eq!(tab_order(), vec![Id::Drum, Id::Knob("palette".into()), Id::Switch(0)]);
         clear_hits();
+    }
+
+    #[test]
+    fn the_label_editor_edits_at_the_caret() {
+        let mut e = LabelEdit::new("abc", 3);
+        assert!(e.insert("XY")); assert_eq!(e.text(), "abcXY"); assert_eq!(e.caret, 5);
+        e.home(); assert!(!e.backspace()); assert!(e.delete()); assert_eq!(e.text(), "bcXY");
+        e.right(); e.right(); assert!(e.backspace()); assert_eq!(e.text(), "bXY"); assert_eq!(e.caret, 1);
+        e.end(); assert!(!e.delete()); e.left(); assert_eq!(e.caret, 2);
+        e.left(); e.left(); e.left(); assert_eq!(e.caret, 0);
+    }
+
+    #[test]
+    fn a_hostile_label_stays_inside_its_limits() {
+        // control characters, a newline that ends a paste, and a huge paste
+        let mut e = LabelEdit::new("a\u{0}b\u{7}c\u{1b}[31m", 99);
+        assert_eq!(e.text(), "abc[31m");
+        assert!(e.insert("x\ty\nz"));   // the tab is dropped, the newline ends it
+        assert_eq!(e.text(), "abc[31mxy");
+        let mut big = LabelEdit::new("", 0);
+        assert!(big.insert(&"w".repeat(1_000_000)));
+        assert_eq!(big.t.len(), LABEL_MAX);
+        assert!(!big.insert("more"));   // full: nothing added
+        assert_eq!(LabelEdit::new(&"q".repeat(500), 0).t.len(), LABEL_MAX);
+        assert_eq!(clean_label_input("\n\nhello", 10), "");
+        assert_eq!(clean_label_input("a\r\nb", 10), "a");
+        // a character outside the basic plane counts once, but two UTF-16 units
+        let mut s = LabelEdit::new("", 0);
+        s.insert("a\u{1F600}b");
+        assert_eq!(s.t.len(), 3);
+        assert_eq!(utf16_len(&s.text(), 2), 3);
+        s.left(); s.backspace();
+        assert_eq!(s.text(), "ab");
+    }
+
+    #[test]
+    fn a_click_lands_on_the_nearest_gap() {
+        let xs = [0.0, 10.0, 20.0, 30.0];
+        assert_eq!(caret_at(&xs, -5.0), 0);
+        assert_eq!(caret_at(&xs, 14.0), 1);
+        assert_eq!(caret_at(&xs, 16.0), 2);
+        assert_eq!(caret_at(&xs, 500.0), 3);
+        assert_eq!(caret_at(&[], 5.0), 0);
+    }
+
+    #[test]
+    fn the_drum_keeps_its_dim_side_items_and_slides_the_short_way() {
+        for (a, al) in [(0.0f32, 0.85f32), (1.0, 0.5), (2.0, 0.28)] { assert!((drum_look(a).1 - al).abs() < 1e-6, "step {a}"); }
+        assert_eq!(drum_look(-1.0), drum_look(1.0));
+        assert!(drum_look(2.6).1.abs() < 1e-6 && drum_look(9.0).1 == 0.0);
+        // at rest every item sits on a whole step, as in 7d (the one opposite wraps to either end)
+        for j in 0..12 { let r = drum_rel(j, 4, 12, 0.0); assert!((r - drum_offset(j, 4, 12) as f32).abs() < 1e-6 || (r.abs() - 6.0).abs() < 1e-6, "item {j}"); }
+        // one step forward starts a step to the side and lands in the middle
+        let start = drum_retarget(4, 5, 0.0);
+        assert_eq!(start, 1.0);
+        assert!((drum_rel(5, 5, 12, start).abs() - 1.0).abs() < 1e-6);
+        assert!(drum_rel(5, 5, 12, start * (1.0 - ease_out(1.0) as f32)).abs() < 1e-6);
+        // a second press mid-slide continues from where it is
+        assert!((drum_retarget(5, 6, 0.4) - 1.4).abs() < 1e-6);
+        assert!(ease_out(0.0) == 0.0 && ease_out(1.0) == 1.0 && ease_out(2.0) == 1.0 && ease_out(0.5) > 0.5);
+    }
+
+    #[test]
+    fn the_cursor_blinks_unless_motion_is_reduced() {
+        assert!(blink_phase(0.0, false) && !blink_phase(560.0, false) && blink_phase(1100.0, false));
+        assert!(blink_phase(560.0, true) && blink_phase(3333.0, true));
     }
 }

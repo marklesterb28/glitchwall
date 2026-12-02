@@ -53,6 +53,24 @@ class SettingsControls(unittest.TestCase):
         self.assertNotEqual(mean(plain, *REGIONS["knobs"]), mean(hover, *REGIONS["knobs"]))
         self.assertEqual(mean(plain, *REGIONS["faders"]), mean(hover, *REGIONS["faders"]))
 
+    def test_label_focus_changes_only_the_feed_band(self):
+        plain, focus = self.shot("phosphor"), self.shot("phosphor", "--focus", "label")
+        label_row = (14, 880, 546, 930)   # the label box sits under the feed band
+        self.assertNotEqual(mean(plain, *label_row), mean(focus, *label_row))
+        for region in ("drum", "knobs", "pixel", "faders", "feed"):
+            self.assertEqual(mean(plain, *REGIONS[region]), mean(focus, *REGIONS[region]), region)
+
+    def test_glow_and_scan_lines_follow_the_theme(self):
+        dark, light = self.shot("phosphor"), self.shot("newsprint")
+        # the brand's cursor block is lit in a still frame (clock 0): the header has bright pixels on a dark theme
+        w, _, bpp, rows = dark
+        self.assertGreater(max(sum(rows[y][x * bpp:x * bpp + 3]) for y in range(100) for x in range(560)), 300)
+        # scan lines: every third row pair is a little darker than its neighbour on a dark theme
+        row = lambda img, y: sum(mean((img[0], img[1], img[2], [img[3][y]]), 14, 0, 546, 1))
+        self.assertNotEqual(row(dark, 2), row(dark, 3))
+        # a light theme stays paper with no glow halo
+        self.assertGreater(min(mean(light, 0, 0, 560, 100)), 190)
+
 
 if __name__ == "__main__":
     unittest.main()
