@@ -459,6 +459,20 @@ Pieces, in order; each one is built, tested against the Python version and commi
    - **7c. The look and the frame.** `wear()` (palette, the contrast rule, orb and light themes), scale-to-fit, header,
      readout, footer; `settings --shot FILE` draws one frame to a PNG with no window (for side-by-side checks and the
      test). Medium.
+     Done 2026-12-02 (`renderer/src/settingsface.rs`; the WebView2 window is still the default `settings`, until 7g).
+     `wear(looks, theme)` is the page's wear() (palette, the 3:1 contrast rule for dim labels, orb's red-on-black,
+     light themes with solid paper panels and no glow); `draw()` paints header, readout (with the help font a
+     setting names) and footer, scaled to fit the height like the page's fit(); every font from the bundled
+     collection. Drawing is the software path (Direct2D into a WIC bitmap, GDI blit; no D3D device), so the 7a
+     fallback is already taken. `settings --shot FILE [--theme N] [--loaded] [--width/--height/--scale]` writes a PNG with no window;
+     `settings --native [--seconds N]` shows the same frame in a window (temporary entry point; 7d-7g build on it).
+     `spikewin.rs` and `spike-window` are gone. Side by side with headless-Edge shots of the page (560x1050):
+     header, readout and footer average colours within ~2 of 255 for phosphor and orb (`tests/test_settings_face.py`
+     keeps those numbers, no Edge needed; plus a light theme check and the size options). Known small gaps: the title
+     reads a little wider than the page's; the unloaded model still says "undefined" after ON AIR until 7e connects the feed.
+     Memory, native window (`settings --native --loaded --theme orb`, 8 s after opening): **31.2 MB working set,
+     13.3 MB private** (old WebView2 window 432 MB; 7a software spike 25 MB with one line of text). The controls and the
+     backdrop stills in 7d will add to this.
    - **7d. The controls.** Drum, knobs (+ palette/font swatches, backdrop stills), faders, switches, buttons; mouse,
      wheel, keyboard and focus rings; double-click or Backspace back to default; the readout following hover/focus;
      hold-to-peek. Large.
