@@ -8,6 +8,7 @@ use crate::fonts::Fonts;
 use crate::gfx::{rect, rgba};
 use crate::json::Json;
 use crate::looks::{color, with_alpha, Color};
+use crate::settingsctl::Id;
 use crate::settingsmodel::{Led, Model, Readout};
 use windows::Win32::Foundation::*;
 use windows::Win32::Graphics::Direct2D::Common::*;
@@ -91,7 +92,7 @@ pub fn wear(all: &Json, theme: &str) -> Palette {
 // ---------------------------------------------------------------- text
 
 /// per-em metrics of a family: cap height, x height, ascent, descent
-fn metrics(fonts: &Fonts, family: &str) -> (f32, f32, f32, f32) {
+pub(crate) fn metrics(fonts: &Fonts, family: &str) -> (f32, f32, f32, f32) {
     let w: Vec<u16> = family.encode_utf16().chain([0]).collect();
     let (mut i, mut found) = (0u32, BOOL(0));
     unsafe {
@@ -108,11 +109,11 @@ fn metrics(fonts: &Fonts, family: &str) -> (f32, f32, f32, f32) {
 }
 
 #[derive(Clone, Copy)]
-enum Adjust { Cap(f32), Ex(f32) }
+pub(crate) enum Adjust { Cap(f32), Ex(f32) }
 
-struct Run<'a> { fam: &'a str, weight: u32, size: f32, adjust: Adjust, ls: f32, lh: f32, maxw: f32, wrap: bool, ellipsis: bool }
+pub(crate) struct Run<'a> { pub fam: &'a str, pub weight: u32, pub size: f32, pub adjust: Adjust, pub ls: f32, pub lh: f32, pub maxw: f32, pub wrap: bool, pub ellipsis: bool }
 
-fn layout(fonts: &Fonts, r: &Run, text: &str) -> Result<IDWriteTextLayout> {
+pub(crate) fn layout(fonts: &Fonts, r: &Run, text: &str) -> Result<IDWriteTextLayout> {
     let (cap, xh, asc, desc) = metrics(fonts, r.fam);
     let eff = match r.adjust { Adjust::Cap(a) => r.size * a / cap, Adjust::Ex(a) => r.size * a / xh };
     let fmt = fonts.format(r.fam, eff, r.weight)?;
@@ -133,16 +134,16 @@ fn layout(fonts: &Fonts, r: &Run, text: &str) -> Result<IDWriteTextLayout> {
     }
 }
 
-fn width(l: &IDWriteTextLayout) -> f32 { let mut m = DWRITE_TEXT_METRICS::default(); unsafe { let _ = l.GetMetrics(&mut m); } m.widthIncludingTrailingWhitespace }
-fn lines(l: &IDWriteTextLayout) -> u32 { let mut m = DWRITE_TEXT_METRICS::default(); unsafe { let _ = l.GetMetrics(&mut m); } m.lineCount }
+pub(crate) fn width(l: &IDWriteTextLayout) -> f32 { let mut m = DWRITE_TEXT_METRICS::default(); unsafe { let _ = l.GetMetrics(&mut m); } m.widthIncludingTrailingWhitespace }
+pub(crate) fn lines(l: &IDWriteTextLayout) -> u32 { let mut m = DWRITE_TEXT_METRICS::default(); unsafe { let _ = l.GetMetrics(&mut m); } m.lineCount }
 
-struct Ctx<'a> { rt: &'a ID2D1RenderTarget, fonts: &'a Fonts, p: &'a Palette }
+pub(crate) struct Ctx<'a> { pub rt: &'a ID2D1RenderTarget, pub fonts: &'a Fonts, pub p: &'a Palette }
 
 impl Ctx<'_> {
-    fn brush(&self, c: Color) -> Result<ID2D1SolidColorBrush> { unsafe { self.rt.CreateSolidColorBrush(&rgba(c), None) } }
+    pub(crate) fn brush(&self, c: Color) -> Result<ID2D1SolidColorBrush> { unsafe { self.rt.CreateSolidColorBrush(&rgba(c), None) } }
 
     /// the layout at (x, y), with the page's text-shadow glow (soft copies around it) when `glow` is on
-    fn put(&self, l: &IDWriteTextLayout, x: f32, y: f32, c: Color, glow: bool) {
+    pub(crate) fn put(&self, l: &IDWriteTextLayout, x: f32, y: f32, c: Color, glow: bool) {
         let Ok(b) = self.brush(c) else { return };
         unsafe {
             if let (true, Some(g)) = (glow, self.p.glow) {
@@ -161,16 +162,16 @@ impl Ctx<'_> {
         }
     }
 
-    fn mono<'a>(&'a self, size: f32, ls: f32, lh: f32) -> Run<'a> {
+    pub(crate) fn mono<'a>(&'a self, size: f32, ls: f32, lh: f32) -> Run<'a> {
         Run { fam: &self.p.mono.0, weight: self.p.mono.1, size, adjust: Adjust::Cap(0.73), ls: ls * size, lh: lh * size, maxw: 4000.0, wrap: false, ellipsis: false }
     }
 
-    fn line(&self, x: f32, y: f32, w: f32, h: f32, c: Color) {
+    pub(crate) fn line(&self, x: f32, y: f32, w: f32, h: f32, c: Color) {
         if let Ok(b) = self.brush(c) { unsafe { self.rt.FillRectangle(&rect(x, y, w, h), &b); } }
     }
 
     /// a 1px border and an optional fill, the border drawn inside the box like CSS
-    fn boxed(&self, x: f32, y: f32, w: f32, h: f32, r: f32, border: Color, fill: Option<Color>, glow: Option<Color>) {
+    pub(crate) fn boxed(&self, x: f32, y: f32, w: f32, h: f32, r: f32, border: Color, fill: Option<Color>, glow: Option<Color>) {
         unsafe {
             if let Some(g) = glow {
                 if let Ok(b) = self.brush(with_alpha(g, 0.12)) {
@@ -185,7 +186,7 @@ impl Ctx<'_> {
         }
     }
 
-    fn led(&self, cx: f32, cy: f32, state: Led) {
+    pub(crate) fn led(&self, cx: f32, cy: f32, state: Led) {
         let lit = match state { Led::Off => None, Led::Green => Some(self.p.ph), Led::Amber => Some(self.p.amber), Led::Red => Some(self.p.red) };
         unsafe {
             let e = |r: f32| D2D1_ELLIPSE { point: D2D_POINT_2F { x: cx, y: cy }, radiusX: r, radiusY: r };
@@ -247,11 +248,12 @@ fn header(c: &Ctx, m: &Model, w: f32) -> f32 {
     // row 2: RESET ALL, FEEDBACK, SOUND, PAUSE
     let y2 = 55.0;
     let mut x = 14.0;
-    let btn = |x: f32, text: &str, led: Option<Led>, armed: bool| -> f32 {
+    let btn = |id: Id, x: f32, text: &str, led: Option<Led>, armed: bool| -> f32 {
         let col = if armed { p.amber } else { p.ph_dim };
         let Ok(l) = layout(c.fonts, &c.mono(10.0, 0.15, 1.4), text) else { return x };
         let tw = width(&l);
         let w = 2.0 + 20.0 + tw + if led.is_some() { 9.0 + 7.0 } else { 0.0 };
+        crate::settingsctl::reg(c, id, x, y2 + 7.0, w, 28.0, 3.0);
         c.boxed(x, y2 + 7.0, w, 28.0, 3.0, if armed { p.amber } else { p.ph_line }, None, if armed { Some(with_alpha(p.amber, 0.5)) } else { None });
         let mut tx = x + 11.0;
         if let Some(s) = led { c.led(tx + 4.5, y2 + 21.0, s); tx += 16.0; }
@@ -259,13 +261,14 @@ fn header(c: &Ctx, m: &Model, w: f32) -> f32 {
         x + w
     };
     let armed = m.resetall_text() == "PRESS AGAIN";
-    x = btn(x, m.resetall_text(), Some(m.led_reset), armed) + 16.0;
-    x = btn(x, "FEEDBACK", None, false) + 16.0;
-    x = btn(x, "SOUND", Some(if m.muted { Led::Off } else { Led::Green }), false) + 16.0;
+    x = btn(Id::ResetAll, x, m.resetall_text(), Some(m.led_reset), armed) + 16.0;
+    x = btn(Id::Feedback, x, "FEEDBACK", None, false) + 16.0;
+    x = btn(Id::Sound, x, "SOUND", Some(if m.muted { Led::Off } else { Led::Green }), false) + 16.0;
     // the pause key
     let (title, sub) = m.pause_texts();
     let on = m.paused();
     let (edge, ink) = if on { (p.amber, p.amber) } else { (p.ph, p.ph) };
+    crate::settingsctl::reg(c, Id::Pause, x, y2, 178.0, 42.0, 3.0);
     c.boxed(x, y2, 178.0, 42.0, 3.0, edge, None, Some(if on { p.amber } else { p.ph }));
     let cap = rect(x + 7.0, y2 + 6.0, 30.0, 30.0);
     unsafe {
@@ -367,8 +370,10 @@ pub fn draw(rt: &ID2D1RenderTarget, fonts: &Fonts, p: &Palette, m: &Model, help_
     unsafe {
         rt.BeginDraw();
         tube(&c, w, h);
+        crate::settingsctl::clear_hits();
         let hh = header(&c, m, w);
         readout(&c, &m.readout, help_font, hh + 8.0, w);
+        crate::settingsctl::draw_band(&c, m, hh + 8.0 + 114.0 + 8.0, w);
         footer(&c, w, h);
         scanlines(&c, w, h);
         rt.EndDraw(None, None)
@@ -442,7 +447,20 @@ fn palette(args: &[String]) -> std::result::Result<(Fonts, Palette), String> {
     let looks = crate::looks::Looks::load(&wp.join("looks.js"))?;
     let theme = crate::arg(args, "--theme").unwrap_or_else(|| "phosphor".into());
     let fonts = Fonts::load(&wp).map_err(|e| e.to_string())?;
+    // one palette per theme, for the swatches on the drum
+    let swatches = looks.all.get("themes").entries().iter().map(|(n, _)| (n.to_string(), wear(&looks.all, n))).collect();
+    crate::settingsctl::set_swatches(swatches);
     Ok((fonts, wear(&looks.all, &theme)))
+}
+
+/// `--hover knob:palette` / `--focus fader:0`: the control the shot pretends the pointer or keyboard is on
+fn id_of(s: &str) -> Option<Id> {
+    let (k, v) = s.split_once(':').unwrap_or((s, ""));
+    Some(match k {
+        "resetall" => Id::ResetAll, "feedback" => Id::Feedback, "sound" => Id::Sound, "pause" => Id::Pause, "drum" => Id::Drum,
+        "knob" => Id::Knob(v.into()), "fader" => Id::Fader(v.parse().ok()?), "switch" => Id::Switch(v.parse().ok()?),
+        _ => return None,
+    })
 }
 
 /// `settings --shot FILE [--theme NAME] [--width PX] [--height PX] [--scale N] [--l1 TEXT] [--l2 TEXT]`
@@ -453,14 +471,82 @@ pub fn shot(args: &[String], path: &str) -> std::result::Result<(), String> {
     let (pw, ph) = ((num("--width", 560.0) * scale).round() as u32, (num("--height", NEED) * scale).round() as u32);
     let (fonts, p) = palette(args)?;
     let sf = soft(pw, ph, scale).map_err(e)?;
+    crate::settingsctl::preview(crate::arg(args, "--hover").and_then(|s| id_of(&s)), crate::arg(args, "--focus").and_then(|s| id_of(&s)));
     paint(&sf, &fonts, &p, &start_model(args)).map_err(e)?;
     save_png(&sf, path).map_err(e)
 }
 
-use std::cell::RefCell;
-thread_local! { static WIN: RefCell<Option<(Soft, Fonts, Palette, Model)>> = const { RefCell::new(None) }; }
+use std::cell::{Cell, RefCell};
+use crate::settingsmodel::FeedClient;
+thread_local! {
+    static WIN: RefCell<Option<(Soft, Fonts, Palette, Model)>> = const { RefCell::new(None) };
+    /// the live feed (None in a test run) and when the window opened (the model's clock)
+    static NET: RefCell<Option<(FeedClient, std::time::Instant)>> = const { RefCell::new(None) };
+    /// hold-to-peek: window opacity now, where it is heading, and ms to wait before it starts
+    static PEEK: Cell<(f32, f32, i32)> = const { Cell::new((1.0, 1.0, 0)) };
+    static TRACKING: Cell<bool> = const { Cell::new(false) };
+}
+const TIMER_END: usize = 1;
+const TIMER_CLOCK: usize = 2;
+const TIMER_PEEK: usize = 3;
+const PEEK_LOW: f32 = 0.12;
+
+fn now_ms() -> f64 { NET.with(|n| n.borrow().as_ref().map(|(_, t)| t.elapsed().as_secs_f64() * 1000.0).unwrap_or(0.0)) }
+
+/// the first answer from the feed: the settings in, the lamp green, the theme's help on show, then follow every 3 s
+fn first_load(model: &mut Model, api: &mut FeedClient, now: f64) {
+    use crate::settingsmodel::Api;
+    match api.get() {
+        Ok(reply) if model.load(&reply) => { model.led_feed = Led::Green; model.help(Some("theme")); model.start_follow(now); }
+        Ok(_) => model.readout = Readout { l1: "NO CONNECTION".into(), l2: "The feed gave an answer the window could not read.".into(), bad: true, font_key: None },
+        Err(e) => { model.led_feed = Led::Red; model.readout = Readout { l1: "NO CONNECTION".into(), l2: e, bad: true, font_key: None }; }
+    }
+}
+
+/// what the controls asked of the window; then repaint
+unsafe fn after(h: HWND, act: crate::settingsctl::Act, model: &mut Model) {
+    use crate::settingsctl::{Act, Peek, take_peek};
+    match act {
+        Act::ResetAll => NET.with(|n| { if let Some((api, t)) = n.borrow_mut().as_mut() { model.press_reset_all(t.elapsed().as_secs_f64() * 1000.0, api); } }),
+        Act::Feedback => crate::settingswin::feedback(),
+        _ => {}
+    }
+    unsafe {
+        if act != Act::None { let _ = InvalidateRect(h, None, false); }
+        if let Some(p) = take_peek() {
+            PEEK.with(|c| { let (cur, _, _) = c.get(); c.set(match p { Peek::Begin(d) => (cur, PEEK_LOW, d as i32), Peek::End => (cur, 1.0, 0) }); });
+            SetTimer(h, TIMER_PEEK, 20, None);
+        }
+    }
+}
+
+unsafe fn peek_step(h: HWND) {
+    let (cur, to, wait) = PEEK.with(|c| c.get());
+    if wait > 0 { PEEK.with(|c| c.set((cur, to, wait - 20))); return; }
+    let step = (1.0 - PEEK_LOW) / 7.0;
+    let next = if cur < to { (cur + step).min(to) } else { (cur - step).max(to) };
+    PEEK.with(|c| c.set((next, to, 0)));
+    unsafe {
+        let _ = SetLayeredWindowAttributes(h, COLORREF(0), (next * 255.0).round() as u8, LWA_ALPHA);
+        if next == to { let _ = KillTimer(h, TIMER_PEEK); }
+    }
+}
+
+fn lxy(l: LPARAM) -> (i32, i32) { ((l.0 & 0xffff) as i16 as i32, ((l.0 >> 16) & 0xffff) as i16 as i32) }
+
+/// run an input handler on the model (pointer in CSS px), then act on what it asks
+unsafe fn with_model(h: HWND, f: impl FnOnce(&mut Model, f32) -> crate::settingsctl::Act) {
+    WIN.with(|s| {
+        if let Some((sf, _, _, model)) = s.borrow_mut().as_mut() {
+            let act = f(model, sf.s);
+            unsafe { after(h, act, model); }
+        }
+    });
+}
 
 unsafe extern "system" fn wndproc(h: HWND, m: u32, w: WPARAM, l: LPARAM) -> LRESULT {
+    use crate::settingsctl as ctl;
+    use windows::Win32::UI::Input::KeyboardAndMouse as km;
     unsafe {
         match m {
             WM_PAINT => {
@@ -485,13 +571,81 @@ unsafe extern "system" fn wndproc(h: HWND, m: u32, w: WPARAM, l: LPARAM) -> LRES
                 LRESULT(0)
             }
             WM_ERASEBKGND => LRESULT(1),
-            WM_TIMER | WM_DESTROY => { PostQuitMessage(0); LRESULT(0) }
+            WM_MOUSEMOVE => {
+                if !TRACKING.with(|t| t.replace(true)) {
+                    let mut te = km::TRACKMOUSEEVENT { cbSize: std::mem::size_of::<km::TRACKMOUSEEVENT>() as u32, dwFlags: km::TME_LEAVE, hwndTrack: h, dwHoverTime: 0 };
+                    let _ = km::TrackMouseEvent(&mut te);
+                }
+                let (x, y) = lxy(l);
+                with_model(h, |m, s| ctl::on_move(m, x as f32 / s, y as f32 / s, now_ms()));
+                LRESULT(0)
+            }
+            0x02A3 => {   // WM_MOUSELEAVE
+                TRACKING.with(|t| t.set(false));
+                with_model(h, |_, _| ctl::on_leave());
+                LRESULT(0)
+            }
+            WM_LBUTTONDOWN => {
+                let _ = km::SetFocus(h);
+                km::SetCapture(h);
+                let (x, y) = lxy(l);
+                with_model(h, |m, s| ctl::on_down(m, x as f32 / s, y as f32 / s, now_ms()));
+                LRESULT(0)
+            }
+            WM_LBUTTONUP => {
+                let _ = km::ReleaseCapture();
+                let (x, y) = lxy(l);
+                with_model(h, |m, s| ctl::on_up(m, x as f32 / s, y as f32 / s, now_ms()));
+                LRESULT(0)
+            }
+            WM_LBUTTONDBLCLK => {
+                let (x, y) = lxy(l);
+                with_model(h, |m, s| ctl::on_dbl(m, x as f32 / s, y as f32 / s, now_ms()));
+                LRESULT(0)
+            }
+            WM_MOUSEWHEEL => {
+                let dir = if ((w.0 >> 16) as u16 as i16) > 0 { 1 } else { -1 };
+                let (sx, sy) = lxy(l);   // the wheel reports screen pixels
+                let mut pt = POINT { x: sx, y: sy };
+                let _ = ScreenToClient(h, &mut pt);
+                with_model(h, |m, s| ctl::on_wheel(m, pt.x as f32 / s, pt.y as f32 / s, dir, now_ms()));
+                LRESULT(0)
+            }
+            WM_KEYDOWN => {
+                let shift = km::GetKeyState(km::VK_SHIFT.0 as i32) < 0;
+                with_model(h, |m, _| ctl::on_key(m, w.0 as u32, shift, now_ms()));
+                LRESULT(0)
+            }
+            WM_CHAR => {
+                if let Some(ch) = char::from_u32(w.0 as u32) { with_model(h, |m, _| ctl::on_char(m, ch, now_ms())); }
+                LRESULT(0)
+            }
+            WM_KILLFOCUS => {
+                with_model(h, |m, _| { ctl::on_blur(m); ctl::Act::Redraw });
+                LRESULT(0)
+            }
+            WM_TIMER => {
+                match w.0 {
+                    TIMER_CLOCK => WIN.with(|s| {
+                        if let Some((_, _, _, model)) = s.borrow_mut().as_mut() {
+                            NET.with(|n| { if let Some((api, t)) = n.borrow_mut().as_mut() { model.tick(t.elapsed().as_secs_f64() * 1000.0, api); } });
+                            let _ = model.take_sounds();   // sound comes in 7f
+                            let _ = InvalidateRect(h, None, false);
+                        }
+                    }),
+                    TIMER_PEEK => peek_step(h),
+                    TIMER_END => PostQuitMessage(0),
+                    _ => {}
+                }
+                LRESULT(0)
+            }
+            WM_DESTROY => { PostQuitMessage(0); LRESULT(0) }
             _ => DefWindowProcW(h, m, w, l),
         }
     }
 }
 
-/// `settings --native [--theme NAME] [--seconds N]`: the frame in a window (no controls yet: 7d on), drawn with
+/// `settings --native [--theme NAME] [--seconds N]`: the frame in a window (the controls from 7d), drawn with
 /// Direct2D into a bitmap and blitted with GDI, the 25 MB path measured in 7a. The WebView2 window stays the default.
 pub fn run_window(args: &[String]) -> std::result::Result<(), String> {
     let e = |e: Error| e.to_string();
@@ -503,24 +657,39 @@ pub fn run_window(args: &[String]) -> std::result::Result<(), String> {
         let inst = GetModuleHandleW(None).map_err(e)?;
         let class = w!("glitchwall-settings-native");
         RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(wndproc), hInstance: inst.into(), lpszClassName: class,
-                                    hCursor: LoadCursorW(None, IDC_ARROW).unwrap_or_default(), ..Default::default() });
+                                    hCursor: LoadCursorW(None, IDC_ARROW).unwrap_or_default(), style: CS_DBLCLKS, ..Default::default() });
         let areas = crate::desk::work_areas();
         let work = areas.first().map(|a| a.1).ok_or("no screen")?;
         let scale = crate::desk::scale(work);
         let (x, y, ww, wh) = crate::settingswin::place(work, scale as f64);
         let style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
-        let hwnd = CreateWindowExW(WINDOW_EX_STYLE::default(), class, w!("glitchwall settings"), style, x, y, ww, wh,
+        let hwnd = CreateWindowExW(WS_EX_LAYERED, class, w!("glitchwall settings"), style, x, y, ww, wh,
                                    HWND::default(), HMENU::default(), inst, None).map_err(e)?;
         let mut rc = RECT::default();
         let _ = GetClientRect(hwnd, &mut rc);
         let sf = soft((rc.right - rc.left) as u32, (rc.bottom - rc.top) as u32, scale).map_err(e)?;
         WIN.with(|s| *s.borrow_mut() = Some((sf, fonts, p, start_model(args))));
+        let _ = SetLayeredWindowAttributes(hwnd, COLORREF(0), 255, LWA_ALPHA);   // for hold-to-peek
+        // the real feed, unless this is a test run (`--loaded` shows a canned model)
+        if !args.iter().any(|a| a == "--loaded") {
+            let wallpaper = crate::server::wallpaper_dir(args);
+            let schema = crate::settings::Schema::from_file(&wallpaper.join("looks.js"))?;
+            let port = crate::cli::load(&schema).get("port").num().unwrap_or(crate::settings::DEFAULT_PORT as f64) as u16;
+            let key = crate::cli::make_key().ok_or("could not make the feed key")?;
+            crate::settingswin::feed_up(&schema, port)?;
+            let mut api = FeedClient::new(port, &key, crate::settingswin::feed_is_ours)?;
+            let t0 = std::time::Instant::now();
+            WIN.with(|s| { if let Some((_, _, _, m)) = s.borrow_mut().as_mut() { first_load(m, &mut api, 0.0); } });
+            NET.with(|n| *n.borrow_mut() = Some((api, t0)));
+            SetTimer(hwnd, TIMER_CLOCK, 100, None);
+        }
         let _ = ShowWindow(hwnd, SW_SHOW);
         let _ = UpdateWindow(hwnd);
-        if seconds > 0 { SetTimer(hwnd, 1, seconds * 1000, None); }
+        if seconds > 0 { SetTimer(hwnd, TIMER_END, seconds * 1000, None); }
         let mut m = MSG::default();
         while GetMessageW(&mut m, HWND::default(), 0, 0).as_bool() { let _ = TranslateMessage(&m); DispatchMessageW(&m); }
         WIN.with(|s| *s.borrow_mut() = None);
+        NET.with(|n| *n.borrow_mut() = None);
     }
     Ok(())
 }

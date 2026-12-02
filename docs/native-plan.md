@@ -476,6 +476,12 @@ Pieces, in order; each one is built, tested against the Python version and commi
    - **7d. The controls.** Drum, knobs (+ palette/font swatches, backdrop stills), faders, switches, buttons; mouse,
      wheel, keyboard and focus rings; double-click or Backspace back to default; the readout following hover/focus;
      hold-to-peek. Large.
+     **Done 2026-12-02** (`renderer/src/settingsctl.rs`, wired in `settingsface.rs`): all of the above, talking to the live feed
+     (`settings --native` starts it itself). Region brightness matches the page within ~2 for knobs, pixel options, faders and
+     feed in phosphor and orb (`tests/test_settings_controls.py`); the drum band is matched by dimming its side items.
+     Working set with a live feed: **35.8 MB, 18.4 MB private** (7c 31.2/13.3; old WebView2 window 432 MB).
+     Known gaps: feed calls block the UI thread (2 s connect, 5 s read/write); backdrop stills are a dark placeholder strip
+     (real stills are a follow-up); drum animation, glow and the label editor are 7e; sound is 7f.
    - **7e. The label box, glow and polish.** Hand-built editor, caret blink, the text glow and scanlines, drum
      animation (220 ms), reduced-motion respected. Medium.
    - **7f. Sound.** Medium-small.

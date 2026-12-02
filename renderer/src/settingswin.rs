@@ -94,7 +94,7 @@ fn listeners() -> Vec<(u16, u32)> {
 /// Whether the feed on this port is glitchwall's own: the process in feed.pid (or one it started) is what listens,
 /// and nothing else listens there. Without this, any program that grabbed the port would be handed the page's address
 /// with the feed key in it. (Nothing is sent to find out: the key never goes to a peer that hasn't been identified.)
-fn feed_is_ours(port: u16) -> bool {
+pub(crate) fn feed_is_ours(port: u16) -> bool {
     crate::cli::running_pid().is_some_and(|pid| only_listener(&listeners(), port, &family(pid)))
 }
 
@@ -330,7 +330,7 @@ fn slide_step(h: HWND) {
     }
 }
 
-fn feedback() {
+pub(crate) fn feedback() {
     unsafe { windows::Win32::UI::Shell::ShellExecuteW(None, w!("open"), &HSTRING::from(FEEDBACK_URL), None, None, SW_SHOWNORMAL); }
 }
 
@@ -470,7 +470,7 @@ fn loader() -> Result<CreateEnv, String> {
 }
 
 /// cli.cmd_settings: the feed must answer first; start it (the way it was last started) when it doesn't
-fn feed_up(schema: &crate::settings::Schema, port: u16) -> Result<(), String> {
+pub(crate) fn feed_up(schema: &crate::settings::Schema, port: u16) -> Result<(), String> {
     if crate::cli::port_open(port) {
         if feed_is_ours(port) { return Ok(()); }
         return Err(format!("port {port} answers, but not from glitchwall's own feed (see feed.pid): not opening the settings window, it would hand over the feed key"));

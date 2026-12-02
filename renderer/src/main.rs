@@ -35,6 +35,7 @@ mod redact;
 mod scene;
 mod server;
 mod settings;
+mod settingsctl;
 mod settingsface;
 mod settingsmodel;
 mod settingswin;
