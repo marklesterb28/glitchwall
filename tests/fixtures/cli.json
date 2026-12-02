@@ -379,8 +379,7 @@
    "glitchwall.ico",
    "glitchwall.png",
    "index.html",
-   "looks.js",
-   "settings.html"
+   "looks.js"
   ],
   "config_js": "window.FEED = {\"port\": 47833, \"key\": \"kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk\", \"label\": \"on the wall\"};\n"
  },

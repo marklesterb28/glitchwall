@@ -69,9 +69,9 @@ pub fn watch(which: impl Fn() -> String, open: impl Fn()) {
 }
 
 /// The settings: brought forward if open, else this exe's own `settings` window (piece 5e). `wallpaper` is passed on
-/// so a window opened from outside the package finds its files. A window that can't open (no WebView2Loader.dll
-/// beside the exe, no WebView2 runtime) says why on stderr, which nothing here reads: `glitchwall settings` run in
-/// a terminal shows it, as does `glitchwall doctor`.
+/// so a window opened from outside the package finds its files. A window that can't open (say, a feed that
+/// isn't ours on the port) says why on stderr, which nothing here reads: `glitchwall settings` run in a terminal
+/// shows it.
 pub fn open_settings(wallpaper: &std::path::Path) {
     if bring_settings_forward() { return; }
     if let Ok(exe) = std::env::current_exe() {

@@ -1,4 +1,4 @@
-"""Piece 6b: tools/build_release.py puts exactly glitchwall.exe, WebView2Loader.dll and wallpaper/** in the zip."""
+"""Piece 6b: tools/build_release.py puts exactly glitchwall.exe and wallpaper/** in the zip (since 7g no WebView2Loader.dll)."""
 import sys
 import tempfile
 import unittest
@@ -17,11 +17,10 @@ class TestBuildZip(unittest.TestCase):
         for f in ("wp/looks.js", "wp/fonts/a.woff2", "wp/config.js", "wp/__pycache__/x.pyc"):
             (t / f).write_text("x")
         (t / "g.exe").write_bytes(b"exe")
-        (t / "w.dll").write_bytes(b"dll")
-        build_release.build_zip(t / "g.exe", t / "w.dll", t / "wp", t / "out" / "g.zip")
+        build_release.build_zip(t / "g.exe", t / "wp", t / "out" / "g.zip")
         with zipfile.ZipFile(t / "out" / "g.zip") as z:
             self.assertEqual(sorted(z.namelist()),
-                             ["WebView2Loader.dll", "glitchwall.exe", "wallpaper/fonts/a.woff2", "wallpaper/looks.js"])
+                             ["glitchwall.exe", "wallpaper/fonts/a.woff2", "wallpaper/looks.js"])
             self.assertEqual(z.read("glitchwall.exe"), b"exe")
 
     def test_version_comes_from_cargo(self):

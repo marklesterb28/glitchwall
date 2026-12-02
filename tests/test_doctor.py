@@ -1,4 +1,4 @@
-"""`glitchwall doctor` prints the checks (Windows build, .NET Framework, the WebView2 runtime, Claude Code's logs) and
+"""`glitchwall doctor` prints the checks (Windows build, Claude Code's logs) and
 `glitchwall demo` refuses a port in use. Read-only: the checks only read the registry and look for the Claude logs
 folder. Needs GW_FEED_EXE."""
 import json
@@ -27,7 +27,7 @@ class TestDoctor(unittest.TestCase):
     def test_doctor_live(self):
         _, lines = self.run_exe(["doctor"])
         self.assertEqual(lines[0], "checking what glitchwall needs:")
-        self.assertTrue(any(l.startswith("  ok  WebView2 runtime: ") for l in lines))
+        self.assertFalse(any("WebView2" in l for l in lines))
         self.assertTrue(any(l.startswith("  ok  Windows:") for l in lines))
         self.assertFalse(any("Python" in l or "pywebview" in l for l in lines))
 

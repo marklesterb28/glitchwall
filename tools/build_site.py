@@ -69,7 +69,7 @@ def build(dest: Path) -> None:
         shutil.rmtree(dest)
     shutil.copytree(ROOT / "site", dest)
     shutil.copytree(ROOT / "wallpaper", dest / "demo",
-                    ignore=shutil.ignore_patterns("config.js", "settings.html", "__pycache__"))
+                    ignore=shutil.ignore_patterns("config.js", "__pycache__"))
     data = json.dumps(steps(), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     (dest / "demo" / "config.js").write_text(SHIM % data, encoding="utf-8")
     # the browser holds the page to "no requests": only this site's own files, and no connections at all

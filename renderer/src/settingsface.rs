@@ -568,7 +568,7 @@ unsafe fn after(h: HWND, act: crate::settingsctl::Act, model: &mut Model) {
     use crate::settingsctl::{Act, Peek, take_peek};
     match act {
         Act::ResetAll => NET.with(|n| { if let Some((api, t)) = n.borrow_mut().as_mut() { model.press_reset_all(t.elapsed().as_secs_f64() * 1000.0, api); } }),
-        Act::Feedback => crate::settingswin::feedback(),
+        Act::Feedback => crate::settingshost::feedback(),
         _ => {}
     }
     flush_sound(model);
@@ -714,11 +714,15 @@ unsafe extern "system" fn wndproc(h: HWND, m: u32, w: WPARAM, l: LPARAM) -> LRES
 }
 
 /// `settings --native [--theme NAME] [--seconds N]`: the frame in a window (the controls from 7d), drawn with
-/// Direct2D into a bitmap and blitted with GDI, the 25 MB path measured in 7a. The WebView2 window stays the default.
+/// Direct2D into a bitmap and blitted with GDI, the 25 MB path measured in 7a. Since 7g this is `glitchwall settings`
+/// (`--native` is still accepted and does nothing).
 pub fn run_window(args: &[String]) -> std::result::Result<(), String> {
     let e = |e: Error| e.to_string();
     let seconds: u32 = crate::arg(args, "--seconds").and_then(|s| s.parse().ok()).unwrap_or(0);
+    let real = !args.iter().any(|a| a == "--loaded");
+    if real && crate::corner::bring_settings_forward() { return Ok(()); }   // one window at a time
     crate::desk::dpi_aware();
+    unsafe { let _ = windows::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID(w!("glitchwall.settings")); }
     let (fonts, p) = palette(args)?;
     unsafe {
         let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
@@ -726,10 +730,9 @@ pub fn run_window(args: &[String]) -> std::result::Result<(), String> {
         let class = w!("glitchwall-settings-native");
         RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(wndproc), hInstance: inst.into(), lpszClassName: class,
                                     hCursor: LoadCursorW(None, IDC_ARROW).unwrap_or_default(), style: CS_DBLCLKS, ..Default::default() });
-        let areas = crate::desk::work_areas();
-        let work = areas.first().map(|a| a.1).ok_or("no screen")?;
-        let scale = crate::desk::scale(work);
-        let (x, y, ww, wh) = crate::settingswin::place(work, scale as f64);
+        let (work, dpi_scale) = crate::settingshost::screen_at_cursor();   // the screen the mouse is on
+        let scale = dpi_scale as f32;
+        let (x, y, ww, wh) = crate::settingshost::place(work, dpi_scale);
         let style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
         let hwnd = CreateWindowExW(WS_EX_LAYERED, class, w!("glitchwall settings"), style, x, y, ww, wh,
                                    HWND::default(), HMENU::default(), inst, None).map_err(e)?;
@@ -737,6 +740,7 @@ pub fn run_window(args: &[String]) -> std::result::Result<(), String> {
         let _ = GetClientRect(hwnd, &mut rc);
         let sf = soft((rc.right - rc.left) as u32, (rc.bottom - rc.top) as u32, scale).map_err(e)?;
         WIN.with(|s| *s.borrow_mut() = Some((sf, fonts, p, { let mut m = start_model(args); m.muted = crate::settingssound::load_muted(); m })));
+        crate::settingshost::set_icon(hwnd, &crate::server::wallpaper_dir(args).join("glitchwall.ico"));
         let _ = SetLayeredWindowAttributes(hwnd, COLORREF(0), 255, LWA_ALPHA);   // for hold-to-peek
         // the real feed, unless this is a test run (`--loaded` shows a canned model)
         if !args.iter().any(|a| a == "--loaded") {
@@ -744,8 +748,8 @@ pub fn run_window(args: &[String]) -> std::result::Result<(), String> {
             let schema = crate::settings::Schema::from_file(&wallpaper.join("looks.js"))?;
             let port = crate::cli::load(&schema).get("port").num().unwrap_or(crate::settings::DEFAULT_PORT as f64) as u16;
             let key = crate::cli::make_key().ok_or("could not make the feed key")?;
-            crate::settingswin::feed_up(&schema, port)?;
-            let mut api = FeedClient::new(port, &key, crate::settingswin::feed_is_ours)?;
+            crate::settingshost::feed_up(&schema, port)?;
+            let mut api = FeedClient::new(port, &key, crate::settingshost::feed_is_ours)?;
             let t0 = std::time::Instant::now();
             WIN.with(|s| { if let Some((_, _, _, m)) = s.borrow_mut().as_mut() { first_load(m, &mut api, 0.0); } });
             NET.with(|n| *n.borrow_mut() = Some((api, t0)));

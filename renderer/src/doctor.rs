@@ -1,11 +1,9 @@
-//! `glitchwall doctor [--yes]` (piece 4d) and the check `install` runs first: the Windows build, the WebView2
-//! runtime and Claude Code's logs. It never downloads anything: for what's missing it can only open Microsoft's
-//! download page (with --yes). Also `old_uv_install`, which `install` uses to point at an older uv-tool glitchwall.
+//! `glitchwall doctor [--yes]` (piece 4d) and the check `install` runs first: the Windows build and Claude
+//! Code's logs. It never downloads anything (since 7g nothing else is needed: the WebView2 runtime check is gone). Also `old_uv_install`, which `install` uses to point at an older uv-tool glitchwall.
 use std::path::PathBuf;
 use windows::core::{HSTRING, PCWSTR};
 use windows::Win32::System::Registry::*;
 
-const WEBVIEW2_PAGE: &str = "https://developer.microsoft.com/microsoft-edge/webview2/";
 pub struct Check { pub name: &'static str, pub ok: bool, pub detail: String, pub required: bool, fix: Option<(&'static str, &'static str)>, hint: String }
 
 fn reg_sz(hive: HKEY, path: &str, value: &str) -> Option<String> {
@@ -18,14 +16,6 @@ fn reg_sz(hive: HKEY, path: &str, value: &str) -> Option<String> {
 
 pub fn windows_build() -> u32 {
     reg_sz(HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows NT\CurrentVersion", "CurrentBuildNumber").and_then(|b| b.parse().ok()).unwrap_or(0)
-}
-
-pub fn webview2_version() -> Option<String> {
-    let guid = "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}";
-    [(HKEY_LOCAL_MACHINE, format!(r"SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{guid}")),
-     (HKEY_LOCAL_MACHINE, format!(r"SOFTWARE\Microsoft\EdgeUpdate\Clients\{guid}")),
-     (HKEY_CURRENT_USER, format!(r"Software\Microsoft\EdgeUpdate\Clients\{guid}"))]
-        .into_iter().find_map(|(h, p)| reg_sz(h, &p, "pv").filter(|v| !v.is_empty() && v != "0.0.0.0"))
 }
 
 pub fn claude_logs() -> Option<PathBuf> {
@@ -58,17 +48,12 @@ pub fn open_url(url: &str) {
     unsafe { ShellExecuteW(None, &HSTRING::from("open"), &HSTRING::from(url), PCWSTR::null(), PCWSTR::null(), SW_SHOWNORMAL); }
 }
 
-/// what this exe needs: Windows, the WebView2 runtime, and (live mode) Claude Code's logs
+/// what this exe needs: Windows, and (live mode) Claude Code's logs
 pub fn checks(mode: &str) -> Vec<Check> {
     let mut out = Vec::new();
     let b = windows_build();
     out.push(Check { name: "Windows", ok: b >= 17134, detail: format!("build {b} (needs Windows 10 1803 or newer)"), required: true,
                      fix: None, hint: "update Windows".into() });
-    let wv = webview2_version();
-    out.push(Check { name: "WebView2 runtime", ok: wv.is_some(), required: true,
-                     detail: wv.unwrap_or_else(|| "missing: the engine that draws the wallpaper behind your icons".into()),
-                     fix: Some(("Open Microsoft's WebView2 download page? (Install the Evergreen runtime, then run install again.)", WEBVIEW2_PAGE)),
-                     hint: WEBVIEW2_PAGE.into() });
     if mode == "live" {
         let logs = claude_logs();
         out.push(Check { name: "Claude Code logs", ok: logs.is_some(), required: false, fix: None, hint: String::new(),
@@ -118,7 +103,7 @@ mod tests {
     fn reads_this_machine() {
         assert!(windows_build() >= 17134);
         assert!(checks("ambient").iter().all(|c| c.name != "Claude Code logs"));
-        assert_eq!(checks("live").len(), 3);
+        assert_eq!(checks("live").len(), 2);
         assert!(checks("live").iter().all(|c| !c.name.contains(".NET")));
     }
 

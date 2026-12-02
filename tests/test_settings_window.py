@@ -1,6 +1,6 @@
 """Piece 5e: `glitchwall settings` opens the settings window with the right title and size and loads the page
 from the feed with the key. Runs on a throwaway GLITCHWALL_HOME and port (a feed with no wallpaper windows), and
-closes the window itself. Needs GW_FEED_EXE and WebView2Loader.dll beside it.
+closes the window itself. Needs GW_FEED_EXE.
 
 The window is looked at in its own process only: found by its owner's pid, drawn into a bitmap with PrintWindow
 (never a screen capture), closed with WM_CLOSE. A test run from a background shell can't take the focus; none is needed."""
@@ -95,8 +95,7 @@ def expected_size(hwnd: int) -> tuple[int, int]:
     return round(int(560 * k) * scale), round(int(1050 * k) * scale)
 
 
-@unittest.skipUnless(EXE and WIN and (Path(EXE).parent / "WebView2Loader.dll").is_file(),
-                     "set GW_FEED_EXE to the glitchwall exe, with WebView2Loader.dll beside it")
+@unittest.skipUnless(EXE and WIN, "set GW_FEED_EXE to the glitchwall exe")
 class TestSettingsWindow(unittest.TestCase):
     def test_opens_titled_and_sized_and_loads_the_page_with_the_key(self):
         if ctypes.windll.user32.FindWindowW(None, TITLE):   # one settings window at a time: it would just come forward
@@ -141,7 +140,7 @@ class TestSettingsWindow(unittest.TestCase):
             c = wintypes.RECT()
             ctypes.windll.user32.GetClientRect(hwnd, ctypes.byref(c))
             n = 0
-            for _ in range(120):   # the page draws once WebView2 has started and loaded it
+            for _ in range(120):   # the window draws once its first frame is up
                 n = painted(hwnd, c.right, c.bottom)
                 if n > 500:
                     break

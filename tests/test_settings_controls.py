@@ -1,6 +1,6 @@
 """Piece 7d: the controls band of the native settings window (theme drum, knobs, faders, switches) drawn by
 `glitchwall settings --shot`. Expected colours are the average colour of the same regions in screenshots of the
-WebView2 settings page (headless Edge, 560x1050, a feed with defaults). Loose tolerance: text and scan lines differ
+old WebView2 settings page (removed in 7g; the screenshots are frozen) (headless Edge, 560x1050, a feed with defaults). Loose tolerance: text and scan lines differ
 by a pixel or two. Also checks that a focus ring or hover changes only the control it is on. Needs GW_FEED_EXE."""
 import os
 import subprocess

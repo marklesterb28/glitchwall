@@ -1,6 +1,6 @@
 """Piece 7c: `glitchwall settings --shot FILE` draws the native settings window's look and frame (header, readout,
 footer; no controls yet) to a PNG with no window. The expected colours are the average colour of the same regions in
-screenshots of the WebView2 settings page (headless Edge, 560x1050, a feed with defaults), taken side by side when the
+screenshots of the old WebView2 settings page (removed in 7g; the screenshots are frozen) (headless Edge, 560x1050, a feed with defaults), taken side by side when the
 frame was written. Loose tolerance: text and scan lines differ by a pixel or two. Needs GW_FEED_EXE."""
 import os
 import subprocess
@@ -15,7 +15,7 @@ from png_util import mean, read_png  # noqa: E402
 EXE = os.environ.get("GW_FEED_EXE")
 WALLPAPER = Path(__file__).resolve().parent.parent / "wallpaper"
 REGIONS = {"header": (0, 0, 560, 100), "readout": (14, 118, 546, 228), "footer": (0, 980, 560, 1050)}
-# average RGB of each region in the WebView2 page
+# average RGB of each region in the old WebView2 page
 PAGE = {
     "phosphor": {"header": (7.1, 26.0, 11.4), "readout": (4.1, 19.7, 8.3), "footer": (4.1, 16.3, 6.2)},
     "orb": {"header": (22.2, 8.9, 9.3), "readout": (15.1, 12.8, 8.6), "footer": (13.7, 5.7, 6.4)},

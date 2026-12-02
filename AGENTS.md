@@ -3,7 +3,7 @@
 glitchwall is a local-only live Windows wallpaper that shows a coding agent's tool calls (Claude Code, opt-in
 Gemini CLI and Codex CLI) as cards over themed backgrounds. It is one Rust program, `glitchwall.exe` (`renderer/`):
 a **feed** follows the logs, masks them and serves them on `127.0.0.1`, and a Direct2D **renderer** draws every
-screen behind the desktop icons. It ships as a zip with `WebView2Loader.dll` and `wallpaper\` (ADR 0001); no Python
+screen behind the desktop icons. It ships as a zip with `wallpaper\` (ADR 0001); no Python
 runs at all. Public: GitHub `marklesterb28/glitchwall` (PyPI stays frozen at 0.5.1). Layout and the file-by-file
 map: [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -17,8 +17,7 @@ Commands are in CONTRIBUTING.md. Two gotchas it doesn't carry:
 - Rust: prepend `$env:USERPROFILE\.cargo\bin` to PATH. Stay on `windows` 0.58 with the GNU toolchain (newer
   versions need dlltool and an assembler). After moving the repo folder, `cargo clean` first: test binaries
   keep the old path.
-- `renderer\target\release\glitchwall.exe` outside the package needs `--wallpaper wallpaper`,
-  and `settings` needs `WebView2Loader.dll` beside the exe (from the webview2-com-sys crate, `x64\`).
+- `renderer\target\release\glitchwall.exe` outside the package needs `--wallpaper wallpaper`.
 - To try a theme without touching the installed wallpaper: a scratch `GLITCHWALL_HOME`, `glitchwall run --port 47899`,
   then the exe with `--port 47899 --peek --wallpaper ...`.
 

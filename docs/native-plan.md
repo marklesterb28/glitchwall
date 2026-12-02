@@ -512,6 +512,16 @@ Pieces, in order; each one is built, tested against the Python version and commi
      `tests/test_settings_window.py` (opens, title, size, draws a non-blank frame via the window and via `--shot`,
      WM_CLOSE exits 0; one-at-a-time; refuses a feed that isn't ours). Measure with the 6e method and record here.
      Medium.
+     Done 2026-12-02: `glitchwall settings` opens the native window (`settingsface::run_window`); `settingswin.rs`,
+     `wallpaper/settings.html`, `tools/gen_settings_model_cases.js`, the webview2-com crate and `WebView2Loader.dll` are
+     gone (shared bits moved to `settingshost.rs`; `install` deletes a stale loader DLL on upgrade). Doctor has two checks
+     left (Windows, Claude logs); the zip holds just the exe and `wallpaper\`. README, PRIVACY, AGENTS.md, CONTRIBUTING,
+     THIRD_PARTY_NOTICES, site and tests updated; `settings_model.json` is now a frozen fixture. Dropped with no native
+     counterpart: edge-docking, the fade/keep bridge, the reload-on-feed-restart watcher. Memory (6e method, live feed,
+     8 s after opening): **38.7 MB working set, 19.0 MB private** (old WebView2 window 432 MB / 236 MB private).
+     Tests: cargo 104 pass; pytest 74 pass, 2 `test_cli.py` status tests fail only because the real wallpaper is running.
+     `settingsmodel::the_client_survives_hostile_answers` failed once under parallel load (2 MB reply) and passes alone
+     3/3: a flaky timing test, untouched by 7g.
    Each step checks hostile input (a feed reply with deep nesting, huge strings, wrong types, an 80+ char label) and
    never touches the installed wallpaper or the real registry (scratch `GLITCHWALL_HOME` and port).
 

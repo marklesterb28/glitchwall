@@ -59,14 +59,13 @@ class TestInstall(unittest.TestCase):
         self.assertEqual(rc, 0, ro)
         self.assertNotIn("installed with uv", ro)
         bin_exe, bin_wp = self.home / "bin" / "glitchwall.exe", self.home / "bin" / "wallpaper"
-        dll = ["copied WebView2Loader.dll to <HOME>\\bin"] if (Path(EXE).parent / "WebView2Loader.dll").is_file() else []
         self.assertEqual(ro.splitlines()[:5], [
             "mode: ambient (made-up but realistic coding sessions; reads nothing, no agent needed)",
             "state dir: <HOME>",
             f"autostart: HKCU\\{RUN}\\glitchwall",
             "Start menu: glitchwall settings",
             "desktop right-click menu: glitchwall settings"])
-        self.assertEqual(ro.splitlines()[5:], ["copied glitchwall.exe to <HOME>\\bin", *dll, "copied wallpaper to <HOME>\\bin"])
+        self.assertEqual(ro.splitlines()[5:], ["copied glitchwall.exe to <HOME>\\bin","copied wallpaper to <HOME>\\bin"])
         s = json.loads((self.home / "settings.json").read_text(encoding="utf-8"))
         self.assertEqual((s["port"], s["commands_only"], s["mode"], s["screens"]), (47901, True, "ambient", "primary"))
         self.assertNotIn("renderer", s)
@@ -95,13 +94,13 @@ class TestInstall(unittest.TestCase):
         self.assertFalse(link.exists() or self.home.exists())
 
     def test_install_from_an_unzipped_folder_replaces_an_older_copy(self):
-        """The zip's three things (exe, loader DLL, wallpaper folder) are copied into <HOME>\\bin over an older
+        """The zip's two things (exe, wallpaper folder) are copied into <HOME>\\bin over an older
         install, and the 0.5.x name of the exe is removed."""
         unz = Path(tempfile.mkdtemp(prefix="gw-unzipped-"))
         shutil.copy2(EXE, unz / "glitchwall.exe")
-        (unz / "WebView2Loader.dll").write_bytes(b"fake loader")
         shutil.copytree(WALLPAPER, unz / "wallpaper")
         (self.home / "bin" / "wallpaper").mkdir(parents=True)
+        (self.home / "bin" / "WebView2Loader.dll").write_bytes(b"old loader")
         (self.home / "bin" / "glitchwall.exe").write_bytes(b"old")
         (self.home / "bin" / "glitchwall-render.exe").write_bytes(b"older")
         (self.home / "bin" / "wallpaper" / "stale.js").write_text("x")
@@ -109,10 +108,10 @@ class TestInstall(unittest.TestCase):
         self.assertEqual(rc, 0, out)
         b = self.home / "bin"
         self.assertEqual((b / "glitchwall.exe").read_bytes(), (unz / "glitchwall.exe").read_bytes())
-        self.assertEqual((b / "WebView2Loader.dll").read_bytes(), b"fake loader")
+        self.assertFalse((b / "WebView2Loader.dll").exists())   # the old loader is removed
         self.assertTrue((b / "wallpaper" / "looks.js").is_file())
         self.assertFalse((b / "glitchwall-render.exe").exists() or (b / "wallpaper" / "stale.js").exists())
-        self.assertIn("copied WebView2Loader.dll", out)
+        self.assertNotIn("WebView2Loader", out)
         self.assertIn("glitchwall.exe", reg_value(self.env["GLITCHWALL_REG_ROOT"], RUN, "glitchwall"))
         shutil.rmtree(unz, ignore_errors=True)
 

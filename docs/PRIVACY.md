@@ -45,8 +45,7 @@ of them is saved or sent anywhere; each is checked, used and forgotten.
 
 - **Talks to the internet.** The feed listens on `127.0.0.1` only and makes no outgoing connections.
   No telemetry, no analytics, no update checks. The page loads nothing remote (the fonts are bundled).
-  The one part glitchwall doesn't control: WebView2 is Microsoft's Edge engine, and it may talk to
-  Microsoft for its own updates and safety checks the way Edge does. The page itself only ever asks `127.0.0.1`.
+  The settings window is drawn by glitchwall itself (no browser engine) and only ever asks `127.0.0.1`.
   The settings window's feedback button opens the project's issue page in your own browser, and only when you
   click it.
 - **Writes to your logs**, or anywhere outside the files listed below. It never edits your shell profiles,
@@ -76,7 +75,7 @@ of them is saved or sent anywhere; each is checked, used and forgotten.
 
 | Where | What |
 | --- | --- |
-| `%USERPROFILE%\.glitchwall\` | key, settings, pid file, refusal note, `render.log` (one line: why the renderer last stopped, if it did), `bin\` (a copy of `glitchwall.exe`, `WebView2Loader.dll` and the `wallpaper` folder, made by `install`), `webview\` and `webview-settings\` (WebView2's caches for glitchwall's own windows) |
+| `%USERPROFILE%\.glitchwall\` | key, settings, pid file, refusal note, `render.log` (one line: why the renderer last stopped, if it did), `bin\` (a copy of `glitchwall.exe` and the `wallpaper` folder, made by `install`) |
 | `HKCU\...\CurrentVersion\Run\glitchwall` | start at logon |
 | `%APPDATA%\Microsoft\Windows\Start Menu\Programs\glitchwall settings.lnk` | Windows: the settings window in the Start menu |
 | `HKCU\Software\Classes\DesktopBackground\Shell\glitchwall` | Windows: *glitchwall settings* in the desktop's right-click menu |
@@ -105,7 +104,7 @@ So these were built, tried and taken out again, on purpose:
   Your agent's calls (which include the commands it runs) are the show; your own typing isn't.
 - **Fetching what's missing.** `install` used to download Microsoft's WebView2 installer and run it, after
   checking Microsoft's signature. A wallpaper that downloads and runs installers is a second "wait, what?", and
-  Windows 11 already has WebView2. Now it only tells you and offers the download page.
+  Since 7g nothing else is needed, so there is nothing to fetch.
 
 What's left reads one thing, your agent's own logs, read-only, and draws them. If a future idea needs more than
 that, it has to be worth explaining here first.

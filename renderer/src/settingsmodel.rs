@@ -1,4 +1,4 @@
-//! The settings window's brain, with no pixels (piece 7b, ADR 0002): what `wallpaper/settings.html` keeps in its
+//! The settings window's brain, with no pixels (piece 7b, ADR 0002): what the old `settings.html` page (removed in 7g) kept in its
 //! JavaScript variables and does in its functions, as plain Rust that a native window (7c-7g) will drive.
 //!
 //! Nothing here draws, plays a sound or reads a clock. The window calls [`Model::set`], [`Model::tick`] and the
@@ -9,7 +9,7 @@
 //! made by running the page's own functions (`tools/gen_settings_model_cases.js`).
 //!
 //! The feed client ([`FeedClient`]) is a tiny `std::net` HTTP/1.1 client for `/settings?key=`. It only exists once the
-//! caller's check (`settingswin::feed_is_ours`) has said the port is our own feed.
+//! caller's check (`settingshost::feed_is_ours`) has said the port is our own feed.
 #![allow(dead_code)]
 
 use crate::json::Json;

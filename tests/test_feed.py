@@ -159,7 +159,7 @@ class TestFeed(unittest.TestCase):
 
     # ---- piece 2b: the page, the settings window, the settings in the feed
     def test_static_files(self):
-        for p, name in (("/", "index.html"), ("/index.html", "index.html"), ("/settings.html", "settings.html"),
+        for p, name in (("/", "index.html"), ("/index.html", "index.html"),
                         ("/looks.js", "looks.js"), ("/fonts/VT323-Regular.ttf", "fonts/VT323-Regular.ttf"),
                         ("/index.html?screen=1", "index.html")):
             with self.subTest(p):

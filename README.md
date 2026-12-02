@@ -87,8 +87,8 @@ any background can be recolored or slowed to a stop.
    and unzip it anywhere. The release notes carry the zip's SHA-256, if you'd like to check it first.
 2. In that folder, run `glitchwall.exe install` (PowerShell: `.\glitchwall.exe install`).
 
-There is no installer, no admin prompt, and nothing else to install: the zip holds `glitchwall.exe`,
-`WebView2Loader.dll` and the `wallpaper` folder (the page, fonts and looks).
+There is no installer, no admin prompt, and nothing else to install: the zip holds `glitchwall.exe`
+and the `wallpaper` folder (the page, fonts and looks).
 
 **A blue "Windows protected your PC" warning?** glitchwall.exe isn't code-signed (a certificate costs money every
 year), and SmartScreen warns about any new, unsigned program that few people have run yet. It isn't a verdict
@@ -98,7 +98,7 @@ notes: in PowerShell, `Get-FileHash .\glitchwall-<version>-windows-x64.zip` prin
 
 | Needs | Download | Installed |
 | --- | --- | --- |
-| Windows 10 1803 or newer and the WebView2 runtime (Windows 11 has it). For `live` mode, a coding agent: Claude Code, Gemini CLI or Codex CLI | 3.0 MB | 7 MB, in `%USERPROFILE%\.glitchwall\bin` |
+| Windows 10 1803 or newer. For `live` mode, a coding agent: Claude Code, Gemini CLI or Codex CLI | 3.0 MB | 7 MB, in `%USERPROFILE%\.glitchwall\bin` |
 
 `install` checks those first. If one is missing it stops, says which, and offers to open Microsoft's download
 page; glitchwall itself never downloads or installs anything. Then it copies itself into
@@ -135,7 +135,7 @@ or `glitchwall settings`. Everything applies to the wallpaper within a second; n
   **M**; the wallpaper itself is always silent.
 - Keyboard all the way: arrows turn and slide, Backspace puts a control back to default.
 
-The window wears the theme you picked and never scrolls. It costs about 440 MB of memory while open (WebView2, a copy of Edge, draws it) and nothing
+The window wears the theme you picked and never scrolls. It costs about 40 MB of memory while open and nothing
 once closed.
 
 ## Privacy
@@ -226,7 +226,7 @@ and DotGothic16 from [Google Fonts](https://github.com/google/fonts)
 ([licenses](https://github.com/marklesterb28/glitchwall/tree/main/wallpaper/fonts/licenses)). The first eight themes' palettes and the grain, scanline
 and halftone textures are adapted from [SUB/WAVE](https://github.com/perminder-klair/subwave) by Parminder Klair
 (MIT), a lovely self-hosted radio station; see [THIRD_PARTY_NOTICES.md](https://github.com/marklesterb28/glitchwall/blob/main/THIRD_PARTY_NOTICES.md). The settings
-window uses Microsoft's WebView2 (through the [webview2-com](https://github.com/wravery/webview2-rs) crate, MIT).
+window is drawn by glitchwall itself.
 
 How it was made, from the first idea to the Rust renderer: [docs/HISTORY.md](https://github.com/marklesterb28/glitchwall/blob/main/docs/HISTORY.md).
 

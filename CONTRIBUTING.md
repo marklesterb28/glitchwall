@@ -14,7 +14,7 @@ cd renderer && cargo test --release                # Rust tests
 cd renderer && cargo build --release               # the program: renderer/target/release/glitchwall.exe
 uv venv; uv pip install pytest                     # once
 $env:GW_FEED_EXE = (Resolve-Path renderer\target\release\glitchwall.exe).Path; .venv\Scripts\python.exe -m pytest -q   # Python tests of the exe
-python tools/build_release.py                      # the release zip (glitchwall.exe, WebView2Loader.dll, wallpaper\) in dist/, with its SHA-256
+python tools/build_release.py                      # the release zip (glitchwall.exe, wallpaper\) in dist/, with its SHA-256
 ```
 
 The Python program glitchwall used to have (feed, tray, settings window, CLI) was removed in piece 6c of
@@ -33,11 +33,10 @@ a **renderer** that draws every screen behind the desktop icons with Direct2D. T
 | `renderer/src/redact.rs` | all masking |
 | `renderer/src/server.rs`, `settings.rs` | the local feed, its access checks, the settings and their limits |
 | `renderer/src/desk.rs`, `main.rs` | the windows behind the desktop icons, one per screen |
-| `renderer/src/settingswin.rs`, `corner.rs`, `tray.rs` | the settings window (WebView2), the hot corner, the notification-area icon |
+| `renderer/src/settingshost.rs`, `corner.rs`, `tray.rs` | the settings window's feed check and placement, the hot corner, the notification-area icon |
 | `renderer/src/cli.rs`, `install.rs`, `doctor.rs`, `supervise.rs` | the commands: config, install, doctor, start and stop |
 | `wallpaper/looks.js` | every theme, background, font and transition, read by the page and the renderer |
 | `wallpaper/index.html` | the page (`?still` renders without animation) |
-| `wallpaper/settings.html` | the settings window's page |
 | `renderer/src/bg.rs`, `scene.rs` | the backgrounds and the cards; the port's plan is [docs/native-plan.md](docs/native-plan.md) |
 
 ## Rules the looks follow
