@@ -1,7 +1,7 @@
 //! `glitchwall demo` (piece 2c of docs/native-plan.md), in live (the scripted session), ambient and art mode, with a
 //! fresh state folder whose settings.json changes the theme and a slider: the demo takes the look from the settings
 //! plus what it is given (--rain stars) and everything else from the defaults. What it should say is saved in
-//! tests/fixtures/demo.json, recorded from the Python demo (git tag python-last) when it was retired (piece 6c); the
+//! tests/fixtures/demo.json, recorded from the Python demo (commit 307cbc6) when it was retired (piece 6c); the
 //! fake keys in it carry the invisible marker of the fixture-text tool, taken out here.
 
 use crate::common::*;

@@ -3,7 +3,7 @@
 //! turns, and each looks only at what it adds. It ends with this test run (--parent).
 //!
 //! What the feed should say for a given settings file is saved in tests/fixtures/feed.json, recorded from the Python
-//! feed (git tag python-last) when it was retired (piece 6c).
+//! feed (commit 307cbc6) when it was retired (piece 6c).
 
 use crate::common::*;
 use serde_json::{Value, json};

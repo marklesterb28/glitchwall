@@ -4,7 +4,7 @@
 //!   (tools\site_steps.json) in the visitor's browser. The page asks its feed for events with fetch(); config.js
 //!   answers those calls itself, so the site never contacts anything, not even 127.0.0.1. Every line in
 //!   site_steps.json went through glitchwall's own redactor when the file was made (from the last Python version,
-//!   git tag python-last: the demo script and ambient episodes, seeded, masked as the feed would), so the file holds
+//!   commit 307cbc6: the demo script and ambient episodes, seeded, masked as the feed would), so the file holds
 //!   no unmasked secret and building needs no glitchwall code.
 //! - img\: the theme screenshots and the settings GIF from docs\.
 

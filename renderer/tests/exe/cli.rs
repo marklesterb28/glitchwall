@@ -1,6 +1,6 @@
 //! glitchwall's typed commands (config, themes, reset, export) and the lifecycle ones (start, stop, status, pause,
-//! resume). Their expected output is saved in tests/fixtures/cli.json, recorded from the Python program (git tag
-//! python-last) when it was retired (docs/native-plan.md, piece 6c): the same lines, minus the `renderer` setting
+//! resume). Their expected output is saved in tests/fixtures/cli.json, recorded from the Python program (commit
+//! 307cbc6) when it was retired (docs/native-plan.md, piece 6c): the same lines, minus the `renderer` setting
 //! that went with `renderer = web`. Every state folder and registry key is throwaway.
 
 use crate::common::*;

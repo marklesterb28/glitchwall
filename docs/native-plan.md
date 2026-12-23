@@ -324,11 +324,11 @@ Pieces, in order; each one is built, tested against the Python version and commi
      GLITCHWALL_RENDER_EXE until 6c removes it; (3) a running 0.5.x install keeps its old window class name until
      restarted, so `status` may show no windows for it once; `install` restarts it. README, doctor text and
      Third-party notices wording beyond the renames wait for 6d/6e.
-   - **6c. Remove Python.** Tag the last Python commit (e.g. `python-last`); delete src/glitchwall/*.py, the Python
+   - **6c. Remove Python.** Mark the last Python commit; delete src/glitchwall/*.py, the Python
      fallbacks in supervise/corner/settingswin, `renderer = web` and the GLITCHWALL_PYTHON_* switches; move
      `wallpaper\` out of src/glitchwall; turn the parity tests into fixtures the Rust tests read; trim pyproject to
      dev tools only. Large; the one that needs the most care.
-     Done 2026-11-30 (git tag `python-last` = 307cbc6, local, not pushed): `src/` is gone (feed, tray, corner, settings
+     Done 2026-11-30 (the last Python version is commit 307cbc6): `src/` is gone (feed, tray, corner, settings
      window, WebView2 host, CLI, install, prereqs, demo, and their tests); `wallpaper\` now lives at the repo root;
      `pyproject.toml` is dev tools only (name `glitchwall-dev`, no build backend, no pywebview); the Rust program has
      no Python fallback left. Tests: Rust 66 passed, Python 65 passed (from `.venv`, `GW_FEED_EXE` set). The parity tests
@@ -375,7 +375,7 @@ Pieces, in order; each one is built, tested against the Python version and commi
      no .NET or pywebview), site install section, THIRD_PARTY_NOTICES (Python libraries out), PRIVACY (the renamed Python
      copy out, `bin\` in), AGENTS.md, CONTRIBUTING, other-agents. Re-measured on the one exe (16-core, ambient, desktop
      showing, 30 s): matrix 6.0% of one core and 117 MB, phosphor 7.0% and 115 MB; asleep 0.57% and 123 MB; the settings
-     window about 440 MB working set / 240 MB private (all 7 processes, the exe and 6 WebView2 ones), measured side by side with the Python window from tag python-last, which took 528 MB / 308 MB (9 processes): the Rust window is lighter, and the old 108 MB figure counted only one process. README, site and
+     window about 440 MB working set / 240 MB private (all 7 processes, the exe and 6 WebView2 ones), measured side by side with the Python window from commit 307cbc6, which took 528 MB / 308 MB (9 processes): the Rust window is lighter, and the old 108 MB figure counted only one process. README, site and
      PERFORMANCE.md now say 6% and 117 MB. Not re-measured: orb. docs/HISTORY.md is history and was left as written.
    - **6f. Dress rehearsal.** Build the zip, install it on a clean state (scratch home, and an upgrade over the
      current uv tool install), run, update, uninstall; then, only with Lester's explicit yes, the version bump and
