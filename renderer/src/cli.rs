@@ -41,11 +41,12 @@ pub fn save(schema: &Schema, s: &Json) -> Result<(), String> {
 // ---------------------------------------------------------------- running or not
 fn pid_file() -> PathBuf { state_dir().join("feed.pid") }
 
-/// the pid in feed.pid, if that process is alive and is glitchwall (python or glitchwall-*): platforms.running_pid
+/// the pid in feed.pid, if that process is alive and is glitchwall (glitchwall.exe, or an older glitchwall-*.exe).
+/// Anything else (a reused pid, an old 0.5.x install's python feed) is left alone.
 pub fn running_pid() -> Option<u32> {
     let pid: u32 = std::fs::read_to_string(pid_file()).ok()?.trim().parse().ok()?;
     let name = process_name(pid)?.to_lowercase();
-    (name.contains("python") || name.contains("glitchwall")).then_some(pid)
+    name.contains("glitchwall").then_some(pid)
 }
 
 fn process_name(pid: u32) -> Option<String> {

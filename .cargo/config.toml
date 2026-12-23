@@ -1,0 +1,4 @@
+# `cargo xtask ...` from the repo root runs the dev tools in xtask/ (release, site, icon, screenshots): see
+# CONTRIBUTING.md. They need nothing but Rust.
+[alias]
+xtask = "run --quiet --manifest-path xtask/Cargo.toml --"

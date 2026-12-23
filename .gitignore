@@ -1,14 +1,9 @@
 # the original prototype stays local (its thumbnail shows real work)
 prototype/
-__pycache__/
-*.pyc
 dist/
 build/
-.venv/
-*.egg-info/
 # a written config.js holds a feed key
 config.js
 _site/
-uv.lock
 # handoff briefs and other agent scratch
 .scratch/

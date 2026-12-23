@@ -255,7 +255,7 @@ mod tests {
     #[test]
     fn matches_python() {
         let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../tests/fixtures/gemini.json");
-        // the fake keys carry an invisible marker in the file (tools/fixture_text.py): taken out before use
+        // the fake keys carry an invisible marker in the file (cargo xtask hide-fakes, xtask/src/fakes.rs): taken out before use
         let fx = Json::parse(&std::fs::read_to_string(path).unwrap().replace('\u{e000}', "")).unwrap();
         for (k, st) in fx.get("streams").items().iter().enumerate() {
             let f = path_of(st.get("path"));

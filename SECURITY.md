@@ -9,8 +9,8 @@ than usual. Its promises:
    `~/.claude` is ever written.
 3. **Redact before storing.** Text is masked as it enters memory, so the feed
    can't serve unmasked text even by mistake.
-4. **Only the wallpaper may read the feed.** Per-install random key (32 bytes,
-   `secrets.token_urlsafe`) compared in constant time, `Host` pinned to
+4. **Only the wallpaper may read the feed.** Per-install random key (32 bytes from
+   the system's random generator, base64url) compared in constant time, `Host` pinned to
    `127.0.0.1:<port>` / `localhost:<port>` against DNS rebinding, `Origin`
    limited to absent, `null` (a local file page) or the feed's own address.
    Other local servers' pages are refused too. CORS headers are only sent to

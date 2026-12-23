@@ -1,0 +1,25 @@
+[package]
+name = "xtask"
+version = "0.0.0"
+edition = "2024"
+description = "glitchwall's dev tools: release, release zip, website, icon, fake-key markers, docs screenshots and GIF"
+license = "MIT"
+publish = false
+
+[dependencies]
+# all pure Rust, so the GNU toolchain needs nothing else
+sha2 = "0.10"
+miniz_oxide = "0.8"
+serde_json = { version = "1", features = ["preserve_order"] }
+fancy-regex = "0.14"
+# docs pictures only (shots, gallery, demo-gif): reading the browser's PNGs, scaling, JPEG, GIF, the gallery's labels,
+# and talking to the headless browser
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+gif = "0.13"
+color_quant = "1.1"
+ab_glyph = "0.2"
+tungstenite = { version = "0.26", default-features = false, features = ["handshake"] }
+
+[target.'cfg(windows)'.dependencies]
+# today's local date for the changelog; 0.58 brings its own import libraries (see renderer/Cargo.toml)
+windows = { version = "0.58", features = ["Win32_Foundation", "Win32_System_SystemInformation"] }

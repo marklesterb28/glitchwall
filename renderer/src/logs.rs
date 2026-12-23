@@ -386,7 +386,7 @@ mod tests {
     #[test]
     fn matches_python() {
         let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../tests/fixtures/logs.json");
-        // the fake keys carry an invisible marker in the file (tools/fixture_text.py): taken out before use
+        // the fake keys carry an invisible marker in the file (cargo xtask hide-fakes, xtask/src/fakes.rs): taken out before use
         let fx = Json::parse(&std::fs::read_to_string(path).unwrap().replace('\u{e000}', "")).unwrap();
         let f = Path::new(fx.get("project").str().unwrap()).join(fx.get("file").str().unwrap());
         for (k, st) in fx.get("streams").items().iter().enumerate() {
@@ -491,36 +491,4 @@ mod tests {
         assert_eq!(when("garbage"), 0.0);
     }
 
-    /// Optional, local only: every real log on this machine gives the same events as the Python did. Make the
-    /// events with `uv run python tools/logs_fixtures.py --real OUT`, then GW_REAL_LOGS=OUT cargo test -- --ignored
-    #[test]
-    #[ignore]
-    fn real_logs() {
-        let path = std::env::var("GW_REAL_LOGS").expect("GW_REAL_LOGS");
-        let all = Json::parse(&std::fs::read_to_string(path).unwrap()).unwrap();
-        let (mut files, mut events, mut bad) = (0, 0, Vec::new());
-        for r in all.items() {
-            let f = PathBuf::from(r.get("path").str().unwrap());
-            let Ok(data) = std::fs::read(&f) else { continue };
-            let want: Vec<Event> = r.get("events").items().iter().map(event_of).collect();
-            let mut t = Tailer::new(PathBuf::new());
-            let mut got = Vec::new();
-            if let Some(cut) = data.iter().rposition(|&b| b == b'\n') {
-                for line in data[..cut].split(|&b| b == b'\n') { t.parse_line(line, &f, None, &mut |e| got.push(e)); }
-            }
-            files += 1;
-            events += want.len();
-            if got.len() < want.len() { continue; }   // the log grew since: compare what both saw
-            if let Some(i) = (0..want.len()).find(|&i| got[i] != want[i]) {
-                let w = &want[i];
-                let g = &got[i];
-                let at = w.text.chars().zip(g.text.chars()).position(|(a, b)| a != b).unwrap_or(0);
-                bad.push(format!("{} event {i} ({} vs {}): want …{:?}… got …{:?}…", f.display(), w.kind, g.kind,
-                                 w.text.chars().skip(at.saturating_sub(20)).take(60).collect::<String>(),
-                                 g.text.chars().skip(at.saturating_sub(20)).take(60).collect::<String>()));
-            }
-        }
-        println!("{files} logs, {events} events compared");
-        assert!(bad.is_empty(), "{} logs differ:\n{}", bad.len(), bad.join("\n"));
-    }
 }

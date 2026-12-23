@@ -1,5 +1,5 @@
 # Builds the showcase site (site/ plus the real wallpaper page playing a made-up session) and publishes it to
-# GitHub Pages. tools/build_site.py needs only Python's standard library. Runs on GitHub only: the repo also lives
+# GitHub Pages. `cargo xtask site` needs only Rust (on GitHub's runner already). Runs on GitHub only: the repo also lives
 # on a Forgejo server that mirrors here, and this must not run there.
 name: Pages
 
@@ -9,7 +9,7 @@ on:
     paths:
       - "site/**"
       - "wallpaper/**"
-      - "tools/build_site.py"
+      - "xtask/**"
       - "tools/site_steps.json"
       - "docs/shots/**"
       - "docs/gifs/**"
@@ -32,7 +32,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Build the site
-        run: python3 tools/build_site.py _site
+        run: cargo xtask site _site
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:

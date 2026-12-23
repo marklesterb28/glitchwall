@@ -53,3 +53,10 @@ lto = true
 codegen-units = 1
 panic = "abort"
 strip = true
+
+# for the exe tests in tests/exe (they run the built glitchwall.exe): reading JSON and the PNGs of `settings --shot`
+[dev-dependencies]
+serde_json = { version = "1", features = ["preserve_order"] }
+miniz_oxide = "0.8"
+# a socket that is bound but not listening (tests/exe/host.rs)
+windows = { version = "0.58", features = ["Win32_Networking_WinSock", "Win32_Storage_Xps"] }

@@ -5,21 +5,21 @@ Bug reports, theme ideas and pull requests are welcome. Security problems: pleas
 
 ## Build and test
 
-Needs Rust with the GNU toolchain (`windows` crate 0.58) and, for the tests and tools, Python with
-[uv](https://docs.astral.sh/uv/). glitchwall itself is one Rust program, `glitchwall.exe`; Python is only for the
-tests (which run the built exe) and the tools in `tools/`.
+Needs Rust with the GNU toolchain (`windows` crate 0.58), nothing else. glitchwall is one Rust program,
+`glitchwall.exe`, and its tests and dev tools are Rust too.
 
 ```
-cd renderer && cargo test --release                # Rust tests
+cd renderer && cargo test                          # every test: the code's own, and tests/exe, which run the built exe
 cd renderer && cargo build --release               # the program: renderer/target/release/glitchwall.exe
-uv venv; uv pip install pytest                     # once
-$env:GW_FEED_EXE = (Resolve-Path renderer\target\release\glitchwall.exe).Path; .venv\Scripts\python.exe -m pytest -q   # Python tests of the exe
-python tools/build_release.py                      # the release zip (glitchwall.exe, wallpaper\) in dist/, with its SHA-256
+cargo xtask zip                                    # the release zip (glitchwall.exe, wallpaper\) in dist/, with its SHA-256
+cargo xtask release X.Y.Z                          # bump, changelog, zip, notes, commit and tag (pushes nothing)
+cargo xtask                                        # every dev tool, with what it does
 ```
 
-The Python program glitchwall used to have (feed, tray, settings window, CLI) was removed in piece 6c of
-[docs/native-plan.md](docs/native-plan.md); git tag `python-last` is its last version. What it printed and served
-is saved in `tests/fixtures/*.json`, which the tests check the exe against.
+The `cargo xtask` tools live in [`xtask/`](xtask/src/main.rs) and run from the repo root. `tests/exe` checks the exe
+the way a person or the installer uses it (commands, the feed over HTTP, install, the settings window), each on a
+throwaway state folder, port and registry key. What glitchwall printed and served before it was all Rust is saved in
+`tests/fixtures/*.json`, which the tests check the exe against.
 
 ## How it fits together
 
@@ -47,6 +47,6 @@ A new background is written twice, as a canvas scene in the page and in `bg.rs`,
 
 ## Recording the docs
 
-The tools in `tools/` record the web page with made-up data (`--with pillow --with websockets`):
-`record_demo.py` (docs/demo.gif), `theme_gallery.py` (docs/themes.png), `screenshots.py` (docs/shots/),
-`make_icon.py` (the app icon). They run the built exe's `demo`. (`showcase.py`, which recorded docs/gifs/, drove the Python feed and lives on at tag `python-last`.)
+`cargo xtask demo-gif` (docs/demo.gif), `cargo xtask gallery` (docs/themes.png) and `cargo xtask shots`
+(docs/shots/) record the web page with made-up data in headless Edge or Chrome; they run the built exe's `demo`, so
+build it first. `cargo xtask icon` draws the app icon, and `cargo xtask site` builds the GitHub Pages site.
