@@ -111,7 +111,7 @@ checks for updates and makes no network call of its own.
 
 **Coming from the `uv` / PyPI version (0.5.x)?** Run `glitchwall.exe install` from the zip: it replaces the old
 setup and tells you that the old program is still there. To remove it: `uv tool uninstall glitchwall`.
-PyPI stays at 0.5.1 and gets no further releases.
+PyPI's last release, 0.5.2, only points here.
 
 **Just want to look first?** The [website](https://marklesterb28.github.io/glitchwall/) runs the real page in your
 browser, or `glitchwall.exe demo --open` plays made-up calls from the unzipped folder, with nothing installed and
